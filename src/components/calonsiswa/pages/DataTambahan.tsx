@@ -1,0 +1,175 @@
+'use client';
+
+import { useState, ChangeEvent } from 'react';
+import { FileText } from 'lucide-react';
+
+interface FormData {
+  tinggalBersama: string;
+  jarakRumahKeMadrasah: string;
+  transportasiKeMadrasah: string;
+  hafalanAlQuran: string;
+  prestasiYangPernahDiraih: string;
+}
+
+const DataTambahan = () => {
+  const [formData, setFormData] = useState<FormData>({
+    tinggalBersama: '',
+    jarakRumahKeMadrasah: '',
+    transportasiKeMadrasah: '',
+    hafalanAlQuran: '',
+    prestasiYangPernahDiraih: ''
+  });
+
+  const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({
+      ...prev,
+      [name]: value
+    }));
+  };
+
+  const handleSubmit = () => {
+    console.log('Form Data:', formData);
+    alert('Data berhasil disimpan sebagai draft!');
+  };
+
+  return (
+    <div className="w-full">
+      {/* Header Section */}
+      <div className="bg-green-100 rounded-lg p-4 mb-6 flex items-center">
+        <FileText className="w-6 h-6 text-green-700 mr-3" />
+        <h2 className="text-xl font-bold text-green-800">DATA TAMBAHAN</h2>
+      </div>
+
+      {/* Form */}
+      <div className="bg-white rounded-lg shadow-sm p-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          {/* 1. Tinggal Bersama */}
+          <div>
+            <label className="block text-gray-800 font-medium mb-2">
+              1. Tinggal Bersama
+            </label>
+            <select
+              name="tinggalBersama"
+              value={formData.tinggalBersama}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500 appearance-none bg-white"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 1rem center',
+                backgroundSize: '1.5rem'
+              }}
+            >
+              <option value="">Pilih tinggal bersama</option>
+              <option value="Orang Tua">Orang Tua</option>
+              <option value="Ayah">Ayah</option>
+              <option value="Ibu">Ibu</option>
+              <option value="Wali">Wali</option>
+              <option value="Kakek/Nenek">Kakek/Nenek</option>
+              <option value="Saudara">Saudara</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          {/* 2. Jarak Rumah Ke Madrasah */}
+          <div>
+            <label className="block text-gray-800 font-medium mb-2">
+              2. Jarak Rumah Ke madrasah
+            </label>
+            <select
+              name="jarakRumahKeMadrasah"
+              value={formData.jarakRumahKeMadrasah}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500 appearance-none bg-white"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 1rem center',
+                backgroundSize: '1.5rem'
+              }}
+            >
+              <option value="">Pilih jarak</option>
+              <option value="Kurang dari 1 km">Kurang dari 1 km</option>
+              <option value="1-5 km">1-5 km</option>
+              <option value="5-10 km">5-10 km</option>
+              <option value="10-20 km">10-20 km</option>
+              <option value="Lebih dari 20 km">Lebih dari 20 km</option>
+            </select>
+          </div>
+
+          {/* 3. Transportasi Ke Madrasah */}
+          <div>
+            <label className="block text-gray-800 font-medium mb-2">
+              3. Transportasi Ke Madrasah
+            </label>
+            <select
+              name="transportasiKeMadrasah"
+              value={formData.transportasiKeMadrasah}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500 appearance-none bg-white"
+              style={{
+                backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
+                backgroundRepeat: 'no-repeat',
+                backgroundPosition: 'right 1rem center',
+                backgroundSize: '1.5rem'
+              }}
+            >
+              <option value="">Pilih transportasi</option>
+              <option value="Jalan Kaki">Jalan Kaki</option>
+              <option value="Sepeda">Sepeda</option>
+              <option value="Sepeda Motor">Sepeda Motor</option>
+              <option value="Mobil Pribadi">Mobil Pribadi</option>
+              <option value="Angkutan Umum">Angkutan Umum</option>
+              <option value="Antar Jemput">Antar Jemput</option>
+              <option value="Lainnya">Lainnya</option>
+            </select>
+          </div>
+
+          {/* 4. Hafalan Al-Quran (Jika Ada) */}
+          <div>
+            <label className="block text-gray-800 font-medium mb-2">
+              4. Hafalan Al-Quran (Jika Ada)
+            </label>
+            <input
+              type="text"
+              name="hafalanAlQuran"
+              value={formData.hafalanAlQuran}
+              onChange={handleInputChange}
+              className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500"
+              placeholder="Contoh: Juz 30, Surat Al-Mulk, dll"
+            />
+          </div>
+        </div>
+
+        {/* 5. Prestasi yang Pernah Diraih - Full Width */}
+        <div className="mt-6">
+          <label className="block text-gray-800 font-medium mb-2">
+            5. Prestasi yang Pernah Diraih
+          </label>
+          <textarea
+            name="prestasiYangPernahDiraih"
+            value={formData.prestasiYangPernahDiraih}
+            onChange={handleInputChange}
+            rows={6}
+            className="w-full px-4 py-3 border-2 border-gray-300 rounded-lg focus:outline-none focus:border-green-500"
+            placeholder="Tuliskan prestasi yang pernah diraih (akademik maupun non-akademik)"
+          />
+        </div>
+
+        {/* Submit Button */}
+        <div className="mt-8 flex justify-end">
+          <button
+            type="button"
+            onClick={handleSubmit}
+            className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-8 py-3 rounded-lg shadow-lg transition-all"
+          >
+            Simpan Draft
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default DataTambahan;

@@ -1,0 +1,166 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// Model User
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String
+  email     String   @unique
+  password  String
+  role      Role     @default(USER)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relasi
+berita    Berita[] @relation("BeritaAuthor")
+  pendaftars Pendaftar[]
+
+  @@map("users")
+}
+
+enum Role {
+  ADMIN
+  USER
+  PANITIAPPDB
+  CALONSISWA
+}
+
+// Model Berita
+model Berita {
+  id          Int      @id @default(autoincrement())
+  judul       String
+  isiBerita   String   @db.Text
+  gambar      String?
+  dokumenPdf  String?
+  tanggal     DateTime @default(now())
+  authorId    Int
+
+  // RELASI KE USER
+  author      User     @relation("BeritaAuthor", fields: [authorId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("berita")
+}
+
+
+// Guru
+
+model Guru {
+  id              Int      @id @default(autoincrement())
+  namaLengkap     String   @db.VarChar(255)
+  mataPelajaran   String   @db.VarChar(200)
+  foto            String?  @db.VarChar(500)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("gurus")
+}
+
+// Model Pendaftar (PPDB)
+model Pendaftar {
+  id              Int      @id @default(autoincrement())
+  userId          Int
+  noPendaftaran   String   @unique @db.VarChar(50)
+  status          StatusPendaftaran @default(PENDING)
+  
+  // Data Siswa
+  namaLengkap     String   @db.VarChar(255)
+  jenisKelamin    String   @db.VarChar(20)
+  tempatLahir     String   @db.VarChar(100)
+  tanggalLahir    DateTime
+  nisn            String?  @db.VarChar(20)
+  agama           String   @db.VarChar(50)
+  alamatLengkap   String   @db.Text
+  desaNagari      String   @db.VarChar(100)
+  kecamatan       String   @db.VarChar(100)
+  kabupatenKota   String   @db.VarChar(100)
+  nomorHpAktif    String   @db.VarChar(20)
+  asalSekolah     String   @db.VarChar(255)
+  nomorIjazah     String?  @db.VarChar(50)
+  tahunLulus      String   @db.VarChar(10)
+  jumlahSaudaraKandung Int?
+  
+  // Data Orang Tua
+  namaAyah            String?  @db.VarChar(255)
+  pekerjaanAyah       String?  @db.VarChar(100)
+  pendidikanAyah      String?  @db.VarChar(50)
+  noHpAyah            String?  @db.VarChar(20)
+  alamatAyah          String?  @db.Text
+  
+  namaIbu             String?  @db.VarChar(255)
+  pekerjaanIbu        String?  @db.VarChar(100)
+  pendidikanIbu       String?  @db.VarChar(50)
+  noHpIbu             String?  @db.VarChar(20)
+  alamatIbu           String?  @db.Text
+  
+  namaWali            String?  @db.VarChar(255)
+  pekerjaanWali       String?  @db.VarChar(100)
+  pendidikanWali      String?  @db.VarChar(50)
+  noHpWali            String?  @db.VarChar(20)
+  alamatWali          String?  @db.Text
+  
+  // Data Tambahan
+  tinggalBersama          String?  @db.VarChar(100)
+  jarakRumahKeMadrasah    String?  @db.VarChar(100)
+  transportasiKeMadrasah  String?  @db.VarChar(100)
+  hafalanAlQuran          String?  @db.VarChar(255)
+  prestasiYangPernahDiraih String? @db.Text
+  
+  // Dokumen
+  fotoIjazah          String?  @db.VarChar(500)
+  fotoSKHU            String?  @db.VarChar(500)
+  fotoAktaKelahiran   String?  @db.VarChar(500)
+  fotoKartuKeluarga   String?  @db.VarChar(500)
+  pasFoto             String?  @db.VarChar(500)
+  fotoKTPOrangTua     String?  @db.VarChar(500)
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relasi
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("pendaftars")
+}
+
+enum StatusPendaftaran {
+  PENDING
+  DITERIMA
+  DITOLAK
+}
+
+// Model Profil Sekolah
+model ProfilSekolah {
+  id              Int      @id @default(autoincrement())
+  namaSekolah     String   @db.VarChar(255)
+  npsn            String?  @db.VarChar(50)
+  alamat          String   @db.Text
+  noTelepon       String?  @db.VarChar(20)
+  email           String?  @db.VarChar(100)
+  website         String?  @db.VarChar(255)
+  visi            String?  @db.Text
+  misi            String?  @db.Text
+  sejarah         String?  @db.Text
+  logo            String?  @db.VarChar(500)
+  fotoSekolah     String?  @db.VarChar(500)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@map("profil_sekolah")
+}

@@ -10,6 +10,25 @@
 !.yarn/releases
 !.yarn/versions
 
+
+# dependencies
+/node_modules
+
+# prisma
+/prisma/migrations
+
+# env files
+
+
+.env.production
+
+# next.js
+/.next/
+/out/
+
+# production
+/build
+
 # testing
 /coverage
 
@@ -39,3 +58,5 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+/src/generated/prisma
