@@ -31,6 +31,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
+      console.log('Auth state changed:', user ? user.email : 'No user');
       setUser(user);
       setLoading(false);
     });
@@ -38,60 +39,129 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const login = async (email: string, password: string) => {
-    const userCredential = await signInWithEmailAndPassword(auth, email, password);
-    const token = await userCredential.user.getIdToken();
-    
-    // Set cookie
-    document.cookie = `token=${token}; path=/; max-age=3600`;
-    
-    router.push('/admin');
+    try {
+      console.log('Login starting...');
+      const userCredential = await signInWithEmailAndPassword(auth, email, password);
+      const token = await userCredential.user.getIdToken();
+      
+      console.log('Token received:', token.substring(0, 20) + '...');
+      document.cookie = `token=${token}; path=/; max-age=3600`;
+      console.log('Cookie set, redirecting to /admin');
+      
+      router.push('/admin');
+    } catch (error) {
+      console.error('Login error:', error);
+      throw error;
+    }
   };
 
   const register = async (email: string, password: string, name: string) => {
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const token = await userCredential.user.getIdToken();
-    
-    // Set cookie
-    document.cookie = `token=${token}; path=/; max-age=3600`;
-    
-    // Sync ke Prisma
-    await fetch('/api/auth/sync', {
-      method: 'POST',
-      headers: { 
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ name }),
-    });
-    
-    router.push('/admin');
+    try {
+      console.log('Register starting...');
+      const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const token = await userCredential.user.getIdToken();
+      
+      console.log('User created in Firebase, syncing to Prisma...');
+      document.cookie = `token=${token}; path=/; max-age=3600`;
+      
+      try {
+        const response = await fetch('/api/auth/sync', {
+          method: 'POST',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ name }),
+        });
+        
+        const data = await response.json();
+        console.log('Sync response:', data);
+        
+        if (!response.ok) {
+          console.error('Sync failed:', data);
+        } else {
+          console.log('Sync success!');
+        }
+      } catch (syncError) {
+        console.error('Sync error:', syncError);
+      }
+      
+      console.log('Redirecting to /admin');
+      router.push('/admin');
+    } catch (error) {
+      console.error('Register error:', error);
+      throw error;
+    }
   };
 
   const loginGoogle = async () => {
-    const provider = new GoogleAuthProvider();
-    const userCredential = await signInWithPopup(auth, provider);
-    const token = await userCredential.user.getIdToken();
-    
-    // Set cookie
-    document.cookie = `token=${token}; path=/; max-age=3600`;
-    
-    // Sync ke Prisma
-    await fetch('/api/auth/sync', {
-      method: 'POST',
-      headers: { 
-        'Authorization': `Bearer ${token}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({ name: userCredential.user.displayName }),
-    });
-    
-    router.push('/admin');
+    try {
+      console.log('Starting Google login...');
+      
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({
+        prompt: 'select_account'
+      });
+      
+      console.log('Opening Google popup...');
+      const userCredential = await signInWithPopup(auth, provider);
+      console.log('Google login success! User:', userCredential.user.email);
+      
+      const token = await userCredential.user.getIdToken();
+      console.log('Token received:', token.substring(0, 20) + '...');
+      
+      document.cookie = `token=${token}; path=/; max-age=3600`;
+      console.log('Cookie set');
+      
+      // Sync ke Prisma
+      console.log('Syncing to Prisma...');
+      try {
+        const response = await fetch('/api/auth/sync', {
+          method: 'POST',
+          headers: { 
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ 
+            name: userCredential.user.displayName || userCredential.user.email?.split('@')[0] || 'User'
+          }),
+        });
+        
+        const data = await response.json();
+        console.log('Sync response:', data);
+        
+        if (!response.ok) {
+          console.error('Sync failed but continuing...', data);
+        } else {
+          console.log('Sync success!');
+        }
+      } catch (syncError) {
+        console.error('Sync error but continuing:', syncError);
+      }
+      
+      console.log('Redirecting to /admin...');
+      
+      // GUNAKAN window.location untuk force redirect (bukan router.push)
+      window.location.href = '/admin';
+      
+    } catch (error: any) {
+      console.error('Google login error:', error);
+      console.error('Error code:', error.code);
+      console.error('Error message:', error.message);
+      throw error;
+    }
   };
 
   const logout = async () => {
-    await signOut(auth);
-    document.cookie = 'token=; path=/; max-age=0';
-    router.push('/login');
+    try {
+      console.log('Logging out...');
+      await signOut(auth);
+      document.cookie = 'token=; path=/; max-age=0';
+      router.push('/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+      throw error;
+    }
   };
 
   return (
