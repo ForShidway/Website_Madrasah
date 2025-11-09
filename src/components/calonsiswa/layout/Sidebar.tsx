@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Home, Users, UserPlus, FileText, Upload, CheckCircle } from 'lucide-react';
@@ -38,25 +39,25 @@ const Sidebar = ({
       id: 'data-siswa',
       label: 'Data Siswa',
       icon: <Users className="w-5 h-5" />,
-      path: '/data-siswa'
+      path: '/calonsiswa/data-siswa'
     },
     {
       id: 'data-orang-tua',
       label: 'Data Orang Tua',
       icon: <UserPlus className="w-5 h-5" />,
-      path: '/data-orang-tua'
+      path: '/calonsiswa/data-orang-tua'
     },
     {
       id: 'data-tambahan',
       label: 'Data Tambahan',
       icon: <FileText className="w-5 h-5" />,
-      path: '/data-tambahan'
+      path: '/calonsiswa/data-tambahan'
     },
     {
       id: 'dokumen',
       label: 'Dokumen',
       icon: <Upload className="w-5 h-5" />,
-      path: '/dokumen'
+      path: '/calonsiswa/dokumen'
     }
   ];
 

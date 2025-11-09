@@ -11,6 +11,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { ReactNode, useState } from 'react';
+import { useRouter, usePathname } from 'next/navigation';
 
 interface MenuItem {
   id: string;
@@ -27,15 +28,20 @@ interface SubMenuItem {
 }
 
 interface AdminSidebarProps {
-  activeMenu: string;
-  onMenuClick: (menuId: string) => void;
+  activeMenu?: string;
+  onMenuClick?: (menuId: string) => void;
 }
 
 const AdminSidebar = ({ 
-  activeMenu, 
+  activeMenu: propActiveMenu, 
   onMenuClick
 }: AdminSidebarProps) => {
+  const router = useRouter();
+  const pathname = usePathname();
   const [ppdbOpen, setPpdbOpen] = useState(false);
+
+  // Determine active menu from pathname if not provided
+  const activeMenu = propActiveMenu || pathname;
 
   const menuItems: MenuItem[] = [
     {
@@ -98,12 +104,39 @@ const AdminSidebar = ({
     }
   ];
 
-  const handleMenuClick = (menuId: string) => {
-    if (menuId === 'ppdb') {
+  const handleMenuClick = (menuId: string, path: string, hasSubMenu?: boolean) => {
+    // If menu has submenu, toggle it
+    if (hasSubMenu) {
       setPpdbOpen(!ppdbOpen);
-    } else {
+      return;
+    }
+
+    // Navigate to the path
+    router.push(path);
+
+    // Call optional callback
+    if (onMenuClick) {
       onMenuClick(menuId);
     }
+  };
+
+  const handleSubMenuClick = (menuId: string, path: string) => {
+    router.push(path);
+    
+    if (onMenuClick) {
+      onMenuClick(menuId);
+    }
+  };
+
+  const handleLogout = () => {
+    // Implement logout logic here
+    console.log('Logout');
+    router.push('/login');
+  };
+
+  // Check if current path is active
+  const isActive = (path: string) => {
+    return pathname === path || pathname.startsWith(path);
   };
 
   return (
@@ -114,9 +147,9 @@ const AdminSidebar = ({
           {menuItems.map((item) => (
             <div key={item.id}>
               <button
-                onClick={() => handleMenuClick(item.id)}
+                onClick={() => handleMenuClick(item.id, item.path, !!item.subMenu)}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all ${
-                  activeMenu === item.id
+                  isActive(item.path)
                     ? 'bg-green-700 text-white shadow-md'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
@@ -140,9 +173,9 @@ const AdminSidebar = ({
                   {item.subMenu.map((subItem) => (
                     <button
                       key={subItem.id}
-                      onClick={() => onMenuClick(subItem.id)}
+                      onClick={() => handleSubMenuClick(subItem.id, subItem.path)}
                       className={`w-full text-left px-4 py-2 rounded-lg transition-all text-sm ${
-                        activeMenu === subItem.id
+                        isActive(subItem.path)
                           ? 'bg-green-100 text-green-800 font-medium'
                           : 'text-gray-600 hover:bg-gray-50'
                       }`}
@@ -159,7 +192,7 @@ const AdminSidebar = ({
         {/* Logout Button */}
         <div className="mt-6 pt-6 border-t border-gray-200">
           <button
-            onClick={() => console.log('Logout')}
+            onClick={handleLogout}
             className="w-full flex items-center space-x-3 px-4 py-3 rounded-lg text-red-600 hover:bg-red-50 transition-all"
           >
             <LogOut className="w-5 h-5" />

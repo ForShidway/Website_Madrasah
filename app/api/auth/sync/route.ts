@@ -24,7 +24,7 @@ export async function POST(request: NextRequest) {
         email: decoded.email!,
         name: name || decoded.name || 'User',
         password: 'firebase_auth', // dummy password
-        role: 'ADMIN'
+        role: 'CALONSISWA'
       }
     });
 

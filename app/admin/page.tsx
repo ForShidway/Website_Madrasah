@@ -1,3 +1,4 @@
+
 // app/admin/page.tsx
 'use client';
 
@@ -67,6 +68,18 @@ export default function AdminDashboard() {
               Lihat Pendaftar
             </button>
           </div>
+
+        
+        <div className="bg-white rounded-lg shadow-lg p-6">
+          <h3 className="text-lg font-bold mb-2">Kelola User</h3>
+          <p className="text-gray-600">Lihat dan hapus user</p>
+          <button 
+            onClick={() => router.push('/admin/users')}
+            className="mt-4 bg-orange-600 text-white px-4 py-2 rounded w-full hover:bg-orange-700"
+          >
+            Kelola User
+          </button>
+        </div>
 
           <div className="bg-white rounded-lg shadow-lg p-6">
             <h3 className="text-lg font-bold mb-2">Profil Sekolah</h3>
