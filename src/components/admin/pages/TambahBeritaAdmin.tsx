@@ -1,13 +1,15 @@
+// src/component/admin/pages/TambahBeritaAdmin.tsx
 'use client';
 
 import { useState, ChangeEvent, useRef, useEffect } from 'react';
-import { Newspaper, ArrowLeft, Image as ImageIcon, FileText, Save } from 'lucide-react';
+import { Newspaper, ArrowLeft, Image as ImageIcon, FileText, Save, Loader2, AlertTriangle } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useAuth } from '@/src/context/AuthContext'; // <-- IMPORT AUTHCONTEXT
 
 interface FormData {
   judul: string;
   isiBerita: string;
-  gambar: string;
+  gambar: string; 
   dokumenPdf: string;
 }
 
@@ -16,11 +18,15 @@ interface TambahBeritaAdminProps {
   beritaId?: number;
 }
 
+// Hapus 'useCurrentAdminId' placeholder
+
 const TambahBeritaAdmin = ({ 
   editMode = false, 
   beritaId
 }: TambahBeritaAdminProps) => {
   const router = useRouter();
+  // Gunakan AuthContext
+  const { user, dbUser, loading: authLoading } = useAuth(); 
   
   const [formData, setFormData] = useState<FormData>({
     judul: '',
@@ -40,15 +46,31 @@ const TambahBeritaAdmin = ({
 
   // Load data untuk edit mode
   useEffect(() => {
-    if (editMode && beritaId) {
-      fetchBeritaDetail();
+    if (authLoading) return; // Tunggu auth selesai
+
+    // Hanya fetch jika user adalah admin
+    if (user && dbUser && dbUser.role === 'ADMIN') {
+      if (editMode && beritaId) {
+        fetchBeritaDetail();
+      }
     }
-  }, [editMode, beritaId]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editMode, beritaId, user, dbUser, authLoading]);
 
   const fetchBeritaDetail = async () => {
+    if (!user) return; // Pastikan user firebase ada
+
     try {
       setFetchingData(true);
-      const response = await fetch(`/api/berita/${beritaId}`, { cache: 'no-store' });
+      const token = await user.getIdToken(); // Ambil token terbaru
+      
+      const response = await fetch(`/api/berita/${beritaId}`, { 
+          cache: 'no-store',
+          headers: {
+            'Authorization': `Bearer ${token}` // Kirim token untuk verifikasi
+          } 
+      }); 
+      
       const result = await response.json();
       
       if (result.success && result.data) {
@@ -76,23 +98,16 @@ const TambahBeritaAdmin = ({
       setFetchingData(false);
     }
   };
-
+  
+  // ... (handleInputChange, handleGambarChange, handlePdfChange, applyFormat, handleEditorChange tidak berubah) ...
   const handleInputChange = (e: ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
-
   const handleGambarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('Ukuran gambar maksimal 2MB!');
-        return;
-      }
-      
+      if (file.size > 2 * 1024 * 1024) { alert('Ukuran gambar maksimal 2MB!'); return; }
       const reader = new FileReader();
       reader.onloadend = () => {
         setPreviewGambar(reader.result as string);
@@ -101,40 +116,34 @@ const TambahBeritaAdmin = ({
       reader.readAsDataURL(file);
     }
   };
-
   const handlePdfChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        alert('Ukuran PDF maksimal 5MB!');
-        return;
-      }
-      
-      if (file.type !== 'application/pdf') {
-        alert('File harus berformat PDF!');
-        return;
-      }
-      
-      setPreviewPdf(file.name);
-      setFormData(prev => ({ ...prev, dokumenPdf: file.name }));
+      if (file.size > 5 * 1024 * 1024) { alert('Ukuran PDF maksimal 5MB!'); return; }
+      if (file.type !== 'application/pdf') { alert('File harus berformat PDF!'); return; }
+      setPreviewPdf(file.name); 
+      setFormData(prev => ({ ...prev, dokumenPdf: file.name })); 
     }
   };
-
   const applyFormat = (command: string, value?: string) => {
     document.execCommand(command, false, value);
     editorRef.current?.focus();
+    handleEditorChange();
   };
-
   const handleEditorChange = () => {
     if (editorRef.current) {
-      setFormData(prev => ({
-        ...prev,
-        isiBerita: editorRef.current!.innerHTML
-      }));
+      setFormData(prev => ({ ...prev, isiBerita: editorRef.current!.innerHTML }));
     }
   };
+  // ...
 
   const handleSubmit = async () => {
+    // Cek user dari context
+    if (!user || !dbUser || dbUser.role !== 'ADMIN') {
+      alert('Akses Ditolak. Anda bukan Admin.');
+      return;
+    }
+
     if (!formData.judul.trim() || !formData.isiBerita.trim()) {
       alert('Judul dan isi berita harus diisi!');
       return;
@@ -143,6 +152,16 @@ const TambahBeritaAdmin = ({
     setLoading(true);
 
     try {
+      const token = await user.getIdToken(); // Ambil token terbaru
+      
+      // Kita tidak perlu mengirim authorId, backend akan menentukannya dari token
+      const dataToSend = {
+        judul: formData.judul,
+        isiBerita: formData.isiBerita,
+        gambar: formData.gambar,
+        dokumenPdf: formData.dokumenPdf,
+      };
+
       const url = editMode ? `/api/berita/${beritaId}` : '/api/berita';
       const method = editMode ? 'PUT' : 'POST';
 
@@ -150,17 +169,18 @@ const TambahBeritaAdmin = ({
         method,
         headers: {
           'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}` // Kirim token untuk verifikasi
         },
-        body: JSON.stringify(formData),
+        body: JSON.stringify(dataToSend), // Kirim data tanpa authorId
       });
 
       const result = await response.json();
 
-      if (result.success) {
+      if (response.ok && result.success) {
         alert(editMode ? 'Berita berhasil diupdate!' : 'Berita berhasil ditambahkan!');
         router.push('/admin/berita');
       } else {
-        alert('Gagal menyimpan berita: ' + result.message);
+        alert('Gagal menyimpan berita: ' + (result.message || 'Terjadi kesalahan server.'));
       }
     } catch (error) {
       console.error('Error saving berita:', error);
@@ -176,19 +196,51 @@ const TambahBeritaAdmin = ({
     }
   };
 
-  if (fetchingData) {
+  // =======================================================
+  // PENGECEKAN OTORISASI DI LEVEL HALAMAN
+  // =======================================================
+  if (authLoading) {
     return (
       <div className="w-full flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-green-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Memuat data berita...</p>
-        </div>
+        <Loader2 className="w-16 h-16 animate-spin text-green-600" />
+        <p className="text-gray-600 ml-4">Memeriksa status login...</p>
       </div>
     );
   }
 
+  // Cek role dari dbUser
+  if (!dbUser || dbUser.role !== 'ADMIN') {
+    return (
+      <div className="w-full flex flex-col items-center justify-center min-h-screen text-center p-8">
+        <AlertTriangle className="w-16 h-16 text-red-500" />
+        <h1 className="text-3xl font-bold text-gray-800 mt-4">Akses Ditolak</h1>
+        <p className="text-gray-600 mt-2">
+          Halaman ini hanya dapat diakses oleh Admin.
+        </p>
+        <button
+          onClick={() => router.push('/login')}
+          className="mt-6 px-6 py-3 bg-green-600 hover:bg-green-700 text-white font-semibold rounded-lg"
+        >
+          Pergi ke Halaman Login
+        </button>
+      </div>
+    );
+  }
+  
+  // Jika loading data edit
+  if (fetchingData) {
+    return (
+      <div className="w-full flex items-center justify-center min-h-screen">
+        <Loader2 className="w-16 h-16 animate-spin text-green-600" />
+        <p className="text-gray-600 ml-4">Memuat data berita...</p>
+      </div>
+    );
+  }
+
+  // Tampilkan halaman jika lolos semua pengecekan
   return (
     <div className="w-full">
+      {/* ... (Sisa JSX Halaman Form tidak berubah) ... */}
       {/* Page Header */}
       <div className="flex items-center mb-6">
         <button
@@ -233,83 +285,56 @@ const TambahBeritaAdmin = ({
           
           {/* Toolbar */}
           <div className="border-2 border-gray-300 rounded-t-lg p-2 bg-gray-50 flex flex-wrap gap-2">
-            <button
+             <button
               type="button"
               onClick={() => applyFormat('bold')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 font-bold"
               title="Bold"
-            >
-              B
-            </button>
+            >B</button>
             <button
               type="button"
               onClick={() => applyFormat('italic')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 italic"
               title="Italic"
-            >
-              I
-            </button>
+            >I</button>
             <button
               type="button"
               onClick={() => applyFormat('underline')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 underline"
               title="Underline"
-            >
-              U
-            </button>
+            >U</button>
             <div className="w-px bg-gray-300"></div>
             <button
               type="button"
               onClick={() => applyFormat('justifyLeft')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100"
               title="Align Left"
-            >
-              ≡
-            </button>
+            >≡</button>
             <button
               type="button"
               onClick={() => applyFormat('justifyCenter')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100"
               title="Align Center"
-            >
-              ≣
-            </button>
+            >≣</button>
             <button
               type="button"
               onClick={() => applyFormat('justifyRight')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100"
               title="Align Right"
-            >
-              ≡
-            </button>
+            >≡</button>
             <div className="w-px bg-gray-300"></div>
             <button
               type="button"
               onClick={() => applyFormat('insertUnorderedList')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100"
               title="Bullet List"
-            >
-              • List
-            </button>
+            >• List</button>
             <button
               type="button"
               onClick={() => applyFormat('insertOrderedList')}
               className="px-3 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100"
               title="Numbered List"
-            >
-              1. List
-            </button>
-            <div className="w-px bg-gray-300"></div>
-            <select
-              onChange={(e) => applyFormat('fontSize', e.target.value)}
-              className="px-2 py-1 bg-white border border-gray-300 rounded hover:bg-gray-100 text-sm"
-            >
-              <option value="3">Normal</option>
-              <option value="1">Kecil</option>
-              <option value="4">Sedang</option>
-              <option value="5">Besar</option>
-              <option value="6">Sangat Besar</option>
-            </select>
+            >1. List</button>
           </div>
 
           {/* Editor Area */}
@@ -319,14 +344,13 @@ const TambahBeritaAdmin = ({
             onInput={handleEditorChange}
             className="w-full min-h-[400px] px-4 py-3 border-2 border-t-0 border-gray-300 rounded-b-lg focus:outline-none focus:border-green-500"
             suppressContentEditableWarning={true}
+            dangerouslySetInnerHTML={{ __html: formData.isiBerita }} 
           />
         </div>
 
         {/* Upload Gambar */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">
-            Gambar Berita
-          </label>
+          <label className="block text-gray-700 font-medium mb-2">Gambar Berita</label>
           <div className="flex items-center space-x-4">
             <button
               type="button"
@@ -358,9 +382,7 @@ const TambahBeritaAdmin = ({
 
         {/* Upload Dokumen PDF */}
         <div>
-          <label className="block text-gray-700 font-medium mb-2">
-            Dokumen Pendukung (PDF)
-          </label>
+          <label className="block text-gray-700 font-medium mb-2">Dokumen Pendukung (PDF)</label>
           <div className="flex items-center space-x-4">
             <button
               type="button"
@@ -380,7 +402,7 @@ const TambahBeritaAdmin = ({
             {previewPdf && (
               <span className="text-sm text-gray-700 flex items-center space-x-2 bg-red-50 px-3 py-2 rounded">
                 <FileText className="w-4 h-4 text-red-600" />
-                <span>{previewPdf}</span>
+                <span>{previewPdf.startsWith('data:') ? 'File PDF' : previewPdf}</span>
               </span>
             )}
           </div>

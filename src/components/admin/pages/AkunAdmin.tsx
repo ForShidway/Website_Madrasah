@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Search, UserCheck, UserX, Shield } from 'lucide-react';
+import { Plus, Edit, Trash2, Search, UserCheck, UserX, Shield, RefreshCw } from 'lucide-react';
 
 interface User {
   id: number;
@@ -20,51 +20,38 @@ const AkunAdmin = () => {
   const [filterRole, setFilterRole] = useState('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  // Dummy data - nanti ganti dengan API call
-  useEffect(() => {
-    const dummyUsers: User[] = [
-      {
-        id: 1,
-        name: 'Admin Utama',
-        email: 'admin@mtsspuncakalai.sch.id',
-        role: 'ADMIN',
-        status: 'active',
-        createdAt: '2024-01-15T10:00:00',
-        lastLogin: '2024-01-20T14:30:00'
-      },
-      {
-        id: 2,
-        name: 'Kepala Sekolah',
-        email: 'kepsek@mtsspuncakalai.sch.id',
-        role: 'ADMIN',
-        status: 'active',
-        createdAt: '2024-01-16T09:00:00',
-        lastLogin: '2024-01-19T08:15:00'
-      },
-      {
-        id: 3,
-        name: 'Staff TU',
-        email: 'tu@mtsspuncakalai.sch.id',
-        role: 'STAFF',
-        status: 'active',
-        createdAt: '2024-01-17T11:00:00',
-        lastLogin: '2024-01-18T10:00:00'
-      },
-      {
-        id: 4,
-        name: 'User Test',
-        email: 'test@example.com',
-        role: 'USER',
-        status: 'inactive',
-        createdAt: '2024-01-18T13:00:00'
+  // Fetch users from API
+  const fetchUsers = async () => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      const response = await fetch('/api/users/list', {
+        method: 'GET',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error('Gagal mengambil data users');
       }
-    ];
 
-    setTimeout(() => {
-      setUsers(dummyUsers);
+      const data = await response.json();
+      setUsers(data.users || []);
+    } catch (error) {
+      console.error('Error fetching users:', error);
+      setError(error instanceof Error ? error.message : 'Gagal memuat data');
+      setUsers([]);
+    } finally {
       setLoading(false);
-    }, 500);
+    }
+  };
+
+  useEffect(() => {
+    fetchUsers();
   }, []);
 
   const handleDeleteUser = async (userId: number, userEmail: string) => {
@@ -75,31 +62,82 @@ const AkunAdmin = () => {
     setDeletingId(userId);
 
     try {
-      // Simulasi API call
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Remove from state
-      setUsers(users.filter(u => u.id !== userId));
+      const response = await fetch('/api/users/delete', {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId, email: userEmail }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Gagal menghapus user');
+      }
+
+      // Refresh data after delete
+      await fetchUsers();
       alert('User berhasil dihapus!');
     } catch (error) {
       console.error('Delete error:', error);
-      alert('Gagal menghapus user');
+      alert(error instanceof Error ? error.message : 'Gagal menghapus user');
     } finally {
       setDeletingId(null);
     }
   };
 
-  const handleToggleStatus = async (userId: number) => {
+  const handleToggleStatus = async (userId: number, currentStatus: string) => {
     try {
+      const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
+      
+      const response = await fetch('/api/users/toggle-status', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ userId, status: newStatus }),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Gagal mengubah status');
+      }
+
+      // Update local state
       setUsers(users.map(u => 
-        u.id === userId 
-          ? { ...u, status: u.status === 'active' ? 'inactive' : 'active' }
-          : u
+        u.id === userId ? { ...u, status: newStatus } : u
       ));
+      
       alert('Status user berhasil diubah!');
     } catch (error) {
       console.error('Toggle status error:', error);
-      alert('Gagal mengubah status user');
+      alert(error instanceof Error ? error.message : 'Gagal mengubah status user');
+    }
+  };
+
+  const handleAddUser = async (userData: any) => {
+    try {
+      const response = await fetch('/api/users/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(userData),
+      });
+
+      if (!response.ok) {
+        const data = await response.json();
+        throw new Error(data.error || 'Gagal menambah user');
+      }
+
+      // Refresh data after add
+      await fetchUsers();
+      setShowAddModal(false);
+      alert('Akun berhasil ditambahkan!');
+    } catch (error) {
+      console.error('Add user error:', error);
+      alert(error instanceof Error ? error.message : 'Gagal menambah user');
+      throw error;
     }
   };
 
@@ -133,10 +171,33 @@ const AkunAdmin = () => {
   return (
     <div>
       {/* Header */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">Kelola Akun</h1>
-        <p className="text-gray-600 mt-2">Manajemen akun pengguna sistem</p>
+      <div className="flex justify-between items-start mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-800">Kelola Akun</h1>
+          <p className="text-gray-600 mt-2">Manajemen akun pengguna sistem</p>
+        </div>
+        <button
+          onClick={fetchUsers}
+          className="flex items-center space-x-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors"
+          title="Refresh Data"
+        >
+          <RefreshCw className="w-4 h-4" />
+          <span className="text-sm">Refresh</span>
+        </button>
       </div>
+
+      {/* Error Message */}
+      {error && (
+        <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg mb-6 flex items-center justify-between">
+          <span>{error}</span>
+          <button
+            onClick={() => setError(null)}
+            className="text-red-700 hover:text-red-900"
+          >
+            ✕
+          </button>
+        </div>
+      )}
 
       {/* Stats Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
@@ -275,8 +336,8 @@ const AkunAdmin = () => {
                   </td>
                   <td className="px-6 py-4">
                     <button
-                      onClick={() => handleToggleStatus(user.id)}
-                      className="flex items-center space-x-1"
+                      onClick={() => handleToggleStatus(user.id, user.status)}
+                      className="flex items-center space-x-1 hover:opacity-75 transition-opacity"
                     >
                       {user.status === 'active' ? (
                         <span className="flex items-center space-x-1 text-green-600">
@@ -324,7 +385,7 @@ const AkunAdmin = () => {
           </table>
 
           {/* Empty State */}
-          {filteredUsers.length === 0 && (
+          {filteredUsers.length === 0 && !loading && (
             <div className="text-center py-12">
               <div className="text-gray-400 mb-4">
                 <UserX className="w-16 h-16 mx-auto" />
@@ -336,53 +397,67 @@ const AkunAdmin = () => {
                   : 'Belum ada akun yang terdaftar'
                 }
               </p>
+              {!searchTerm && filterRole === 'all' && (
+                <button
+                  onClick={() => setShowAddModal(true)}
+                  className="mt-4 bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-lg inline-flex items-center space-x-2"
+                >
+                  <Plus className="w-4 h-4" />
+                  <span>Tambah Akun Pertama</span>
+                </button>
+              )}
             </div>
           )}
         </div>
 
-        {/* Pagination (Optional) */}
+        {/* Pagination */}
         {filteredUsers.length > 0 && (
           <div className="px-6 py-4 border-t border-gray-200 flex items-center justify-between">
             <p className="text-sm text-gray-600">
               Menampilkan {filteredUsers.length} dari {users.length} akun
             </p>
-            <div className="flex space-x-2">
-              <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                Previous
-              </button>
-              <button className="px-4 py-2 bg-green-700 text-white rounded-lg">
-                1
-              </button>
-              <button className="px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition-colors">
-                Next
-              </button>
-            </div>
           </div>
         )}
       </div>
 
       {/* Add User Modal */}
       {showAddModal && (
-        <TambahAkunModal onClose={() => setShowAddModal(false)} />
+        <TambahAkunModal 
+          onClose={() => setShowAddModal(false)}
+          onSubmit={handleAddUser}
+        />
       )}
     </div>
   );
 };
 
 // Modal Component
-const TambahAkunModal = ({ onClose }: { onClose: () => void }) => {
+interface TambahAkunModalProps {
+  onClose: () => void;
+  onSubmit: (data: any) => Promise<void>;
+}
+
+const TambahAkunModal = ({ onClose, onSubmit }: TambahAkunModalProps) => {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     password: '',
     role: 'STAFF'
   });
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    console.log('Submit:', formData);
-    alert('Akun berhasil ditambahkan!');
-    onClose();
+    setSubmitting(true);
+
+    try {
+      await onSubmit(formData);
+      // Close modal on success (handled by parent)
+    } catch (error) {
+      // Error already handled by parent
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -405,6 +480,7 @@ const TambahAkunModal = ({ onClose }: { onClose: () => void }) => {
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               placeholder="Contoh: John Doe"
               required
+              disabled={submitting}
             />
           </div>
 
@@ -419,6 +495,7 @@ const TambahAkunModal = ({ onClose }: { onClose: () => void }) => {
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               placeholder="email@example.com"
               required
+              disabled={submitting}
             />
           </div>
 
@@ -434,6 +511,7 @@ const TambahAkunModal = ({ onClose }: { onClose: () => void }) => {
               placeholder="Minimal 6 karakter"
               minLength={6}
               required
+              disabled={submitting}
             />
           </div>
 
@@ -446,6 +524,7 @@ const TambahAkunModal = ({ onClose }: { onClose: () => void }) => {
               onChange={(e) => setFormData({...formData, role: e.target.value})}
               className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
               required
+              disabled={submitting}
             >
               <option value="ADMIN">Admin</option>
               <option value="STAFF">Staff</option>
@@ -456,13 +535,17 @@ const TambahAkunModal = ({ onClose }: { onClose: () => void }) => {
           <div className="flex space-x-3 pt-4">
             <button
               type="submit"
-              className="flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-lg transition-colors"
+              disabled={submitting}
+              className={`flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-lg transition-colors ${
+                submitting ? 'opacity-50 cursor-not-allowed' : ''
+              }`}
             >
-              Tambah Akun
+              {submitting ? 'Menambahkan...' : 'Tambah Akun'}
             </button>
             <button
               type="button"
               onClick={onClose}
+              disabled={submitting}
               className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-3 rounded-lg transition-colors"
             >
               Batal

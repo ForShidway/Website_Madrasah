@@ -1,10 +1,27 @@
-import GuestLayout from '@/src/components/guest/layout/GuestLayout';
-import BeritaDetail from '@/src/components/guest/pages/BeritaDetail';
+// app/admin/berita/edit/[id]/page.tsx
 
-export default function BeritaDetailPage({ params }: { params: { id: string } }) {
+import AdminLayout from '@/src/components/admin/layout/AdminLayout';
+// Mengubah import dari GuestLayout dan BeritaDetail ke AdminLayout dan TambahBeritaAdmin
+import TambahBeritaAdmin from '@/src/components/admin/pages/TambahBeritaAdmin'; 
+
+export default function EditBeritaAdminPage({ params }: { params: { id: string } }) {
+  const beritaId = parseInt(params.id);
+
+  if (isNaN(beritaId)) {
+    return (
+      <AdminLayout activeMenu="berita" adminName="Admin Sekolah" adminRole="Administrator">
+        <div className="p-8 text-center text-red-500 font-bold">400 - ID Berita Tidak Valid</div>
+      </AdminLayout>
+    );
+  }
+
   return (
-    <GuestLayout>
-      <BeritaDetail beritaId={parseInt(params.id)} />
-    </GuestLayout>
+    <AdminLayout
+      activeMenu="berita"
+      adminName="Admin Sekolah"
+      adminRole="Administrator"
+    >
+      <TambahBeritaAdmin editMode={true} beritaId={beritaId} />
+    </AdminLayout>
   );
 }

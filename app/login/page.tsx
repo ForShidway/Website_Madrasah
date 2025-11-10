@@ -1,7 +1,9 @@
+// app/login/page.tsx
 'use client';
 
 import { useState } from 'react';
-import { useAuth } from '@/src/context/AuthContext';
+import { signIn } from 'next-auth/react';
+import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 
 export default function LoginPage() {
@@ -9,9 +11,11 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, loginGoogle } = useAuth();
+  const router = useRouter();
 
-  const handleLogin = async () => {
+  // ===== LOGIN EMAIL/PASSWORD =====
+  const handleLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
     setError('');
     setLoading(true);
 
@@ -22,37 +26,44 @@ export default function LoginPage() {
     }
 
     try {
-      await login(email, password);
-      // Redirect otomatis ke /admin dari AuthContext
-    } catch (err: any) {
-      setLoading(false);
-      if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password') {
-        setError('Email atau password salah!');
-      } else if (err.code === 'auth/invalid-email') {
-        setError('Format email tidak valid!');
-      } else if (err.code === 'auth/invalid-credential') {
-        setError('Email atau password salah!');
-      } else {
-        setError('Gagal login: ' + err.message);
+      const result = await signIn('credentials', {
+        email,
+        password,
+        redirect: false,
+      });
+
+      if (result?.error) {
+        setError(result.error);
+        setLoading(false);
+        return;
       }
+
+      console.log('✅ Login berhasil!');
+      
+      // Redirect berdasarkan role (akan dihandle di middleware)
+      router.push('/admin/dashboard');
+      router.refresh();
+      
+    } catch (err: any) {
+      console.error('❌ Login error:', err);
+      setError('Gagal login. Silakan coba lagi.');
+      setLoading(false);
     }
   };
 
+  // ===== LOGIN GOOGLE =====
   const handleGoogleLogin = async () => {
     setError('');
     setLoading(true);
+    
     try {
-      await loginGoogle();
-      // Redirect otomatis ke /admin dari AuthContext
+      await signIn('google', {
+        callbackUrl: '/admin/dashboard'
+      });
     } catch (err: any) {
+      console.error('❌ Google login error:', err);
+      setError('Gagal login dengan Google');
       setLoading(false);
-      if (err.code === 'auth/popup-closed-by-user') {
-        setError('Login dibatalkan');
-      } else if (err.code === 'auth/popup-blocked') {
-        setError('Popup diblokir browser. Izinkan popup untuk login Google.');
-      } else {
-        setError('Gagal login dengan Google: ' + err.message);
-      }
     }
   };
 
@@ -72,61 +83,64 @@ export default function LoginPage() {
           </div>
         )}
 
-        {/* Email Input */}
-        <div className="mb-4">
-          <label htmlFor="email" className="block text-gray-700 text-sm font-semibold mb-2">
-            Email
-          </label>
-          <input
-            id="email"
-            type="email"
-            placeholder="admin@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={loading}
-          />
-        </div>
+        <form onSubmit={handleLogin}>
+          {/* Email Input */}
+          <div className="mb-4">
+            <label htmlFor="email" className="block text-gray-700 text-sm font-semibold mb-2">
+              Email
+            </label>
+            <input
+              id="email"
+              type="email"
+              placeholder="admin@example.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+              disabled={loading}
+              required
+            />
+          </div>
 
-        {/* Password Input */}
-        <div className="mb-6">
-          <label htmlFor="password" className="block text-gray-700 text-sm font-semibold mb-2">
-            Password
-          </label>
-          <input
-            id="password"
-            type="password"
-            placeholder="Masukkan password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
-            className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent"
-            disabled={loading}
-          />
-        </div>
+          {/* Password Input */}
+          <div className="mb-6">
+            <label htmlFor="password" className="block text-gray-700 text-sm font-semibold mb-2">
+              Password
+            </label>
+            <input
+              id="password"
+              type="password"
+              placeholder="Masukkan password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full p-3 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-500 text-gray-900"
+              disabled={loading}
+              required
+            />
+          </div>
 
-        {/* Login Button */}
-        <button
-          onClick={handleLogin}
-          disabled={loading}
-          className={`w-full text-white p-3 rounded font-semibold mb-4 transition duration-200 ${
-            loading 
-              ? 'bg-gray-400 cursor-not-allowed' 
-              : 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800'
-          }`}
-        >
-          {loading ? (
-            <span className="flex items-center justify-center">
-              <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-              </svg>
-              Login...
-            </span>
-          ) : (
-            'Login'
-          )}
-        </button>
+          {/* Login Button */}
+          <button
+            type="submit"
+            disabled={loading}
+            className={`w-full text-white p-3 rounded font-semibold mb-4 transition duration-200 ${
+              loading 
+                ? 'bg-gray-400 cursor-not-allowed' 
+                : 'bg-blue-600 hover:bg-blue-700 active:bg-blue-800'
+            }`}
+          >
+            {loading ? (
+              <span className="flex items-center justify-center">
+                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+                Login...
+              </span>
+            ) : (
+              'Login'
+            )}
+          </button>
+        </form>
 
         {/* Divider */}
         <div className="relative mb-4">
@@ -142,6 +156,7 @@ export default function LoginPage() {
         <button
           onClick={handleGoogleLogin}
           disabled={loading}
+          type="button"
           className={`w-full text-white p-3 rounded font-semibold transition duration-200 flex items-center justify-center ${
             loading 
               ? 'bg-gray-400 cursor-not-allowed' 

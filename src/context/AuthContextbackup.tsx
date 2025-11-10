@@ -51,27 +51,27 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(user);
       
       // Jika user login, fetch role dari database
-      if (user) {
-        try {
-          const token = await user.getIdToken();
+      // if (user) {
+      //   try {
+      //     const token = await user.getIdToken();
           
-          // Panggil API untuk get user role dari database
-          const response = await fetch('/api/users/me', {
-            headers: {
-              'Authorization': `Bearer ${token}`
-            }
-          });
+      //     // Panggil API untuk get user role dari database
+      //     const response = await fetch('/api/users/me', {
+      //       headers: {
+      //         'Authorization': `Bearer ${token}`
+      //       }
+      //     });
           
-          const data = await response.json();
-          console.log('User role from database:', data.role);
-          setUserRole(data.role); // Simpan role ke state
-        } catch (error) {
-          console.error('Failed to fetch user role:', error);
-          setUserRole(null);
-        }
-      } else {
-        setUserRole(null); // User logout, clear role
-      }
+      //     const data = await response.json();
+      //     console.log('User role from database:', data.role);
+      //     setUserRole(data.role); // Simpan role ke state
+      //   } catch (error) {
+      //     console.error('Failed to fetch user role:', error);
+      //     setUserRole(null);
+      //   }
+      // } else {
+      //   setUserRole(null); // User logout, clear role
+      // }
       
       setLoading(false); // Loading selesai
     });
