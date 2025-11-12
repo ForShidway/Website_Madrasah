@@ -40,12 +40,22 @@ export default function LoginPage() {
 
       console.log('✅ Login berhasil!');
       
-      // Redirect berdasarkan role (akan dihandle di middleware)
-      router.push('/admin/dashboard');
+      // Ambil data user untuk menentukan redirect
+      const response = await fetch('/api/auth/me');
+      const userData = await response.json();
+      
+      if (userData.user?.role === 'ADMIN' || userData.user?.role === 'PANITIAPPDB') {
+        router.push('/admin/dashboard');
+      } else if (userData.user?.role === 'CALONSISWA') {
+        router.push('/calonsiswa/data-siswa');
+      } else {
+        router.push('/'); // Redirect default
+      }
+      
       router.refresh();
       
     } catch (err: any) {
-      console.error('❌ Login error:', err);
+      console.error('❌ Error login:', err);
       setError('Gagal login. Silakan coba lagi.');
       setLoading(false);
     }
@@ -61,7 +71,7 @@ export default function LoginPage() {
         callbackUrl: '/admin/dashboard'
       });
     } catch (err: any) {
-      console.error('❌ Google login error:', err);
+      console.error('❌ Error login Google:', err);
       setError('Gagal login dengan Google');
       setLoading(false);
     }
@@ -76,7 +86,7 @@ export default function LoginPage() {
           <p className="text-gray-600">MTS Puncak Alai</p>
         </div>
 
-        {/* Error Message */}
+        {/* Pesan Error */}
         {error && (
           <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
             <strong>Error:</strong> {error}
@@ -84,7 +94,7 @@ export default function LoginPage() {
         )}
 
         <form onSubmit={handleLogin}>
-          {/* Email Input */}
+          {/* Input Email */}
           <div className="mb-4">
             <label htmlFor="email" className="block text-gray-700 text-sm font-semibold mb-2">
               Email
@@ -101,7 +111,7 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Password Input */}
+          {/* Input Password */}
           <div className="mb-6">
             <label htmlFor="password" className="block text-gray-700 text-sm font-semibold mb-2">
               Password
@@ -118,7 +128,7 @@ export default function LoginPage() {
             />
           </div>
 
-          {/* Login Button */}
+          {/* Tombol Login */}
           <button
             type="submit"
             disabled={loading}
@@ -142,7 +152,7 @@ export default function LoginPage() {
           </button>
         </form>
 
-        {/* Divider */}
+        {/* Pembatas */}
         <div className="relative mb-4">
           <div className="absolute inset-0 flex items-center">
             <div className="w-full border-t border-gray-300"></div>
@@ -152,7 +162,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        {/* Google Login Button */}
+        {/* Tombol Login Google */}
         <button
           onClick={handleGoogleLogin}
           disabled={loading}
@@ -172,7 +182,7 @@ export default function LoginPage() {
           {loading ? 'Loading...' : 'Login dengan Google'}
         </button>
 
-        {/* Register Link */}
+        {/* Link Register */}
         <p className="text-center mt-6 text-gray-600 text-sm">
           Belum punya akun?{' '}
           <Link href="/register" className="text-blue-600 hover:underline font-semibold">
@@ -180,7 +190,7 @@ export default function LoginPage() {
           </Link>
         </p>
 
-        {/* Footer Info */}
+        {/* Info Footer */}
         <div className="mt-6 pt-6 border-t border-gray-200">
           <p className="text-center text-xs text-gray-500">
             Hanya untuk admin sekolah.<br />

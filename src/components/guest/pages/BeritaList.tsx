@@ -1,3 +1,4 @@
+//src/components/guest/pages/BeritaList.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -56,6 +57,17 @@ const BeritaList = () => {
     setCurrentPage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
+
+  if (loading) {
+    return (
+      <div className="w-full flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-green-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Memuat data berita...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="w-full">

@@ -79,7 +79,6 @@ enum Role {
   CALONSISWA
 }
 
-
 // Model Berita
 model Berita {
   id          Int      @id @default(autoincrement())
@@ -98,7 +97,6 @@ model Berita {
 
   @@map("berita")
 }
-
 
 // Guru
 

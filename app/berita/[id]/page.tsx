@@ -8,3 +8,4 @@ export default function BeritaDetailPage({ params }: { params: { id: string } })
     </GuestLayout>
   );
 }
+

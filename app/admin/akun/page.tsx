@@ -1,14 +1,16 @@
-import AdminLayout from '@/src/components/admin/layout/AdminLayout';
-import AdminDashboard from '@/src/components/admin/pages/AkunAdmin';
+//app/admin/akun/page.tsx
 
-export default function AdminDashboardPage() {
+import AdminLayout from '@/src/components/admin/layout/AdminLayout';
+import AkunAdmin from '@/src/components/admin/pages/AkunAdmin';
+
+export default function AkunPage() {
   return (
     <AdminLayout 
-      activeMenu="dashboard"
+      activeMenu="akun"
       adminName="Admin Sekolah"
       adminRole="Administrator"
     >
-      <AdminDashboard />
+      <AkunAdmin />
     </AdminLayout>
   );
 }

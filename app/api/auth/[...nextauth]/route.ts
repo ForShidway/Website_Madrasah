@@ -12,7 +12,7 @@ export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   
   providers: [
-    // ===== EMAIL/PASSWORD LOGIN =====
+    // ===== LOGIN EMAIL/PASSWORD =====
     CredentialsProvider({
       name: "credentials",
       credentials: {
@@ -52,20 +52,20 @@ export const authOptions: NextAuthOptions = {
       }
     }),
 
-    // ===== GOOGLE LOGIN =====
+    // ===== LOGIN GOOGLE =====
     GoogleProvider({
       clientId: process.env.GOOGLE_CLIENT_ID!,
       clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
     }),
   ],
 
-  // ===== PAGES =====
+  // ===== HALAMAN =====
   pages: {
     signIn: "/login",
     error: "/login",
   },
 
-  // ===== SESSION =====
+  // ===== SESI =====
   session: {
     strategy: "jwt",
     maxAge: 30 * 24 * 60 * 60, // 30 hari
@@ -114,9 +114,12 @@ export const authOptions: NextAuthOptions = {
 
         // Jika user baru, set role default CALONSISWA
         if (!existingUser) {
-          await prisma.user.update({
-            where: { email: user.email! },
-            data: { role: "CALONSISWA" }
+          await prisma.user.create({
+            data: {
+              email: user.email!,
+              name: user.name!,
+              role: "CALONSISWA",
+            }
           });
         }
       }
@@ -128,10 +131,10 @@ export const authOptions: NextAuthOptions = {
   // ===== EVENTS =====
   events: {
     async signIn(message) {
-      console.log("✅ User signed in:", message.user.email);
+      console.log("✅ User berhasil login:", message.user.email);
     },
     async signOut(message) {
-      console.log("👋 User signed out");
+      console.log("👋 User logout");
     },
   },
 

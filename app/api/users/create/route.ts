@@ -1,94 +1,88 @@
 // app/api/users/create/route.ts
 import { NextRequest, NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import prisma from '@/src/lib/prisma';
-import { adminAuth } from '@/src/lib/firebaseAdmin';
+import bcrypt from 'bcryptjs';
 
 export async function POST(request: NextRequest) {
-  console.log('===== CREATE USER API CALLED =====');
-  
   try {
-    const body = await request.json();
-    console.log('Request body:', body);
+    const session = await getServerSession(authOptions);
     
+    if (!session || !session.user?.email) {
+      return NextResponse.json(
+        { error: 'Tidak terautentikasi' },
+        { status: 401 }
+      );
+    }
+
+    const user = await prisma.user.findUnique({
+      where: { email: session.user.email },
+    });
+
+    if (!user || user.role !== 'ADMIN') {
+      return NextResponse.json(
+        { error: 'Hanya admin yang dapat menambah user' },
+        { status: 403 }
+      );
+    }
+
+    const body = await request.json();
     const { name, email, password, role } = body;
 
-    // Validation
     if (!name || !email || !password || !role) {
-      return NextResponse.json({ 
-        error: 'Semua field harus diisi' 
-      }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Data tidak lengkap' },
+        { status: 400 }
+      );
     }
 
-    if (password.length < 6) {
-      return NextResponse.json({ 
-        error: 'Password minimal 6 karakter' 
-      }, { status: 400 });
-    }
-
-    // Check if user already exists in database
+    // Cek apakah email sudah terdaftar
     const existingUser = await prisma.user.findUnique({
       where: { email }
     });
 
     if (existingUser) {
-      return NextResponse.json({ 
-        error: 'Email sudah terdaftar' 
-      }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Email sudah terdaftar' },
+        { status: 400 }
+      );
     }
 
-    console.log('Creating user in Firebase...');
-    
-    // Create user in Firebase Authentication using Admin SDK
-    try {
-      const firebaseUser = await adminAuth.createUser({
-        email,
-        password,
-        displayName: name,
-      });
-      
-      console.log('Firebase user created:', firebaseUser.uid);
-    } catch (firebaseError: any) {
-      console.error('Firebase create error:', firebaseError);
-      
-      if (firebaseError.code === 'auth/email-already-exists') {
-        return NextResponse.json({ 
-          error: 'Email sudah terdaftar di Firebase' 
-        }, { status: 400 });
-      }
-      
-      throw firebaseError;
-    }
+    // Hash password
+    const hashedPassword = await bcrypt.hash(password, 10);
 
-    console.log('Creating user in database...');
-    
-    // Create user in database
-    const user = await prisma.user.create({
+    // Buat user baru
+    const newUser = await prisma.user.create({
       data: {
         name,
         email,
-        password: 'firebase_auth', // dummy password
-        role: role as any,
+        password: hashedPassword,
+        role,
+      },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        role: true,
+        createdAt: true,
       }
     });
 
-    console.log('User created successfully:', user);
-
-    return NextResponse.json({ 
-      success: true, 
+    return NextResponse.json({
+      success: true,
+      message: 'User berhasil ditambahkan',
       user: {
-        id: user.id,
-        name: user.name,
-        email: user.email,
-        role: user.role,
+        ...newUser,
+        status: 'active',
+        lastLogin: null
       }
     });
-    
-  } catch (error: any) {
-    console.error('===== CREATE USER ERROR =====');
-    console.error('Error message:', error.message);
-    
-    return NextResponse.json({ 
-      error: 'Gagal menambah user: ' + error.message
-    }, { status: 500 });
+  } catch (error) {
+    console.error('Error creating user:', error);
+    return NextResponse.json(
+      { error: 'Kesalahan server' },
+      { status: 500 }
+    );
   }
 }
