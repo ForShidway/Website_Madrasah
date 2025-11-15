@@ -1,7 +1,10 @@
+//src/components/calonsiswa/pages/DataTambahan.tsx
+
 'use client';
 
-import { useState, ChangeEvent } from 'react';
+import { useState, ChangeEvent, useEffect } from 'react';
 import { FileText } from 'lucide-react';
+import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 
 interface FormData {
   tinggalBersama: string;
@@ -12,23 +15,31 @@ interface FormData {
 }
 
 const DataTambahan = () => {
-  const [formData, setFormData] = useState<FormData>({
+  const [storedData, setStoredData, isLoaded] = useLocalStorage<FormData>('dataTambahan', {
     tinggalBersama: '',
     jarakRumahKeMadrasah: '',
     transportasiKeMadrasah: '',
     hafalanAlQuran: '',
     prestasiYangPernahDiraih: ''
   });
+  const [formData, setFormData] = useState<FormData>(storedData);
+
+  useEffect(() => {
+    setFormData(storedData);
+  }, [isLoaded]);
 
   const handleInputChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
+    const updated = {
+      ...formData,
       [name]: value
-    }));
+    };
+    setFormData(updated);
+    setStoredData(updated);
   };
 
   const handleSubmit = () => {
+    setStoredData(formData);
     console.log('Form Data:', formData);
     alert('Data berhasil disimpan sebagai draft!');
   };

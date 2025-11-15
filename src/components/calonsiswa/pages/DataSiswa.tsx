@@ -1,7 +1,10 @@
+//src/components/pages/DataSiswa.tsx
+
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { User } from 'lucide-react';
+import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 
 interface FormData {
   namaLengkap: string;
@@ -22,7 +25,7 @@ interface FormData {
 }
 
 const DataSiswa: React.FC = () => {
-  const [formData, setFormData] = useState<FormData>({
+  const [storedData, setStoredData, isLoaded] = useLocalStorage<FormData>('dataSiswa', {
     namaLengkap: '',
     jenisKelamin: '',
     tempatLahir: '',
@@ -39,16 +42,24 @@ const DataSiswa: React.FC = () => {
     tahunLulus: '',
     jumlahSaudaraKandung: ''
   });
+  const [formData, setFormData] = useState<FormData>(storedData);
+
+  useEffect(() => {
+    setFormData(storedData);
+  }, [isLoaded]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
-    setFormData(prev => ({
-      ...prev,
+    const updated = {
+      ...formData,
       [name]: value
-    }));
+    };
+    setFormData(updated);
+    setStoredData(updated);
   };
 
   const handleSubmit = () => {
+    setStoredData(formData);
     console.log('Form Data:', formData);
     alert('Data berhasil disimpan sebagai draft!');
   };

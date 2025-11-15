@@ -1,3 +1,5 @@
+//src/components/calonsiswa/layout/Footer.tsx
+
 'use client';
 
 const Footer = () => {

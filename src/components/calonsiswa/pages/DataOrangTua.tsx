@@ -1,7 +1,10 @@
+//src/component/calonsiswa/pages/DataOrangTua.tsx
+
 'use client';
 
-import { useState, ChangeEvent } from 'react';
+import { useState, ChangeEvent, useEffect } from 'react';
 import { Users } from 'lucide-react';
+import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 
 interface DataAyah {
   namaLengkap: string;
@@ -34,7 +37,7 @@ interface FormData {
 }
 
 const DataOrangTua = () => {
-  const [formData, setFormData] = useState<FormData>({
+  const [storedData, setStoredData, isLoaded] = useLocalStorage<FormData>('dataOrangTua', {
     ayah: {
       namaLengkap: '',
       pekerjaan: '',
@@ -57,18 +60,26 @@ const DataOrangTua = () => {
       alamatLengkap: ''
     }
   });
+  const [formData, setFormData] = useState<FormData>(storedData);
+
+  useEffect(() => {
+    setFormData(storedData);
+  }, [isLoaded]);
 
   const handleInputChange = (section: 'ayah' | 'ibu' | 'wali', field: string, value: string) => {
-    setFormData(prev => ({
-      ...prev,
+    const updated = {
+      ...formData,
       [section]: {
-        ...prev[section],
+        ...formData[section],
         [field]: value
       }
-    }));
+    };
+    setFormData(updated);
+    setStoredData(updated);
   };
 
   const handleSubmit = () => {
+    setStoredData(formData);
     console.log('Form Data:', formData);
     alert('Data berhasil disimpan sebagai draft!');
   };

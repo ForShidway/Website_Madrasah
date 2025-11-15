@@ -1,3 +1,5 @@
+//src/app/calonsiswa/data-orang-tua/page.tsx
+
 import Layout from '@/src/components/calonsiswa/layout/Layout';
 import DataOrangTua from '@/src/components/calonsiswa/pages/DataOrangTua';
 
