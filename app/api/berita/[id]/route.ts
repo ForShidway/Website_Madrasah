@@ -120,10 +120,11 @@ import prisma from '@/src/lib/prisma';
 // GET - Ambil berita berdasarkan ID
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const id = parseInt(params.id);
+    const resolvedParams = await params;
+    const id = parseInt(resolvedParams.id);
     
     if (isNaN(id)) {
       return NextResponse.json(
@@ -164,9 +165,10 @@ export async function GET(
 // PUT - Update berita (Hanya Admin)
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    const resolvedParams = await params;
     const session = await getServerSession(authOptions);
     
     if (!session || !session.user?.email) {
@@ -187,7 +189,7 @@ export async function PUT(
       );
     }
 
-    const id = parseInt(params.id);
+    const id = parseInt(resolvedParams.id);
     const body = await request.json();
 
     if (isNaN(id)) {
