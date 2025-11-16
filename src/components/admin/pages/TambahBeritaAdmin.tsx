@@ -529,38 +529,87 @@ const TambahBeritaAdmin = ({
 
   const handleGambarChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 2 * 1024 * 1024) {
-        alert('Ukuran gambar maksimal 2MB!');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewGambar(reader.result as string);
-        setFormData(prev => ({ ...prev, gambar: reader.result as string }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    if (file.size > 2 * 1024 * 1024) {
+      alert('Ukuran gambar maksimal 2MB!');
+      return;
     }
+
+    // Upload gambar ke endpoint /api/upload dengan folder 'berita/gambar'
+    const upload = async () => {
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('folder', 'berita/gambar');
+
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: fd,
+        });
+
+        const json = await res.json();
+        if (json.success && json.url) {
+          setPreviewGambar(json.url);
+          setFormData(prev => ({ ...prev, gambar: json.url }));
+        } else {
+          alert('Gagal mengunggah gambar: ' + (json.message || ''));
+        }
+      } catch (err) {
+        console.error('Upload gambar error:', err);
+        alert('Terjadi kesalahan saat mengunggah gambar');
+      }
+    };
+
+    upload();
   };
 
   const handlePdfChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (file) {
-      if (file.size > 5 * 1024 * 1024) {
-        alert('Ukuran PDF maksimal 5MB!');
-        return;
-      }
-      if (file.type !== 'application/pdf') {
-        alert('File harus berformat PDF!');
-        return;
-      }
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreviewPdf(file.name);
-        setFormData(prev => ({ ...prev, dokumenPdf: reader.result as string }));
-      };
-      reader.readAsDataURL(file);
+    if (!file) return;
+    
+    // Validasi ukuran file
+    if (file.size > 5 * 1024 * 1024) {
+      alert('Ukuran PDF maksimal 5MB!');
+      return;
     }
+    
+    // Validasi tipe file
+    if (file.type !== 'application/pdf') {
+      alert('File harus berformat PDF!');
+      return;
+    }
+
+    // Upload dokumen ke endpoint /api/upload dengan folder 'berita/dokumen'
+    const uploadPdf = async () => {
+      try {
+        const fd = new FormData();
+        fd.append('file', file);
+        fd.append('folder', 'berita/dokumen');
+
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          body: fd,
+        });
+
+        if (!res.ok) {
+          const json = await res.json();
+          throw new Error(json.message || `HTTP ${res.status}`);
+        }
+
+        const json = await res.json();
+        if (json.success && json.url) {
+          setPreviewPdf(file.name);
+          setFormData(prev => ({ ...prev, dokumenPdf: json.url }));
+        } else {
+          alert('Gagal mengunggah dokumen: ' + (json.message || 'Unknown error'));
+        }
+      } catch (err) {
+        console.error('Upload pdf error:', err);
+        alert('Terjadi kesalahan saat mengunggah dokumen: ' + (err instanceof Error ? err.message : String(err)));
+      }
+    };
+
+    uploadPdf();
   };
 
   const applyFormat = (command: string, value?: string) => {
