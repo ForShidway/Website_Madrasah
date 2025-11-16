@@ -320,23 +320,53 @@ interface Berita {
   };
 }
 
-interface BeritaDetailProps {
-  beritaId: number;
+interface BeritaFromServer {
+  id: number;
+  judul: string;
+  isiBerita: string;
+  gambar: string | null;
+  dokumenPdf: string | null;
+  tanggal: string; // ISO string
+  author?: { name?: string } | null;
 }
 
-const BeritaDetail = ({ beritaId }: BeritaDetailProps) => {
+interface BeritaDetailProps {
+  beritaId?: number;
+  initialData?: BeritaFromServer | null;
+}
+
+const BeritaDetail = ({ beritaId, initialData = null }: BeritaDetailProps) => {
   const router = useRouter();
   const [berita, setBerita] = useState<Berita | null>(null);
   const [beritaTerbaru, setBeritaTerbaru] = useState<Berita[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   useEffect(() => {
+    // If server provided initial data, use it and skip client fetch
+    if (initialData) {
+      setBerita({
+        id: initialData.id,
+        judul: initialData.judul,
+        isiBerita: initialData.isiBerita,
+        gambar: initialData.gambar,
+        dokumenPdf: initialData.dokumenPdf,
+        tanggal: initialData.tanggal,
+        author: initialData.author as any,
+      });
+      setLoading(false);
+      // still fetch latest list for sidebar
+      fetchBeritaTerbaru();
+      return;
+    }
+
     if (beritaId) {
+      console.log('[BeritaDetail] beritaId=', beritaId);
       fetchBeritaDetail();
       fetchBeritaTerbaru();
     }
-  }, [beritaId]);
+  }, [beritaId, initialData]);
 
   const fetchBeritaDetail = async () => {
     try {
@@ -352,11 +382,13 @@ const BeritaDetail = ({ beritaId }: BeritaDetailProps) => {
       if (result.success && result.data) {
         setBerita(result.data);
       } else {
-        console.error('Failed to fetch berita:', result.message);
+        console.error('Failed to fetch berita:', result.message, result);
+        setErrorMessage(result.message || 'Gagal mengambil data');
         setError(true);
       }
     } catch (err) {
       console.error('Error fetching berita:', err);
+      setErrorMessage((err as Error).message || 'Error fetching berita');
       setError(true);
     } finally {
       setLoading(false);
@@ -408,9 +440,12 @@ const BeritaDetail = ({ beritaId }: BeritaDetailProps) => {
         <div className="text-center max-w-md mx-auto px-6">
           <div className="text-6xl mb-6">📰</div>
           <h2 className="text-3xl font-bold text-gray-800 mb-3">Berita Tidak Ditemukan</h2>
-          <p className="text-gray-600 mb-6">
+          <p className="text-gray-600 mb-2">
             Maaf, berita yang Anda cari tidak dapat ditemukan atau sudah dihapus.
           </p>
+          {errorMessage && (
+            <p className="text-sm text-red-600 mb-4">Error: {errorMessage}</p>
+          )}
           <button
             onClick={() => router.push('/berita')}
             className="bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3 rounded-lg transition-colors shadow-lg"

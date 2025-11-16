@@ -42,8 +42,8 @@ const Layout = ({
           status={status}
         />
 
-        <main className="flex-1 ml-64 p-6">
-          <div className="max-w-7xl mx-auto">
+        <main className="flex-1 ml-64 p-2 min-h-screen">
+          <div className="w-full px-4">
             {children}
           </div>
         </main>

@@ -1,8 +1,9 @@
 //src/components/guest/pages/BeritaList.tsx
-'use client';
+ 'use client';
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Calendar } from 'lucide-react';
 
 interface Berita {
@@ -18,6 +19,8 @@ const BeritaList = () => {
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
+
+  const router = useRouter();
 
   // Fetch berita dari API
   useEffect(() => {
@@ -116,6 +119,11 @@ const BeritaList = () => {
                   key={berita.id}
                   href={`/berita/${berita.id}`}
                   className="bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1"
+                  onClick={() => {
+                    try {
+                      console.log('[BeritaList] navigating to', `/berita/${berita.id}`);
+                    } catch {}
+                  }}
                 >
                   {/* Gambar Berita */}
                   <div className="relative h-48 bg-green-100 overflow-hidden">

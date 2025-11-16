@@ -2,8 +2,10 @@
 
 'use client';
 
-import { Home, Users, UserPlus, FileText, Upload, CheckCircle } from 'lucide-react';
+import { Home, Users, UserPlus, FileText, Upload, CheckCircle, LogOut } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { signOut, useSession } from 'next-auth/react';
 
 interface MenuItem {
   id: string;
@@ -28,13 +30,22 @@ const Sidebar = ({
   status = 'pending'
 }: SidebarProps) => {
   const router = useRouter();
+  const { data: session } = useSession();
+  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
+  const [displayName, setDisplayName] = useState(userName);
+
+  useEffect(() => {
+    if (session?.user?.name) {
+      setDisplayName(session.user.name);
+    }
+  }, [session]);
   
   const menuItems: MenuItem[] = [
     {
       id: 'dashboard',
       label: 'Selamat Datang',
       icon: <Home className="w-5 h-5" />,
-      path: '/dashboard'
+      path: '/calonsiswa/dashboard'
     },
     {
       id: 'data-siswa',
@@ -89,6 +100,11 @@ const Sidebar = ({
     }
   };
 
+  const handleLogout = async () => {
+    await signOut({ redirect: false });
+    router.push('/login');
+  };
+
   return (
     <aside className="w-64 bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto">
       <div className="p-4">
@@ -122,31 +138,50 @@ const Sidebar = ({
         </div>
 
         {/* User Profile Card */}
-        <div className="mt-6 bg-green-700 rounded-lg p-4 text-white">
+        <div className="mt-6 bg-green-700 rounded-lg p-4 text-white relative">
           <div className="flex items-center space-x-3">
             {userPhoto ? (
               <img 
                 src={userPhoto} 
-                alt={userName}
+                alt={displayName}
                 className="w-12 h-12 rounded-full object-cover border-2 border-white"
               />
             ) : (
               <div className="w-12 h-12 rounded-full bg-green-600 flex items-center justify-center border-2 border-white">
                 <span className="text-xl font-bold">
-                  {userName.charAt(0).toUpperCase()}
+                  {displayName.charAt(0).toUpperCase()}
                 </span>
               </div>
             )}
             <div className="flex-1">
-              <div className="font-semibold text-sm">{userName}</div>
+              <div className="font-semibold text-sm">{displayName}</div>
               <div className="text-xs text-green-100">Calon Siswa</div>
             </div>
-            <button className="text-green-100 hover:text-white">
+            <button 
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="text-green-100 hover:text-white transition-colors"
+            >
               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
               </svg>
             </button>
           </div>
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className="absolute top-full left-4 right-4 mt-2 bg-white text-gray-700 rounded-lg shadow-lg z-50">
+              <button
+                onClick={() => {
+                  handleLogout();
+                  setIsDropdownOpen(false);
+                }}
+                className="w-full flex items-center space-x-2 px-4 py-3 hover:bg-red-50 rounded-lg transition-colors text-left text-red-600 hover:text-red-700"
+              >
+                <LogOut className="w-5 h-5" />
+                <span>Logout</span>
+              </button>
+            </div>
+          )}
         </div>
       </div>
     </aside>
