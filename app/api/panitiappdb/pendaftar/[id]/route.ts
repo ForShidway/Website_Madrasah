@@ -40,8 +40,8 @@ export async function GET(
       );
     }
 
-    // Get pendaftar detail with user information
-    const pendaftar = await prisma.pendaftar.findUnique({
+    // Get complete data from DataSiswa with all relations
+    const dataSiswa = await prisma.dataSiswa.findUnique({
       where: { id: pendaftarId },
       include: {
         user: {
@@ -50,20 +50,81 @@ export async function GET(
             email: true,
             createdAt: true
           }
-        }
+        },
+        dataOrangTua: true,
+        dataTambahan: true,
+        dokumen: true
       }
     });
 
-    if (!pendaftar) {
+    if (!dataSiswa) {
       return NextResponse.json(
         { success: false, message: 'Data pendaftar tidak ditemukan' },
         { status: 404 }
       );
     }
 
+    // Flatten the data structure for easier frontend consumption
+    const flattenedData = {
+      id: dataSiswa.id,
+      noPendaftaran: dataSiswa.noPendaftaran,
+      status: dataSiswa.status,
+      // Data Siswa
+      namaLengkap: dataSiswa.namaLengkap,
+      jenisKelamin: dataSiswa.jenisKelamin,
+      tempatLahir: dataSiswa.tempatLahir,
+      tanggalLahir: dataSiswa.tanggalLahir,
+      nisn: dataSiswa.nisn,
+      agama: dataSiswa.agama,
+      alamatLengkap: dataSiswa.alamatLengkap,
+      desaNagari: dataSiswa.desaNagari,
+      kecamatan: dataSiswa.kecamatan,
+      kabupatenKota: dataSiswa.kabupatenKota,
+      nomorHpAktif: dataSiswa.nomorHpAktif,
+      asalSekolah: dataSiswa.asalSekolah,
+      nomorIjazah: dataSiswa.nomorIjazah,
+      tahunLulus: dataSiswa.tahunLulus,
+      jumlahSaudaraKandung: dataSiswa.jumlahSaudaraKandung,
+      createdAt: dataSiswa.createdAt,
+      updatedAt: dataSiswa.updatedAt,
+      user: dataSiswa.user,
+      // Data Orang Tua
+      namaAyah: dataSiswa.dataOrangTua?.namaAyah || null,
+      pekerjaanAyah: dataSiswa.dataOrangTua?.pekerjaanAyah || null,
+      pendidikanAyah: dataSiswa.dataOrangTua?.pendidikanAyah || null,
+      noHpAyah: dataSiswa.dataOrangTua?.noHpAyah || null,
+      alamatAyah: dataSiswa.dataOrangTua?.alamatAyah || null,
+      namaIbu: dataSiswa.dataOrangTua?.namaIbu || null,
+      pekerjaanIbu: dataSiswa.dataOrangTua?.pekerjaanIbu || null,
+      pendidikanIbu: dataSiswa.dataOrangTua?.pendidikanIbu || null,
+      noHpIbu: dataSiswa.dataOrangTua?.noHpIbu || null,
+      alamatIbu: dataSiswa.dataOrangTua?.alamatIbu || null,
+      namaWali: dataSiswa.dataOrangTua?.namaWali || null,
+      pekerjaanWali: dataSiswa.dataOrangTua?.pekerjaanWali || null,
+      pendidikanWali: dataSiswa.dataOrangTua?.pendidikanWali || null,
+      noHpWali: dataSiswa.dataOrangTua?.noHpWali || null,
+      alamatWali: dataSiswa.dataOrangTua?.alamatWali || null,
+      // Data Tambahan
+      tinggalBersama: dataSiswa.dataTambahan?.tinggalBersama || null,
+      jarakRumahKeMadrasah: dataSiswa.dataTambahan?.jarakRumahKeMadrasah || null,
+      transportasiKeMadrasah: dataSiswa.dataTambahan?.transportasiKeMadrasah || null,
+      hafalanAlQuran: dataSiswa.dataTambahan?.hafalanAlQuran || null,
+      prestasiYangPernahDiraih: dataSiswa.dataTambahan?.prestasiYangPernahDiraih || null,
+      // Dokumen
+      fotoIjazah: dataSiswa.dokumen?.fotoIjazah || null,
+      fotoSKHU: dataSiswa.dokumen?.fotoSKHU || null,
+      fotoAktaKelahiran: dataSiswa.dokumen?.fotoAktaKelahiran || null,
+      fotoKartuKeluarga: dataSiswa.dokumen?.fotoKartuKeluarga || null,
+      pasFoto: dataSiswa.dokumen?.pasFoto || null,
+      fotoKTPOrangTua: dataSiswa.dokumen?.fotoKTPOrangTua || null,
+      pernyataanSetuju: dataSiswa.dokumen?.pernyataanSetuju || false
+    };
+
+    console.log(`👁️ Detail viewed by ${session.user.email}: Pendaftar #${pendaftarId} - ${dataSiswa.namaLengkap}`);
+
     return NextResponse.json({
       success: true,
-      data: pendaftar
+      data: flattenedData
     });
 
   } catch (error: any) {
@@ -112,23 +173,28 @@ export async function DELETE(
     }
 
     // Check if exists
-    const existingPendaftar = await prisma.pendaftar.findUnique({
-      where: { id: pendaftarId }
+    const existingDataSiswa = await prisma.dataSiswa.findUnique({
+      where: { id: pendaftarId },
+      select: {
+        id: true,
+        namaLengkap: true,
+        noPendaftaran: true
+      }
     });
 
-    if (!existingPendaftar) {
+    if (!existingDataSiswa) {
       return NextResponse.json(
         { success: false, message: 'Data tidak ditemukan' },
         { status: 404 }
       );
     }
 
-    // Delete pendaftar
-    await prisma.pendaftar.delete({
+    // Delete DataSiswa - cascade will delete related data (DataOrangTua, DataTambahan, Dokumen)
+    await prisma.dataSiswa.delete({
       where: { id: pendaftarId }
     });
 
-    console.log(`🗑️ Pendaftar deleted by ${session.user.email}: ID #${pendaftarId}`);
+    console.log(`🗑️ Pendaftar deleted by ${session.user.email}: ${existingDataSiswa.namaLengkap} (#${existingDataSiswa.noPendaftaran})`);
 
     return NextResponse.json({
       success: true,
@@ -182,32 +248,65 @@ export async function PATCH(
     const body = await request.json();
 
     // Check if exists
-    const existingPendaftar = await prisma.pendaftar.findUnique({
+    const existingDataSiswa = await prisma.dataSiswa.findUnique({
       where: { id: pendaftarId }
     });
 
-    if (!existingPendaftar) {
+    if (!existingDataSiswa) {
       return NextResponse.json(
         { success: false, message: 'Data tidak ditemukan' },
         { status: 404 }
       );
     }
 
-    // Update pendaftar
-    const updatedPendaftar = await prisma.pendaftar.update({
-      where: { id: pendaftarId },
-      data: {
-        ...body,
-        updatedAt: new Date()
-      },
-      include: {
-        user: {
-          select: {
-            name: true,
-            email: true
-          }
+    // Prepare update data - remove fields that shouldn't be updated directly
+    const { dataOrangTua, dataTambahan, dokumen, ...dataSiswaUpdate } = body;
+
+    // Update DataSiswa in transaction
+    const result = await prisma.$transaction(async (tx) => {
+      // Update DataSiswa
+      const updatedDataSiswa = await tx.dataSiswa.update({
+        where: { id: pendaftarId },
+        data: {
+          ...dataSiswaUpdate,
+          updatedAt: new Date()
         }
+      });
+
+      // Update DataOrangTua if provided
+      if (dataOrangTua) {
+        await tx.dataOrangTua.update({
+          where: { dataSiswaId: pendaftarId },
+          data: {
+            ...dataOrangTua,
+            updatedAt: new Date()
+          }
+        });
       }
+
+      // Update DataTambahan if provided
+      if (dataTambahan) {
+        await tx.dataTambahan.update({
+          where: { dataSiswaId: pendaftarId },
+          data: {
+            ...dataTambahan,
+            updatedAt: new Date()
+          }
+        });
+      }
+
+      // Update Dokumen if provided
+      if (dokumen) {
+        await tx.dokumen.update({
+          where: { dataSiswaId: pendaftarId },
+          data: {
+            ...dokumen,
+            updatedAt: new Date()
+          }
+        });
+      }
+
+      return updatedDataSiswa;
     });
 
     console.log(`✏️ Pendaftar updated by ${session.user.email}: ID #${pendaftarId}`);
@@ -215,7 +314,7 @@ export async function PATCH(
     return NextResponse.json({
       success: true,
       message: 'Data pendaftar berhasil diupdate',
-      data: updatedPendaftar
+      data: result
     });
 
   } catch (error: any) {

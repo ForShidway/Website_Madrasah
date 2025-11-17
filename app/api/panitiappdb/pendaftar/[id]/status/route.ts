@@ -42,7 +42,7 @@ export async function PATCH(
     }
 
     // Check if pendaftar exists
-    const existingPendaftar = await prisma.pendaftar.findUnique({
+    const existingPendaftar = await prisma.dataSiswa.findUnique({
       where: { id: parseInt(params.id) }
     });
 
@@ -54,7 +54,7 @@ export async function PATCH(
     }
 
     // Update status
-    const pendaftar = await prisma.pendaftar.update({
+    const pendaftar = await prisma.dataSiswa.update({
       where: { id: parseInt(params.id) },
       data: { 
         status,
@@ -114,7 +114,7 @@ export async function GET(
       );
     }
 
-    const pendaftar = await prisma.pendaftar.findUnique({
+    const pendaftar = await prisma.dataSiswa.findUnique({
       where: { id: parseInt(params.id) },
       select: {
         id: true,

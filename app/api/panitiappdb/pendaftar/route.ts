@@ -11,10 +11,19 @@ export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
     
-    if (!session || session.user.role !== 'PANITIAPPDB') {
+    // Check authentication
+    if (!session?.user) {
       return NextResponse.json(
-        { success: false, message: 'Unauthorized' },
+        { success: false, message: 'Unauthorized - Please login' },
         { status: 401 }
+      );
+    }
+    
+    // Check role - allow PANITIAPPDB and ADMIN
+    if (session.user.role !== 'PANITIAPPDB' && session.user.role !== 'ADMIN') {
+      return NextResponse.json(
+        { success: false, message: 'Forbidden - Only Panitia PPDB or Admin can access' },
+        { status: 403 }
       );
     }
 
@@ -32,7 +41,8 @@ export async function GET(request: NextRequest) {
     if (search) {
       where.OR = [
         { namaLengkap: { contains: search } },
-        { noPendaftaran: { contains: search } }
+        { noPendaftaran: { contains: search } },
+        { nisn: { contains: search } }
       ];
     }
 
@@ -40,11 +50,11 @@ export async function GET(request: NextRequest) {
       where.status = status;
     }
 
-    // Get total count
-    const total = await prisma.pendaftar.count({ where });
+    // Get total count from DataSiswa
+    const total = await prisma.dataSiswa.count({ where });
 
-    // Get paginated data
-    const pendaftars = await prisma.pendaftar.findMany({
+    // Get paginated data from DataSiswa
+    const dataSiswa = await prisma.dataSiswa.findMany({
       where,
       skip,
       take: limit,
@@ -58,13 +68,21 @@ export async function GET(request: NextRequest) {
         asalSekolah: true,
         nomorHpAktif: true,
         status: true,
-        createdAt: true
+        createdAt: true,
+        user: {
+          select: {
+            name: true,
+            email: true
+          }
+        }
       }
     });
 
+    console.log(`📋 Fetched ${dataSiswa.length} pendaftars for ${session.user.email}`);
+
     return NextResponse.json({
       success: true,
-      data: pendaftars,
+      data: dataSiswa,
       pagination: {
         total,
         page,
@@ -72,10 +90,14 @@ export async function GET(request: NextRequest) {
         totalPages: Math.ceil(total / limit)
       }
     });
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error fetching pendaftars:', error);
     return NextResponse.json(
-      { success: false, message: 'Internal server error' },
+      { 
+        success: false, 
+        message: 'Internal server error',
+        error: error.message 
+      },
       { status: 500 }
     );
   }

@@ -1,53 +1,34 @@
-// // types/next-auth.d.ts
-// import { DefaultSession, DefaultUser } from "next-auth";
-// import { JWT, DefaultJWT } from "next-auth/jwt";
-
-// declare module "next-auth" {
-//   interface Session {
-//     user: {
-//       id: string;
-//       role: string;
-//     } & DefaultSession["user"];
-//   }
-
-//   interface User extends DefaultUser {
-//     role: string;
-//   }
-// }
-
-// declare module "next-auth/jwt" {
-//   interface JWT extends DefaultJWT {
-//     id: string;
-//     role: string;
-//   }
-// }
-
-//types/next-auth.d.ts (atau src/types/next-auth.d.ts)
-
-import { DefaultSession, DefaultUser } from "next-auth";
-import { JWT, DefaultJWT } from "next-auth/jwt";
+// types/next-auth.d.ts
+import NextAuth from "next-auth";
 
 declare module "next-auth" {
+  /**
+   * Extend Session supaya bisa akses session.user.id & session.user.role
+   */
   interface Session {
     user: {
-      id: number;        // ✅ Ubah dari string ke number
+      id: string;        // ← Selalu string (best practice NextAuth)
       role: string;
       email: string;
-      name: string;
+      name?: string | null;
     } & DefaultSession["user"];
   }
 
-  interface User extends DefaultUser {
-    id: number | string;  // ✅ Support both (karena PrismaAdapter return string)
-    role?: string;        // ✅ Optional karena Google user baru belum punya
-    email: string;
-    name: string;
+  /**
+   * Extend User yang dikembalikan dari adapter / authorize
+   */
+  interface User {
+    id: string;        // ← Wajib string (PrismaAdapter return string)
+    role?: string;     // ← Optional, baru Google user belum punya
   }
 }
 
 declare module "next-auth/jwt" {
-  interface JWT extends DefaultJWT {
-    id: number;          // ✅ Ubah dari string ke number
-    role: string;
+  /**
+   * Extend JWT token
+   */
+  interface JWT {
+    id: string;        // ← Selalu string
+    role?: string;     // ← Bisa undefined saat pertama login Google
   }
 }

@@ -51,15 +51,15 @@ model VerificationToken {
 
 // ===== USER MODEL (UPDATE) =====
 model User {
-  id        Int      @id @default(autoincrement())
-  name      String
-  email     String   @unique
-  password  String?  // Nullable untuk Google OAuth
-  role      Role     @default(CALONSISWA)
+  id            Int       @id @default(autoincrement())
+  name          String
+  email         String    @unique
+  password      String?   // Nullable untuk Google OAuth
+  role          Role      @default(CALONSISWA)
   emailVerified DateTime?
-  image     String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  image         String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
 
   // Relasi NextAuth
   accounts  Account[]
@@ -67,7 +67,12 @@ model User {
   
   // Relasi existing
   berita    Berita[] @relation("BeritaAuthor")
-  pendaftars Pendaftar[]
+  
+  // Relasi PPDB (Updated)
+  dataSiswa     DataSiswa?
+  dataOrangTua  DataOrangTua?
+  dataTambahan  DataTambahan?
+  dokumen       Dokumen?
 
   @@map("users")
 }
@@ -89,7 +94,6 @@ model Berita {
   tanggal     DateTime @default(now())
   authorId    Int
 
-  // RELASI KE USER
   author      User     @relation("BeritaAuthor", fields: [authorId], references: [id])
 
   createdAt   DateTime @default(now())
@@ -99,7 +103,6 @@ model Berita {
 }
 
 // Guru
-
 model Guru {
   id              Int      @id @default(autoincrement())
   namaLengkap     String   @db.VarChar(255)
@@ -111,55 +114,117 @@ model Guru {
   @@map("gurus")
 }
 
-// Model Pendaftar (PPDB)
-model Pendaftar {
-  id              Int      @id @default(autoincrement())
-  userId          Int
-  noPendaftaran   String   @unique @db.VarChar(50)
-  status          StatusPendaftaran @default(PENDING)
+// ===== TABEL PPDB (NORMALIZED) =====
+
+// 1. TABEL DATA SISWA
+model DataSiswa {
+  id                    Int      @id @default(autoincrement())
+  userId                Int      @unique
+  noPendaftaran         String   @unique @db.VarChar(50)
+  nisn                  String?  @db.VarChar(20)
+  namaLengkap           String   @db.VarChar(255)
+  jenisKelamin          String   @db.VarChar(20)
+  tempatLahir           String   @db.VarChar(100)
+  tanggalLahir          DateTime
+  agama                 String   @db.VarChar(50)
+  alamatLengkap         String   @db.Text
+  desaNagari            String   @db.VarChar(100)
+  kecamatan             String   @db.VarChar(100)
+  kabupatenKota         String   @db.VarChar(100)
+  nomorHpAktif          String   @db.VarChar(20)
+  asalSekolah           String   @db.VarChar(255)
+  nomorIjazah           String?  @db.VarChar(50)
+  tahunLulus            String   @db.VarChar(10)
+  jumlahSaudaraKandung  Int?
+  status                StatusPendaftaran @default(PENDING)
   
-  // Data Siswa
-  namaLengkap     String   @db.VarChar(255)
-  jenisKelamin    String   @db.VarChar(20)
-  tempatLahir     String   @db.VarChar(100)
-  tanggalLahir    DateTime
-  nisn            String?  @db.VarChar(20)
-  agama           String   @db.VarChar(50)
-  alamatLengkap   String   @db.Text
-  desaNagari      String   @db.VarChar(100)
-  kecamatan       String   @db.VarChar(100)
-  kabupatenKota   String   @db.VarChar(100)
-  nomorHpAktif    String   @db.VarChar(20)
-  asalSekolah     String   @db.VarChar(255)
-  nomorIjazah     String?  @db.VarChar(50)
-  tahunLulus      String   @db.VarChar(10)
-  jumlahSaudaraKandung Int?
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  // Relasi
+  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataOrangTua  DataOrangTua?
+  dataTambahan  DataTambahan?
+  dokumen       Dokumen?
+
+  @@index([nisn])
+  @@index([noPendaftaran])
+  @@map("data_siswa")
+}
+
+// 2. TABEL DATA ORANG TUA
+model DataOrangTua {
+  id                Int      @id @default(autoincrement())
+  userId            Int      @unique
+  dataSiswaId       Int      @unique
+  nisn              String?  @db.VarChar(20)
+  namaLengkap       String   @db.VarChar(255) // Nama siswa untuk referensi
   
-  // Data Orang Tua
-  namaAyah            String?  @db.VarChar(255)
-  pekerjaanAyah       String?  @db.VarChar(100)
-  pendidikanAyah      String?  @db.VarChar(50)
-  noHpAyah            String?  @db.VarChar(20)
-  alamatAyah          String?  @db.Text
+  // Data Ayah
+  namaAyah          String?  @db.VarChar(255)
+  pekerjaanAyah     String?  @db.VarChar(100)
+  pendidikanAyah    String?  @db.VarChar(50)
+  noHpAyah          String?  @db.VarChar(20)
+  alamatAyah        String?  @db.Text
   
-  namaIbu             String?  @db.VarChar(255)
-  pekerjaanIbu        String?  @db.VarChar(100)
-  pendidikanIbu       String?  @db.VarChar(50)
-  noHpIbu             String?  @db.VarChar(20)
-  alamatIbu           String?  @db.Text
+  // Data Ibu
+  namaIbu           String?  @db.VarChar(255)
+  pekerjaanIbu      String?  @db.VarChar(100)
+  pendidikanIbu     String?  @db.VarChar(50)
+  noHpIbu           String?  @db.VarChar(20)
+  alamatIbu         String?  @db.Text
   
-  namaWali            String?  @db.VarChar(255)
-  pekerjaanWali       String?  @db.VarChar(100)
-  pendidikanWali      String?  @db.VarChar(50)
-  noHpWali            String?  @db.VarChar(20)
-  alamatWali          String?  @db.Text
+  // Data Wali
+  namaWali          String?  @db.VarChar(255)
+  pekerjaanWali     String?  @db.VarChar(100)
+  pendidikanWali    String?  @db.VarChar(50)
+  noHpWali          String?  @db.VarChar(20)
+  alamatWali        String?  @db.Text
+  
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  // Relasi
+  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataSiswa         DataSiswa @relation(fields: [dataSiswaId], references: [id], onDelete: Cascade)
+
+  @@index([nisn])
+  @@map("data_orang_tua")
+}
+
+// 3. TABEL DATA TAMBAHAN
+model DataTambahan {
+  id                        Int      @id @default(autoincrement())
+  userId                    Int      @unique
+  dataSiswaId               Int      @unique
+  nisn                      String?  @db.VarChar(20)
+  namaLengkap               String   @db.VarChar(255) // Nama siswa untuk referensi
   
   // Data Tambahan
-  tinggalBersama          String?  @db.VarChar(100)
-  jarakRumahKeMadrasah    String?  @db.VarChar(100)
-  transportasiKeMadrasah  String?  @db.VarChar(100)
-  hafalanAlQuran          String?  @db.VarChar(255)
-  prestasiYangPernahDiraih String? @db.Text
+  tinggalBersama            String?  @db.VarChar(100)
+  jarakRumahKeMadrasah      String?  @db.VarChar(100)
+  transportasiKeMadrasah    String?  @db.VarChar(100)
+  hafalanAlQuran            String?  @db.VarChar(255)
+  prestasiYangPernahDiraih  String?  @db.Text
+  
+  createdAt                 DateTime @default(now())
+  updatedAt                 DateTime @updatedAt
+
+  // Relasi
+  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataSiswa                 DataSiswa @relation(fields: [dataSiswaId], references: [id], onDelete: Cascade)
+
+  @@index([nisn])
+  @@map("data_tambahan")
+}
+
+// 4. TABEL DOKUMEN
+model Dokumen {
+  id                  Int      @id @default(autoincrement())
+  userId              Int      @unique
+  dataSiswaId         Int      @unique
+  nisn                String?  @db.VarChar(20)
+  namaLengkap         String   @db.VarChar(255) // Nama siswa untuk referensi
   
   // Dokumen
   fotoIjazah          String?  @db.VarChar(500)
@@ -168,14 +233,17 @@ model Pendaftar {
   fotoKartuKeluarga   String?  @db.VarChar(500)
   pasFoto             String?  @db.VarChar(500)
   fotoKTPOrangTua     String?  @db.VarChar(500)
+  pernyataanSetuju    Boolean  @default(false)
   
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
 
   // Relasi
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  dataSiswa           DataSiswa @relation(fields: [dataSiswaId], references: [id], onDelete: Cascade)
 
-  @@map("pendaftars")
+  @@index([nisn])
+  @@map("dokumen")
 }
 
 enum StatusPendaftaran {
