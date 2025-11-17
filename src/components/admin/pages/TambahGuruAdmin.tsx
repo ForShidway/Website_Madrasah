@@ -16,9 +16,9 @@ interface TambahGuruAdminProps {
 }
 
 const TambahGuruAdmin = ({
-  editMode = false,
-  guruId,
-}: TambahGuruAdminProps) => {
+      editMode = false,
+      guruId
+    }: TambahGuruAdminProps) => {
   const router = useRouter();
 
   const [formData, setFormData] = useState<FormData>({
@@ -152,7 +152,7 @@ const TambahGuruAdmin = ({
       </div>
 
       {/* Form Card */}
-      <div className="bg-white rounded-lg shadow-md p-8 max-w-2xl mx-auto">
+      <div className="bg-white rounded-lg shadow-md p-8 space-y-6">
         <div className="space-y-6">
           {/* Nama Lengkap */}
           <div>
@@ -189,7 +189,7 @@ const TambahGuruAdmin = ({
             <label className="block text-gray-700 font-medium mb-2">
               Foto Guru
             </label>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+            <div className="flex items-center space-x-4">
               <button
                 type="button"
                 onClick={() => fotoInputRef.current?.click()}
@@ -220,8 +220,8 @@ const TambahGuruAdmin = ({
             </p>
           </div>
 
-          {/* Action Buttons - Rata Kanan Penuh */}
-          <div className="flex justify-end gap-3 pt-6 border-t border-gray-200">
+          {/* Action Buttons */}
+          <div className="flex justify-end space-x-3 pt-6 border-t">
             <button
               onClick={handleBatal}
               disabled={loading}

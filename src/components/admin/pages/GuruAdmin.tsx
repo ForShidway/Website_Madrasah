@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, User } from 'lucide-react';
+import { Plus, Edit, Trash2, User, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface Guru {
@@ -9,12 +9,16 @@ interface Guru {
   namaLengkap: string;
   mataPelajaran: string;
   foto: string | null;
+  createdAt?: string;
 }
+
+const ITEMS_PER_PAGE = 10;
 
 const GuruAdmin = () => {
   const router = useRouter();
   const [gurus, setGurus] = useState<Guru[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
 
   useEffect(() => {
     fetchGurus();
@@ -26,7 +30,15 @@ const GuruAdmin = () => {
       const data = await response.json();
       
       if (data.success) {
-        setGurus(data.data);
+        // Urutkan dari terbaru (desc) berdasarkan createdAt atau ID
+        const sorted = [...data.data].sort((a, b) => {
+          if (a.createdAt && b.createdAt) {
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+          }
+          return b.id - a.id;
+        });
+        setGurus(sorted);
+        setCurrentPage(1);
       }
     } catch (error) {
       console.error('Error fetching gurus:', error);
@@ -65,6 +77,12 @@ const GuruAdmin = () => {
     }
   };
 
+  // Pagination logic
+  const totalPages = Math.ceil(gurus.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedGurus = gurus.slice(startIndex, endIndex);
+
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -96,8 +114,8 @@ const GuruAdmin = () => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  ID
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+                  No
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Foto
@@ -114,10 +132,10 @@ const GuruAdmin = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {gurus.map((guru) => (
+              {paginatedGurus.map((guru, index) => (
                 <tr key={guru.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {guru.id}
+                    {startIndex + index + 1}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {guru.foto ? (
@@ -168,6 +186,52 @@ const GuruAdmin = () => {
             <User className="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <p className="text-gray-500 text-lg">Belum ada data guru</p>
             <p className="text-gray-400 text-sm">Klik tombol "Tambah Guru" untuk menambahkan guru baru</p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {gurus.length > 0 && (
+          <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
+            <div className="text-sm text-gray-600">
+              Menampilkan <span className="font-medium">{startIndex + 1}</span> hingga{' '}
+              <span className="font-medium">{Math.min(endIndex, gurus.length)}</span> dari{' '}
+              <span className="font-medium">{gurus.length}</span> guru
+            </div>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                title="Halaman Sebelumnya"
+              >
+                <ChevronLeft className="w-5 h-5 text-gray-600" />
+              </button>
+
+              <div className="flex items-center space-x-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      currentPage === page
+                        ? 'bg-green-600 text-white'
+                        : 'border border-gray-300 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                title="Halaman Selanjutnya"
+              >
+                <ChevronRight className="w-5 h-5 text-gray-600" />
+              </button>
+            </div>
           </div>
         )}
       </div>

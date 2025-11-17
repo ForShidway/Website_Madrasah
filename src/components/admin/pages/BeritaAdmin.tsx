@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { Plus, Edit, Trash2, Image as ImageIcon } from 'lucide-react';
+import { Plus, Edit, Trash2, Image as ImageIcon, ChevronLeft, ChevronRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface Berita {
@@ -18,11 +18,14 @@ interface Berita {
   };
 }
 
+const ITEMS_PER_PAGE = 10;
+
 const BeritaAdmin = () => {
   const router = useRouter();
   const { data: session, status } = useSession();
   const [beritas, setBeritas] = useState<Berita[]>([]);
   const [loading, setLoading] = useState(true);
+  const [currentPage, setCurrentPage] = useState(1);
 
   const fetchBeritas = async () => {
     try {
@@ -31,7 +34,12 @@ const BeritaAdmin = () => {
       const result = await response.json();
 
       if (result.success) {
-        setBeritas(result.data);
+        // Urutkan dari terbaru (desc) berdasarkan tanggal
+        const sorted = [...result.data].sort((a, b) => 
+          new Date(b.tanggal).getTime() - new Date(a.tanggal).getTime()
+        );
+        setBeritas(sorted);
+        setCurrentPage(1);
       }
     } catch (error) {
       console.error('Error fetching beritas:', error);
@@ -84,19 +92,21 @@ const BeritaAdmin = () => {
 
   const normalizeImageSrc = (src: string | null) => {
     if (!src) return '';
-    // If full URL or already absolute path, try to normalize common cases
     if (src.startsWith('http') || src.startsWith('/')) {
-      // If path is /uploads/berita/filename.jpg but actual files stored in /uploads/berita/gambar/
       if (src.startsWith('/uploads/berita/') && !src.includes('/gambar/')) {
         const fname = src.replace('/uploads/berita/', '');
-        return `/uploads/berita/gambar/${fname}`; // try gambar subfolder
+        return `/uploads/berita/gambar/${fname}`;
       }
       return src;
     }
-
-    // If stored as base64 data URL or relative path, return as-is
     return src;
   };
+
+  // Pagination logic
+  const totalPages = Math.ceil(beritas.length / ITEMS_PER_PAGE);
+  const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+  const endIndex = startIndex + ITEMS_PER_PAGE;
+  const paginatedBeritas = beritas.slice(startIndex, endIndex);
 
   if (loading) {
     return (
@@ -132,8 +142,8 @@ const BeritaAdmin = () => {
           <table className="min-w-full divide-y divide-gray-200">
             <thead className="bg-gray-50">
               <tr>
-                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-                  ID
+                <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider w-12">
+                  No
                 </th>
                 <th className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                   Gambar
@@ -150,10 +160,10 @@ const BeritaAdmin = () => {
               </tr>
             </thead>
             <tbody className="bg-white divide-y divide-gray-200">
-              {beritas.map((berita) => (
+              {paginatedBeritas.map((berita, index) => (
                 <tr key={berita.id} className="hover:bg-gray-50">
                   <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
-                    {berita.id}
+                    {startIndex + index + 1}
                   </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     {berita.gambar ? (
@@ -162,7 +172,6 @@ const BeritaAdmin = () => {
                         alt={berita.judul}
                         className="w-16 h-16 object-cover rounded"
                         onError={(e) => {
-                          // Fallback jika gambar gagal dimuat
                           e.currentTarget.style.display = 'none';
                           e.currentTarget.parentElement!.innerHTML = `
                             <div class="w-16 h-16 bg-gray-200 rounded flex items-center justify-center">
@@ -216,6 +225,52 @@ const BeritaAdmin = () => {
             <ImageIcon className="w-16 h-16 text-gray-400 mx-auto mb-4" />
             <p className="text-gray-500 text-lg">Belum ada berita</p>
             <p className="text-gray-400 text-sm">Klik tombol "Tambah Berita" untuk membuat berita baru</p>
+          </div>
+        )}
+
+        {/* Pagination */}
+        {beritas.length > 0 && (
+          <div className="px-6 py-4 border-t border-gray-200 bg-gray-50 flex items-center justify-between">
+            <div className="text-sm text-gray-600">
+              Menampilkan <span className="font-medium">{startIndex + 1}</span> hingga{' '}
+              <span className="font-medium">{Math.min(endIndex, beritas.length)}</span> dari{' '}
+              <span className="font-medium">{beritas.length}</span> berita
+            </div>
+            <div className="flex items-center space-x-2">
+              <button
+                onClick={() => setCurrentPage(prev => Math.max(1, prev - 1))}
+                disabled={currentPage === 1}
+                className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                title="Halaman Sebelumnya"
+              >
+                <ChevronLeft className="w-5 h-5 text-gray-600" />
+              </button>
+
+              <div className="flex items-center space-x-1">
+                {Array.from({ length: totalPages }, (_, i) => i + 1).map(page => (
+                  <button
+                    key={page}
+                    onClick={() => setCurrentPage(page)}
+                    className={`px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                      currentPage === page
+                        ? 'bg-green-600 text-white'
+                        : 'border border-gray-300 text-gray-700 hover:bg-gray-100'
+                    }`}
+                  >
+                    {page}
+                  </button>
+                ))}
+              </div>
+
+              <button
+                onClick={() => setCurrentPage(prev => Math.min(totalPages, prev + 1))}
+                disabled={currentPage === totalPages}
+                className="p-2 rounded-lg border border-gray-300 hover:bg-gray-100 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+                title="Halaman Selanjutnya"
+              >
+                <ChevronRight className="w-5 h-5 text-gray-600" />
+              </button>
+            </div>
           </div>
         )}
       </div>
