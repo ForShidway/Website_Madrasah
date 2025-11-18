@@ -1,12 +1,13 @@
-//src/components/calonsiswa/pages/Dokumen.tsx
+// src/components/calonsiswa/pages/Dokumen.tsx
 'use client';
 
 import { useState, ChangeEvent, useRef, RefObject, useEffect } from 'react';
 import { Upload, FileText, Send } from 'lucide-react';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
+import { useSession } from 'next-auth/react';
 
 interface FileUpload {
-  file: File | null;  // Simpan File object di memory
+  file: File | null;
   fileName: string;
 }
 
@@ -20,6 +21,7 @@ interface FormData {
   pernyataanSetuju: boolean;
 }
 
+// Tambahkan interface untuk props DocumentUploadField
 interface DocumentUploadFieldProps {
   label: string;
   field: keyof Omit<FormData, 'pernyataanSetuju'>;
@@ -29,6 +31,7 @@ interface DocumentUploadFieldProps {
 }
 
 const Dokumen = () => {
+  const { data: session } = useSession();
   const [storedData, setStoredData, isLoaded] = useLocalStorage<FormData>('dataDokumen', {
     ijazahSD: { file: null, fileName: '' },
     skhu: { file: null, fileName: '' },
@@ -38,14 +41,12 @@ const Dokumen = () => {
     ktpOrangTua: { file: null, fileName: '' },
     pernyataanSetuju: false
   });
-  
   const [formData, setFormData] = useState<FormData>(storedData);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
-    if (isLoaded) {
-      setFormData(storedData);
-    }
-  }, [isLoaded, storedData]);
+    setFormData(storedData);
+  }, [isLoaded]);
 
   // Refs untuk input file
   const ijazahRef = useRef<HTMLInputElement>(null);
@@ -55,49 +56,42 @@ const Dokumen = () => {
   const fotoRef = useRef<HTMLInputElement>(null);
   const ktpRef = useRef<HTMLInputElement>(null);
 
-  const handleFileChange = (
-    field: keyof Omit<FormData, 'pernyataanSetuju'>, 
-    e: ChangeEvent<HTMLInputElement>
-  ) => {
+  const handleFileChange = (field: keyof Omit<FormData, 'pernyataanSetuju'>, e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-
-    // Validasi ukuran file (max 2MB)
-    if (file.size > 2 * 1024 * 1024) {
-      alert('Ukuran file maksimal 2MB!');
-      e.target.value = '';
-      return;
-    }
-
-    // Validasi tipe file
-    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-    if (!allowedTypes.includes(file.type)) {
-      alert('Format file harus PDF, JPG, atau PNG!');
-      e.target.value = '';
-      return;
-    }
-
-    // Simpan file object ke state (PENTING!)
-    const updated = {
-      ...formData,
-      [field]: {
-        file: file,        // ← File object disimpan di memory
-        fileName: file.name
+    if (file) {
+      // Validasi ukuran file (max 2MB)
+      if (file.size > 2 * 1024 * 1024) {
+        alert('Ukuran file maksimal 2MB!');
+        return;
       }
-    };
-    setFormData(updated);
 
-    // Simpan ke localStorage (hanya fileName)
-    const storedUpdate = {
-      ...storedData,
-      [field]: {
-        file: null,
-        fileName: file.name
+      // Validasi tipe file
+      const allowedTypes = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
+      if (!allowedTypes.includes(file.type)) {
+        alert('Format file harus PDF, JPG, atau PNG!');
+        return;
       }
-    };
-    setStoredData(storedUpdate);
 
-    console.log(`✅ File uploaded: ${field} = ${file.name}`);
+      // Simpan file object di memory, dan fileName di localStorage
+      const updated = {
+        ...formData,
+        [field]: {
+          file: file,
+          fileName: file.name
+        }
+      };
+      setFormData(updated);
+
+      // Hanya simpan fileName ke localStorage (file object tidak bisa di-serialize)
+      const storedUpdate = {
+        ...storedData,
+        [field]: {
+          file: null,
+          fileName: file.name
+        }
+      };
+      setStoredData(storedUpdate);
+    }
   };
 
   const handleCheckboxChange = (e: ChangeEvent<HTMLInputElement>) => {
@@ -110,7 +104,7 @@ const Dokumen = () => {
   };
 
   const handleSimpanDraft = () => {
-    // Simpan ke localStorage (hanya fileName, bukan file object)
+    // Simpan ke localStorage dengan hanya fileName, bukan file object
     const dataToSave = {
       ijazahSD: { file: null, fileName: formData.ijazahSD.fileName },
       skhu: { file: null, fileName: formData.skhu.fileName },
@@ -121,142 +115,106 @@ const Dokumen = () => {
       pernyataanSetuju: formData.pernyataanSetuju
     };
     setStoredData(dataToSave);
-    console.log('Draft saved:', dataToSave);
+    console.log('Simpan Draft:', dataToSave);
     alert('Data dokumen berhasil disimpan sebagai draft!');
   };
 
-  const handleKirimPendaftaran = () => {
-    // Cek dari STATE formData (bukan dari ref!)
+  const handleKirimPendaftaran = async () => {
+    if (!session) {
+      alert('Anda harus login terlebih dahulu!');
+      return;
+    }
+
+    // 1. Cek apakah semua file SUDAH DIPILIH SEKARANG (di input file)
     const requiredFields = [
-      { name: 'Ijazah SD/MI', field: 'ijazahSD' },
-      { name: 'SKHU/SKL', field: 'skhu' },
-      { name: 'Akta Kelahiran', field: 'aktaKelahiran' },
-      { name: 'Kartu Keluarga', field: 'kartuKeluarga' },
-      { name: 'Pas Foto', field: 'pasFoto' },
-      { name: 'KTP Orang Tua/Wali', field: 'ktpOrangTua' },
+      { name: 'Ijazah SD/MI', ref: ijazahRef },
+      { name: 'SKHU/SKL', ref: skhuRef },
+      { name: 'Akta Kelahiran', ref: aktaRef },
+      { name: 'Kartu Keluarga', ref: kkRef },
+      { name: 'Pas Foto', ref: fotoRef },
+      { name: 'KTP Orang Tua/Wali', ref: ktpRef },
     ];
 
     const missing: string[] = [];
 
     requiredFields.forEach(item => {
-      const fileData = formData[item.field as keyof Omit<FormData, 'pernyataanSetuju'>] as FileUpload;
-      if (!fileData.file) {
+      const input = item.ref.current;
+      if (!input || !input.files || input.files.length === 0) {
         missing.push(item.name);
       }
     });
 
     if (missing.length > 0) {
-      alert(
-        `Mohon upload dokumen berikut:\n\n• ${missing.join('\n• ')}\n\nKlik "Pilih File" untuk setiap dokumen yang masih kosong.`
-      );
+      alert(`Mohon upload ulang dokumen berikut sebelum mengirim:\n\n• ${missing.join('\n• ')}\n\nFile tidak disimpan permanen di browser karena alasan keamanan.`);
       return;
     }
 
-    // Cek checkbox
+    // 2. Cek checkbox
     if (!formData.pernyataanSetuju) {
       alert('Anda harus menyetujui pernyataan terlebih dahulu!');
       return;
     }
 
-    // Semua lengkap → kirim
-    const formDataToSend = new FormData();
-    
-    // Ambil file dari STATE (bukan dari ref!)
-    formDataToSend.append('fotoIjazah', formData.ijazahSD.file!);
-    formDataToSend.append('fotoSKHU', formData.skhu.file!);
-    formDataToSend.append('fotoAktaKelahiran', formData.aktaKelahiran.file!);
-    formDataToSend.append('fotoKartuKeluarga', formData.kartuKeluarga.file!);
-    formDataToSend.append('pasFoto', formData.pasFoto.file!);
-    formDataToSend.append('fotoKTPOrangTua', formData.ktpOrangTua.file!);
-    formDataToSend.append('pernyataanSetuju', formData.pernyataanSetuju ? 'true' : 'false');
-
-    // Tambahkan data dari halaman sebelumnya
+    // 3. Cek apakah data dari halaman lain sudah lengkap
     const dataSiswa = localStorage.getItem('dataSiswa');
     const dataOrangTua = localStorage.getItem('dataOrangTua');
     const dataTambahan = localStorage.getItem('dataTambahan');
 
-    if (dataSiswa) {
-      const siswa = JSON.parse(dataSiswa);
-      Object.keys(siswa).forEach(key => {
-        formDataToSend.append(key, siswa[key]);
-      });
+    if (!dataSiswa || !dataOrangTua || !dataTambahan) {
+      alert('Mohon lengkapi semua form pendaftaran terlebih dahulu!');
+      return;
     }
 
-    if (dataOrangTua) {
-      const orangTua = JSON.parse(dataOrangTua);
-      // Flatten struktur nested
-      if (orangTua.ayah) {
-        formDataToSend.append('namaAyah', orangTua.ayah.namaLengkap || '');
-        formDataToSend.append('pekerjaanAyah', orangTua.ayah.pekerjaan || '');
-        formDataToSend.append('pendidikanAyah', orangTua.ayah.pendidikanTerakhir || '');
-        formDataToSend.append('noHpAyah', orangTua.ayah.noHp || '');
-        formDataToSend.append('alamatAyah', orangTua.ayah.alamatLengkap || '');
-      }
-      if (orangTua.ibu) {
-        formDataToSend.append('namaIbu', orangTua.ibu.namaLengkap || '');
-        formDataToSend.append('pekerjaanIbu', orangTua.ibu.pekerjaan || '');
-        formDataToSend.append('pendidikanIbu', orangTua.ibu.pendidikanTerakhir || '');
-        formDataToSend.append('noHpIbu', orangTua.ibu.noHp || '');
-        formDataToSend.append('alamatIbu', orangTua.ibu.alamatLengkap || '');
-      }
-      if (orangTua.wali) {
-        formDataToSend.append('namaWali', orangTua.wali.namaLengkap || '');
-        formDataToSend.append('pekerjaanWali', orangTua.wali.pekerjaan || '');
-        formDataToSend.append('pendidikanWali', orangTua.wali.pendidikanTerakhir || '');
-        formDataToSend.append('noHpWali', orangTua.wali.noHp || '');
-        formDataToSend.append('alamatWali', orangTua.wali.alamatLengkap || '');
-      }
-    }
+    try {
+      setIsSubmitting(true);
+      
+      // 4. Semua lengkap → kirim
+      const formDataToSend = new FormData();
 
-    if (dataTambahan) {
-      const tambahan = JSON.parse(dataTambahan);
-      Object.keys(tambahan).forEach(key => {
-        formDataToSend.append(key, tambahan[key]);
+      // Tambahkan semua file yang sedang dipilih
+      formDataToSend.append('ijazahSD', ijazahRef.current!.files![0]);
+      formDataToSend.append('skhu', skhuRef.current!.files![0]);
+      formDataToSend.append('aktaKelahiran', aktaRef.current!.files![0]);
+      formDataToSend.append('kartuKeluarga', kkRef.current!.files![0]);
+      formDataToSend.append('pasFoto', fotoRef.current!.files![0]);
+      formDataToSend.append('ktpOrangTua', ktpRef.current!.files![0]);
+
+      // Tambahkan data dari localStorage (halaman 1-3)
+      formDataToSend.append('dataSiswa', dataSiswa);
+      formDataToSend.append('dataOrangTua', dataOrangTua);
+      formDataToSend.append('dataTambahan', dataTambahan);
+
+      // Kirim ke API
+      const response = await fetch('/api/calon-siswa/submit', {
+        method: 'POST',
+        body: formDataToSend,
       });
+
+      const result = await response.json();
+
+      if (result.success) {
+        alert(`Pendaftaran berhasil dikirim! Nomor pendaftaran Anda: ${result.data.noPendaftaran}`);
+        
+        // Hapus draft setelah berhasil
+        localStorage.removeItem('dataSiswa');
+        localStorage.removeItem('dataOrangTua');
+        localStorage.removeItem('dataTambahan');
+        localStorage.removeItem('dataDokumen');
+        
+        // Redirect ke halaman sukses
+        window.location.href = '/pendaftaran/berhasil';
+      } else {
+        alert(result.message || 'Gagal mengirim pendaftaran');
+      }
+    } catch (error) {
+      console.error('Error submitting pendaftaran:', error);
+      alert('Terjadi kesalahan jaringan. Silakan coba lagi.');
+    } finally {
+      setIsSubmitting(false);
     }
-
-    console.log('Sending FormData...');
-
-    // Kirim ke API
-    fetch('/api/pendaftaran/submit', {
-      method: 'POST',
-      body: formDataToSend,
-    })
-      .then(r => r.json())
-      .then(res => {
-        if (res.success) {
-          alert(`Pendaftaran berhasil dikirim!\n\nNomor Pendaftaran: ${res.data.noPendaftaran}\n\nTerima kasih.`);
-          // Hapus semua draft
-          localStorage.removeItem('dataSiswa');
-          localStorage.removeItem('dataOrangTua');
-          localStorage.removeItem('dataTambahan');
-          localStorage.removeItem('dataDokumen');
-          // Redirect
-          // window.location.href = '/calonsiswa/dashboard';
-        } else {
-          alert(res.message || 'Gagal mengirim pendaftaran');
-        }
-      })
-      .catch(err => {
-        console.error('Error:', err);
-        alert('Terjadi kesalahan jaringan');
-      });
   };
 
-  // Debug function (hapus setelah selesai testing)
-  const handleDebugFiles = () => {
-    console.log('=== DEBUG FILES ===');
-    console.log('Ijazah:', formData.ijazahSD.file?.name || 'KOSONG');
-    console.log('SKHU:', formData.skhu.file?.name || 'KOSONG');
-    console.log('Akta:', formData.aktaKelahiran.file?.name || 'KOSONG');
-    console.log('KK:', formData.kartuKeluarga.file?.name || 'KOSONG');
-    console.log('Foto:', formData.pasFoto.file?.name || 'KOSONG');
-    console.log('KTP:', formData.ktpOrangTua.file?.name || 'KOSONG');
-    console.log('Checkbox:', formData.pernyataanSetuju);
-    
-    alert('Cek console (F12) untuk detail files');
-  };
-
+  // Komponen DocumentUploadField
   const DocumentUploadField = ({
     label,
     field,
@@ -274,12 +232,9 @@ const Dokumen = () => {
         >
           Pilih File
         </button>
-        <span className={`text-gray-600 flex-1 px-4 py-2 rounded ${currentFile.fileName ? 'bg-green-100' : 'bg-gray-100'}`}>
+        <span className="text-gray-600 flex-1 bg-gray-100 px-4 py-2 rounded">
           {currentFile.fileName || 'Belum ada file yang dipilih'}
         </span>
-        {currentFile.file && (
-          <span className="text-green-600 font-semibold">✓</span>
-        )}
         <input
           ref={inputRef}
           type="file"
@@ -300,61 +255,65 @@ const Dokumen = () => {
       </div>
 
       {/* Info Text */}
-      <div className="bg-blue-50 border-l-4 border-blue-600 p-4 mb-6 rounded">
-        <p className="text-blue-800 font-medium">
-          ℹ️ Catatan: File disimpan sementara di memori browser saat Anda upload.
-        </p>
-        <p className="text-blue-700 text-sm mt-1">
-          Jika Anda refresh halaman, harap upload ulang semua dokumen sebelum klik <strong>Kirim Pendaftaran</strong>.
+      <div className="bg-yellow-50 border-l-4 border-yellow-600 p-4 mb-6">
+        <p className="text-yellow-800 font-medium">
+          File tidak disimpan permanen di browser (keamanan).
+          Harap upload ulang semua dokumen di halaman ini sebelum klik <strong>Kirim Pendaftaran</strong>.
         </p>
       </div>
 
       {/* Form Upload */}
       <div className="bg-white rounded-lg shadow-sm p-6">
+        {/* 1. Fotokopi Ijazah SD/MI */}
         <DocumentUploadField
           label="Fotokopi Ijazah SD/MI yang dilegalisir"
           field="ijazahSD"
-          inputRef={ijazahRef}
+          inputRef={ijazahRef as RefObject<HTMLInputElement>}
           currentFile={formData.ijazahSD}
           onFileChange={handleFileChange}
         />
 
+        {/* 2. Fotokopi SKHU / SKL */}
         <DocumentUploadField
           label="Fotokopi SKHU / SKL"
           field="skhu"
-          inputRef={skhuRef}
+          inputRef={skhuRef as RefObject<HTMLInputElement>}
           currentFile={formData.skhu}
           onFileChange={handleFileChange}
         />
 
+        {/* 3. Fotokopi Akta Kelahiran */}
         <DocumentUploadField
           label="Fotokopi Akta Kelahiran"
           field="aktaKelahiran"
-          inputRef={aktaRef}
+          inputRef={aktaRef as RefObject<HTMLInputElement>}
           currentFile={formData.aktaKelahiran}
           onFileChange={handleFileChange}
         />
 
+        {/* 4. Fotokopi Kartu Keluarga (KK) */}
         <DocumentUploadField
           label="Fotokopi Kartu Keluarga (KK)"
           field="kartuKeluarga"
-          inputRef={kkRef}
+          inputRef={kkRef as RefObject<HTMLInputElement>}
           currentFile={formData.kartuKeluarga}
           onFileChange={handleFileChange}
         />
 
+        {/* 5. Pas Foto 3x4 */}
         <DocumentUploadField
           label="Pas Foto 3×4"
           field="pasFoto"
-          inputRef={fotoRef}
+          inputRef={fotoRef as RefObject<HTMLInputElement>}
           currentFile={formData.pasFoto}
           onFileChange={handleFileChange}
         />
 
+        {/* 6. Fotokopi KTP Orang Tua/Wali */}
         <DocumentUploadField
           label="Fotokopi KTP Orang Tua/Wali"
           field="ktpOrangTua"
-          inputRef={ktpRef}
+          inputRef={ktpRef as RefObject<HTMLInputElement>}
           currentFile={formData.ktpOrangTua}
           onFileChange={handleFileChange}
         />
@@ -363,6 +322,7 @@ const Dokumen = () => {
         <div className="mt-8 mb-6">
           <h3 className="text-lg font-bold text-green-800 mb-4">PERNYATAAN</h3>
 
+          {/* Quote Box */}
           <div className="bg-green-50 border-l-4 border-green-600 p-4 mb-4">
             <p className="text-gray-700 italic">
               "Dengan ini kami menyatakan bahwa data yang kami isikan di atas benar adanya,
@@ -371,6 +331,7 @@ const Dokumen = () => {
             </p>
           </div>
 
+          {/* Checkbox */}
           <div className="flex items-start space-x-3">
             <input
               type="checkbox"
@@ -387,15 +348,6 @@ const Dokumen = () => {
 
         {/* Action Buttons */}
         <div className="flex justify-end space-x-4 mt-8">
-          {/* Debug Button (hapus di production) */}
-          <button
-            type="button"
-            onClick={handleDebugFiles}
-            className="bg-blue-500 hover:bg-blue-600 text-white font-bold px-6 py-3 rounded-lg transition-all"
-          >
-            🔍 Debug
-          </button>
-
           <button
             type="button"
             onClick={handleSimpanDraft}
@@ -408,10 +360,11 @@ const Dokumen = () => {
           <button
             type="button"
             onClick={handleKirimPendaftaran}
-            className="bg-green-700 hover:bg-green-800 text-white font-bold px-8 py-3 rounded-lg shadow-lg transition-all flex items-center space-x-2"
+            disabled={isSubmitting}
+            className="bg-green-700 hover:bg-green-800 text-white font-bold px-8 py-3 rounded-lg shadow-lg transition-all flex items-center space-x-2 disabled:opacity-50"
           >
             <Send className="w-5 h-5" />
-            <span>Kirim Pendaftaran</span>
+            <span>{isSubmitting ? 'Mengirim...' : 'Kirim Pendaftaran'}</span>
           </button>
         </div>
       </div>

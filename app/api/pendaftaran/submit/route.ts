@@ -1,5 +1,3 @@
-// app/api/pendaftaran/submit/route.ts
-
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
@@ -63,24 +61,21 @@ export async function POST(req: NextRequest) {
     // 3. Parse FormData
     const formData = await req.formData();
 
-    // 4. Extract data siswa
-    const dataSiswaPayload = {
-      namaLengkap: formData.get('namaLengkap') as string,
-      jenisKelamin: formData.get('jenisKelamin') as string,
-      tempatLahir: formData.get('tempatLahir') as string,
-      tanggalLahir: new Date(formData.get('tanggalLahir') as string),
-      nisn: formData.get('nisn') as string || null,
-      agama: formData.get('agama') as string,
-      alamatLengkap: formData.get('alamatLengkap') as string,
-      desaNagari: formData.get('desaNagari') as string,
-      kecamatan: formData.get('kecamatan') as string,
-      kabupatenKota: formData.get('kabupatenKota') as string,
-      nomorHpAktif: formData.get('nomorHpAktif') as string,
-      asalSekolah: formData.get('asalSekolah') as string,
-      nomorIjazah: formData.get('nomorIjazah') as string || null,
-      tahunLulus: formData.get('tahunLulus') as string,
-      jumlahSaudaraKandung: parseInt(formData.get('jumlahSaudaraKandung') as string) || null,
-    };
+    // 4. Extract data siswa dari JSON string
+    const dataSiswaJson = formData.get('dataSiswa') as string;
+    const dataOrangTuaJson = formData.get('dataOrangTua') as string;
+    const dataTambahanJson = formData.get('dataTambahan') as string;
+
+    if (!dataSiswaJson || !dataOrangTuaJson || !dataTambahanJson) {
+      return NextResponse.json(
+        { success: false, message: 'Data form tidak lengkap' },
+        { status: 400 }
+      );
+    }
+
+    const dataSiswa = JSON.parse(dataSiswaJson);
+    const dataOrangTua = JSON.parse(dataOrangTuaJson);
+    const dataTambahan = JSON.parse(dataTambahanJson);
 
     // 5. Check if user already has DataSiswa
     const existingDataSiswa = await prisma.dataSiswa.findUnique({
@@ -97,12 +92,12 @@ export async function POST(req: NextRequest) {
     // 6. Upload dokumen files
     const uploadedDokumen: any = {};
     const dokumenFields = [
-      'fotoIjazah',
-      'fotoSKHU',
-      'fotoAktaKelahiran',
-      'fotoKartuKeluarga',
+      'ijazahSD',
+      'skhu',
+      'aktaKelahiran',
+      'kartuKeluarga',
       'pasFoto',
-      'fotoKTPOrangTua',
+      'ktpOrangTua',
     ];
 
     for (const field of dokumenFields) {
@@ -118,11 +113,25 @@ export async function POST(req: NextRequest) {
       const noPendaftaran = generateNoPendaftaran();
 
       // Create DataSiswa
-      const dataSiswa = await tx.dataSiswa.create({
+      const dataSiswaRecord = await tx.dataSiswa.create({
         data: {
           userId: user.id,
           noPendaftaran,
-          ...dataSiswaPayload,
+          namaLengkap: dataSiswa.namaLengkap,
+          jenisKelamin: dataSiswa.jenisKelamin,
+          tempatLahir: dataSiswa.tempatLahir,
+          tanggalLahir: new Date(dataSiswa.tanggalLahir),
+          nisn: dataSiswa.nisn || null,
+          agama: dataSiswa.agama,
+          alamatLengkap: dataSiswa.alamatLengkap,
+          desaNagari: dataSiswa.desaNagari,
+          kecamatan: dataSiswa.kecamatan,
+          kabupatenKota: dataSiswa.kabupatenKota,
+          nomorHpAktif: dataSiswa.nomorHpAktif,
+          asalSekolah: dataSiswa.asalSekolah,
+          nomorIjazah: dataSiswa.nomorIjazah || null,
+          tahunLulus: dataSiswa.tahunLulus,
+          jumlahSaudaraKandung: parseInt(dataSiswa.jumlahSaudaraKandung) || null,
           status: 'PENDING',
         },
       });
@@ -131,24 +140,24 @@ export async function POST(req: NextRequest) {
       await tx.dataOrangTua.create({
         data: {
           userId: user.id,
-          dataSiswaId: dataSiswa.id,
-          nisn: dataSiswa.nisn,
+          dataSiswaId: dataSiswaRecord.id,
+          nisn: dataSiswa.nisn || null,
           namaLengkap: dataSiswa.namaLengkap,
-          namaAyah: formData.get('namaAyah') as string || null,
-          pekerjaanAyah: formData.get('pekerjaanAyah') as string || null,
-          pendidikanAyah: formData.get('pendidikanAyah') as string || null,
-          noHpAyah: formData.get('noHpAyah') as string || null,
-          alamatAyah: formData.get('alamatAyah') as string || null,
-          namaIbu: formData.get('namaIbu') as string || null,
-          pekerjaanIbu: formData.get('pekerjaanIbu') as string || null,
-          pendidikanIbu: formData.get('pendidikanIbu') as string || null,
-          noHpIbu: formData.get('noHpIbu') as string || null,
-          alamatIbu: formData.get('alamatIbu') as string || null,
-          namaWali: formData.get('namaWali') as string || null,
-          pekerjaanWali: formData.get('pekerjaanWali') as string || null,
-          pendidikanWali: formData.get('pendidikanWali') as string || null,
-          noHpWali: formData.get('noHpWali') as string || null,
-          alamatWali: formData.get('alamatWali') as string || null,
+          namaAyah: dataOrangTua.ayah.namaLengkap,
+          pekerjaanAyah: dataOrangTua.ayah.pekerjaan,
+          pendidikanAyah: dataOrangTua.ayah.pendidikanTerakhir,
+          noHpAyah: dataOrangTua.ayah.noHp,
+          alamatAyah: dataOrangTua.ayah.alamatLengkap,
+          namaIbu: dataOrangTua.ibu.namaLengkap,
+          pekerjaanIbu: dataOrangTua.ibu.pekerjaan,
+          pendidikanIbu: dataOrangTua.ibu.pendidikanTerakhir,
+          noHpIbu: dataOrangTua.ibu.noHp,
+          alamatIbu: dataOrangTua.ibu.alamatLengkap,
+          namaWali: dataOrangTua.wali.namaLengkap,
+          pekerjaanWali: dataOrangTua.wali.pekerjaan,
+          pendidikanWali: dataOrangTua.wali.pendidikanTerakhir,
+          noHpWali: dataOrangTua.wali.noHp,
+          alamatWali: dataOrangTua.wali.alamatLengkap,
         },
       });
 
@@ -156,14 +165,14 @@ export async function POST(req: NextRequest) {
       await tx.dataTambahan.create({
         data: {
           userId: user.id,
-          dataSiswaId: dataSiswa.id,
-          nisn: dataSiswa.nisn,
+          dataSiswaId: dataSiswaRecord.id,
+          nisn: dataSiswa.nisn || null,
           namaLengkap: dataSiswa.namaLengkap,
-          tinggalBersama: formData.get('tinggalBersama') as string || null,
-          jarakRumahKeMadrasah: formData.get('jarakRumahKeMadrasah') as string || null,
-          transportasiKeMadrasah: formData.get('transportasiKeMadrasah') as string || null,
-          hafalanAlQuran: formData.get('hafalanAlQuran') as string || null,
-          prestasiYangPernahDiraih: formData.get('prestasiYangPernahDiraih') as string || null,
+          tinggalBersama: dataTambahan.tinggalBersama,
+          jarakRumahKeMadrasah: dataTambahan.jarakRumahKeMadrasah,
+          transportasiKeMadrasah: dataTambahan.transportasiKeMadrasah,
+          hafalanAlQuran: dataTambahan.hafalanAlQuran,
+          prestasiYangPernahDiraih: dataTambahan.prestasiYangPernahDiraih,
         },
       });
 
@@ -171,15 +180,20 @@ export async function POST(req: NextRequest) {
       await tx.dokumen.create({
         data: {
           userId: user.id,
-          dataSiswaId: dataSiswa.id,
-          nisn: dataSiswa.nisn,
+          dataSiswaId: dataSiswaRecord.id,
+          nisn: dataSiswa.nisn || null,
           namaLengkap: dataSiswa.namaLengkap,
-          ...uploadedDokumen,
-          pernyataanSetuju: formData.get('pernyataanSetuju') === 'true',
+          fotoIjazah: uploadedDokumen.ijazahSD,
+          fotoSKHU: uploadedDokumen.skhu,
+          fotoAktaKelahiran: uploadedDokumen.aktaKelahiran,
+          fotoKartuKeluarga: uploadedDokumen.kartuKeluarga,
+          pasFoto: uploadedDokumen.pasFoto,
+          fotoKTPOrangTua: uploadedDokumen.ktpOrangTua,
+          pernyataanSetuju: true,
         },
       });
 
-      return dataSiswa;
+      return dataSiswaRecord;
     });
 
     return NextResponse.json({

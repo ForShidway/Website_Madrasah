@@ -1,3 +1,4 @@
+//src/components/guest/pages/GuruList.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
