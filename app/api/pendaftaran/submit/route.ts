@@ -199,6 +199,7 @@ export async function POST(req: NextRequest) {
       await tx.dataOrangTua.create({
         data: {
           dataSiswaId: dataSiswaRecord.id,
+          namaLengkapSiswa: dataSiswaRecord.namaLengkap, // <-- TAMBAHKAN INI
           // Ayah
           namaAyah: dataOrangTua?.ayah?.namaLengkap || null,
           pekerjaanAyah: dataOrangTua?.ayah?.pekerjaan || null,
@@ -226,6 +227,7 @@ export async function POST(req: NextRequest) {
       await tx.dataTambahan.create({
         data: {
           dataSiswaId: dataSiswaRecord.id,
+          namaLengkapSiswa: dataSiswaRecord.namaLengkap, // <-- TAMBAHKAN INI
           tinggalBersama: dataTambahan?.tinggalBersama || null,
           jarakRumahKeMadrasah: dataTambahan?.jarakRumahKeMadrasah || null,
           transportasiKeMadrasah: dataTambahan?.transportasiKeMadrasah || null,
@@ -240,6 +242,7 @@ export async function POST(req: NextRequest) {
       await tx.dokumen.create({
         data: {
           dataSiswaId: dataSiswaRecord.id,
+          namaLengkapSiswa: dataSiswaRecord.namaLengkap, // <-- TAMBAHKAN INI
           fotoIjazah: uploadedDokumen.ijazahSD || null,
           fotoSKHU: uploadedDokumen.skhu || null,
           fotoAktaKelahiran: uploadedDokumen.aktaKelahiran || null,
@@ -252,7 +255,7 @@ export async function POST(req: NextRequest) {
       console.log('  ✅ Dokumen created');
 
       return { id: dataSiswaRecord.id, noPendaftaran };
-    });
+    })
 
     console.log('✅ Transaction completed successfully:', result);
     console.log('🎉 ========== PENDAFTARAN BERHASIL ==========');

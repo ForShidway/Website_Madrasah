@@ -157,6 +157,9 @@ model DataOrangTua {
   id                Int      @id @default(autoincrement())
   dataSiswaId       Int      @unique // Hanya butuh ini untuk merujuk ke DataSiswa
   
+  //kolom Nama siswa yang kita ambil dari Data siswa 
+  namaLengkapSiswa  String 
+
   // Data Ayah
   namaAyah          String?  @db.VarChar(255)
   pekerjaanAyah     String?  @db.VarChar(100)
@@ -192,6 +195,8 @@ model DataTambahan {
   id                        Int      @id @default(autoincrement())
   dataSiswaId               Int      @unique // Hanya butuh ini untuk merujuk ke DataSiswa
   
+  namaLengkapSiswa          String 
+
   // Data Tambahan
   tinggalBersama            String?  @db.VarChar(100)
   jarakRumahKeMadrasah      String?  @db.VarChar(100)
@@ -213,6 +218,8 @@ model Dokumen {
   id                  Int      @id @default(autoincrement())
   dataSiswaId         Int      @unique // Hanya butuh ini untuk merujuk ke DataSiswa
   
+  namaLengkapSiswa    String 
+
   // Dokumen
   fotoIjazah          String?  @db.VarChar(500)
   fotoSKHU            String?  @db.VarChar(500)
