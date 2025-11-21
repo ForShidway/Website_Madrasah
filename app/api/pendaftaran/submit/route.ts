@@ -119,9 +119,6 @@ export async function POST(req: NextRequest) {
       dataOrangTua = JSON.parse(dataOrangTuaJson);
       dataTambahan = JSON.parse(dataTambahanJson);
       console.log('✅ JSON parsed successfully');
-      console.log('  - dataSiswa:', dataSiswa);
-      console.log('  - dataOrangTua:', dataOrangTua);
-      console.log('  - dataTambahan:', dataTambahan);
     } catch (err) {
       console.error('❌ JSON parse error:', err);
       return NextResponse.json({ success: false, message: 'Format JSON tidak valid' }, { status: 400 });
