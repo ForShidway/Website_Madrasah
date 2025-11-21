@@ -1,7 +1,7 @@
 [
   {
-    "name": "Calon Siswa Contoh",
-    "email": "calon@sekolah.sch.id",
+    "name": "Calon Siswa",
+    "email": "calon@sch.id",
     "password": "calon123",
     "role": "CALONSISWA"
   }

@@ -70,9 +70,7 @@ model User {
   
   // Relasi PPDB (Updated)
   dataSiswa     DataSiswa?
-  dataOrangTua  DataOrangTua?
-  dataTambahan  DataTambahan?
-  dokumen       Dokumen?
+  
 
   @@map("users")
 }
@@ -114,15 +112,15 @@ model Guru {
   @@map("gurus")
 }
 
-// ===== TABEL PPDB (NORMALIZED) =====
+// ===== TABEL PPDB (NORMALIZED & DIPERBAIKI) =====
 
-// 1. TABEL DATA SISWA
+// 1. TABEL DATA SISWA (Tabel Utama/Pusat)
 model DataSiswa {
   id                    Int      @id @default(autoincrement())
   userId                Int      @unique
   noPendaftaran         String   @unique @db.VarChar(50)
   nisn                  String?  @db.VarChar(20)
-  namaLengkap           String   @db.VarChar(255)
+  namaLengkap           String   @db.VarChar(255) // Sumber kebenaran nama siswa
   jenisKelamin          String   @db.VarChar(20)
   tempatLahir           String   @db.VarChar(100)
   tanggalLahir          DateTime
@@ -141,11 +139,13 @@ model DataSiswa {
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt
 
-  // Relasi
-  user          User          @relation(fields: [userId], references: [id], onDelete: Cascade)
-  dataOrangTua  DataOrangTua?
-  dataTambahan  DataTambahan?
-  dokumen       Dokumen?
+  // Relasi ke User
+  user                  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // Relasi one-to-one ke tabel-tabel detail
+  dataOrangTua          DataOrangTua?
+  dataTambahan          DataTambahan?
+  dokumen               Dokumen?
 
   @@index([nisn])
   @@index([noPendaftaran])
@@ -155,10 +155,7 @@ model DataSiswa {
 // 2. TABEL DATA ORANG TUA
 model DataOrangTua {
   id                Int      @id @default(autoincrement())
-  userId            Int      @unique
-  dataSiswaId       Int      @unique
-  nisn              String?  @db.VarChar(20)
-  namaLengkap       String   @db.VarChar(255) // Nama siswa untuk referensi
+  dataSiswaId       Int      @unique // Hanya butuh ini untuk merujuk ke DataSiswa
   
   // Data Ayah
   namaAyah          String?  @db.VarChar(255)
@@ -184,21 +181,16 @@ model DataOrangTua {
   createdAt         DateTime @default(now())
   updatedAt         DateTime @updatedAt
 
-  // Relasi
-  user              User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Relasi kembali ke DataSiswa
   dataSiswa         DataSiswa @relation(fields: [dataSiswaId], references: [id], onDelete: Cascade)
 
-  @@index([nisn])
   @@map("data_orang_tua")
 }
 
 // 3. TABEL DATA TAMBAHAN
 model DataTambahan {
   id                        Int      @id @default(autoincrement())
-  userId                    Int      @unique
-  dataSiswaId               Int      @unique
-  nisn                      String?  @db.VarChar(20)
-  namaLengkap               String   @db.VarChar(255) // Nama siswa untuk referensi
+  dataSiswaId               Int      @unique // Hanya butuh ini untuk merujuk ke DataSiswa
   
   // Data Tambahan
   tinggalBersama            String?  @db.VarChar(100)
@@ -210,21 +202,16 @@ model DataTambahan {
   createdAt                 DateTime @default(now())
   updatedAt                 DateTime @updatedAt
 
-  // Relasi
-  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Relasi kembali ke DataSiswa
   dataSiswa                 DataSiswa @relation(fields: [dataSiswaId], references: [id], onDelete: Cascade)
 
-  @@index([nisn])
   @@map("data_tambahan")
 }
 
 // 4. TABEL DOKUMEN
 model Dokumen {
   id                  Int      @id @default(autoincrement())
-  userId              Int      @unique
-  dataSiswaId         Int      @unique
-  nisn                String?  @db.VarChar(20)
-  namaLengkap         String   @db.VarChar(255) // Nama siswa untuk referensi
+  dataSiswaId         Int      @unique // Hanya butuh ini untuk merujuk ke DataSiswa
   
   // Dokumen
   fotoIjazah          String?  @db.VarChar(500)
@@ -238,11 +225,9 @@ model Dokumen {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 
-  // Relasi
-  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Relasi kembali ke DataSiswa
   dataSiswa           DataSiswa @relation(fields: [dataSiswaId], references: [id], onDelete: Cascade)
 
-  @@index([nisn])
   @@map("dokumen")
 }
 

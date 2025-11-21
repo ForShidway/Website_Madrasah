@@ -1,7 +1,7 @@
 [
   {
     "name": "Admin Sekolah",
-    "email": "admin@sekolah.sch.id",
+    "email": "admin@sch.id",
     "password": "admin123",
     "role": "ADMIN"
   }
