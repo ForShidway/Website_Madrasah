@@ -38,7 +38,7 @@ const AdminSidebar = ({
 }: AdminSidebarProps) => {
   const router = useRouter();
   const pathname = usePathname();
-  const [ppdbOpen, setPpdbOpen] = useState(false);
+  const [openMenus, setOpenMenus] = useState<Record<string, boolean>>({});
 
   // Determine active menu from pathname if not provided
   const activeMenu = propActiveMenu || pathname;
@@ -54,7 +54,29 @@ const AdminSidebar = ({
       id: 'profil-sekolah',
       label: 'Profil Sekolah',
       icon: <School className="w-5 h-5" />,
-      path: '/admin/profil-sekolah'
+      path: '/admin/profil-sekolah',
+      subMenu: [
+        {
+          id: 'tentang-sekolah',
+          label: 'Sekolah',
+          path: '/admin/tentang-sekolah'
+        },
+        {
+          id: 'visi-misi',
+          label: 'Visi Misi',
+          path: '/admin/visi-misi'
+        },
+        {
+          id: 'struktur-organisasi',
+          label: 'Struktur Organisasi',
+          path: '/admin/profil-sekolah/struktur-organisasi'
+        },
+        {
+          id: 'fasilitas',
+          label: 'Fasilitas',
+          path: '/admin/profil-sekolah/fasilitas'
+        }
+      ]
     },
     {
       id: 'berita',
@@ -107,11 +129,14 @@ const AdminSidebar = ({
   const handleMenuClick = (menuId: string, path: string, hasSubMenu?: boolean) => {
     // If menu has submenu, toggle it
     if (hasSubMenu) {
-      setPpdbOpen(!ppdbOpen);
+      setOpenMenus(prev => ({
+        ...prev,
+        [menuId]: !prev[menuId]
+      }));
       return;
     }
 
-    // Navigate to the path
+    // Navigate to path
     router.push(path);
 
     // Call optional callback
@@ -139,6 +164,19 @@ const AdminSidebar = ({
     return pathname === path || pathname.startsWith(path);
   };
 
+  // Initialize openMenus based on current path
+  useState(() => {
+    const initialOpenMenus: Record<string, boolean> = {};
+    
+    menuItems.forEach(item => {
+      if (item.subMenu && item.subMenu.some(subItem => pathname.startsWith(subItem.path))) {
+        initialOpenMenus[item.id] = true;
+      }
+    });
+    
+    setOpenMenus(initialOpenMenus);
+  });
+
   return (
     <aside className="w-64 bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto">
       <div className="p-4">
@@ -149,7 +187,9 @@ const AdminSidebar = ({
               <button
                 onClick={() => handleMenuClick(item.id, item.path, !!item.subMenu)}
                 className={`w-full flex items-center justify-between px-4 py-3 rounded-lg transition-all ${
-                  isActive(item.path)
+                  isActive(item.path) && !item.subMenu
+                    ? 'bg-green-700 text-white shadow-md'
+                    : item.subMenu && item.subMenu.some(subItem => pathname.startsWith(subItem.path))
                     ? 'bg-green-700 text-white shadow-md'
                     : 'text-gray-700 hover:bg-gray-100'
                 }`}
@@ -161,14 +201,14 @@ const AdminSidebar = ({
                 {item.subMenu && (
                   <ChevronDown 
                     className={`w-4 h-4 transition-transform ${
-                      ppdbOpen && item.id === 'ppdb' ? 'rotate-180' : ''
+                      openMenus[item.id] ? 'rotate-180' : ''
                     }`}
                   />
                 )}
               </button>
 
               {/* Sub Menu */}
-              {item.subMenu && ppdbOpen && item.id === 'ppdb' && (
+              {item.subMenu && openMenus[item.id] && (
                 <div className="ml-4 mt-1 space-y-1">
                   {item.subMenu.map((subItem) => (
                     <button
