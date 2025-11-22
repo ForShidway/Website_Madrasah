@@ -1,5 +1,4 @@
-//src/components/panitiappdb/pages/DetailPendaftar.tsx
-
+// src/components/panitiappdb/pages/DetailPendaftar.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -59,7 +58,7 @@ interface PendaftarDetail {
 }
 
 interface DetailPendaftarProps {
-  id: string;
+    id: string;
 }
 
 const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
@@ -67,9 +66,12 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
   const [pendaftar, setPendaftar] = useState<PendaftarDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
+  
 
   useEffect(() => {
-    fetchDetail();
+    if (id) {
+      fetchDetail();
+    }
   }, [id]);
 
   const fetchDetail = async () => {
@@ -80,9 +82,12 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
       
       if (data.success) {
         setPendaftar(data.data);
+      } else {
+        alert(data.message || 'Gagal mengambil data');
       }
     } catch (error) {
       console.error('Error fetching detail:', error);
+      alert('Terjadi kesalahan saat mengambil data');
     } finally {
       setLoading(false);
     }
@@ -105,13 +110,13 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
       
       if (data.success) {
         alert(`Status berhasil diubah menjadi ${newStatus}`);
-        fetchDetail();
+        fetchDetail(); // Refresh data
       } else {
-        alert('Gagal mengubah status');
+        alert(data.message || 'Gagal mengubah status');
       }
     } catch (error) {
       console.error('Error updating status:', error);
-      alert('Terjadi kesalahan');
+      alert('Terjadi kesalahan saat mengubah status');
     } finally {
       setProcessing(false);
     }
@@ -141,6 +146,17 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
         {labels[status as keyof typeof labels]}
       </span>
     );
+  };
+
+  const handleViewDocument = (fileUrl: string, fileName: string) => {
+    if (!fileUrl) return;
+    
+    // Construct full URL if needed
+    const fullUrl = fileUrl.startsWith('http') 
+      ? fileUrl 
+      : `${window.location.origin}${fileUrl}`;
+      
+    window.open(fullUrl, '_blank');
   };
 
   if (loading) {
@@ -178,6 +194,8 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
               <span>No. Pendaftaran: <strong>{pendaftar.noPendaftaran}</strong></span>
               <span>•</span>
               <span>Tanggal Daftar: {formatDate(pendaftar.createdAt)}</span>
+              <span>•</span>
+              <span>Email: {pendaftar.user?.email}</span>
             </div>
           </div>
           <div>
@@ -417,15 +435,13 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
             <div key={index} className="border-2 border-gray-200 rounded-lg p-4">
               <h3 className="font-medium text-gray-800 mb-2">{doc.label}</h3>
               {doc.file ? (
-                <a
-                  href={doc.file}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-all"
+                <button
+                  onClick={() => handleViewDocument(doc.file, doc.label)}
+                  className="flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-all w-full"
                 >
                   <Download className="w-4 h-4" />
-                  <span className="text-sm">Lihat</span>
-                </a>
+                  <span className="text-sm">Lihat Dokumen</span>
+                </button>
               ) : (
                 <p className="text-sm text-gray-500 text-center py-2">Belum diunggah</p>
               )}
