@@ -58,7 +58,7 @@ interface PendaftarDetail {
 }
 
 interface DetailPendaftarProps {
-    id: string;
+  id: string;
 }
 
 const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
@@ -66,7 +66,6 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
   const [pendaftar, setPendaftar] = useState<PendaftarDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [processing, setProcessing] = useState(false);
-  
 
   useEffect(() => {
     if (id) {
@@ -148,16 +147,8 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
     );
   };
 
-  const handleViewDocument = (fileUrl: string, fileName: string) => {
-    if (!fileUrl) return;
-    
-    // Construct full URL if needed
-    const fullUrl = fileUrl.startsWith('http') 
-      ? fileUrl 
-      : `${window.location.origin}${fileUrl}`;
-      
-    window.open(fullUrl, '_blank');
-  };
+  // FUNGSI handleViewDocument DIHAPUS KARENA TIDAK DIPERLUKAN LAGI
+  // Kita akan menggunakan <a> tag langsung di JSX
 
   if (loading) {
     return (
@@ -435,13 +426,16 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
             <div key={index} className="border-2 border-gray-200 rounded-lg p-4">
               <h3 className="font-medium text-gray-800 mb-2">{doc.label}</h3>
               {doc.file ? (
-                <button
-                  onClick={() => handleViewDocument(doc.file, doc.label)}
+                // PERUBAHAN: Gunakan <a> tag yang menunjuk ke API download
+                <a
+                  href={`/api/panitiappdb/dokumen/${doc.file}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="flex items-center justify-center space-x-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg transition-all w-full"
                 >
                   <Download className="w-4 h-4" />
-                  <span className="text-sm">Lihat Dokumen</span>
-                </button>
+                  <span className="text-sm">Unduh Dokumen</span>
+                </a>
               ) : (
                 <p className="text-sm text-gray-500 text-center py-2">Belum diunggah</p>
               )}
