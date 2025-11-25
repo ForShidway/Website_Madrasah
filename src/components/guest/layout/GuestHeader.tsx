@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X, ChevronDown } from 'lucide-react';
+import { Menu, X, ChevronDown, GraduationCap, School, UserPlus } from 'lucide-react';
 
 const GuestHeader = () => {
   const pathname = usePathname();
@@ -114,9 +114,7 @@ const GuestHeader = () => {
                   : 'hover:bg-green-500 hover:bg-opacity-30'
               }`}
             >
-              <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                <path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 2h8v12H6V4zm3 2a1 1 0 100 2h.01a1 1 0 100-2H9zm0 4a1 1 0 100 2h.01a1 1 0 100-2H9z" clipRule="evenodd" />
-              </svg>
+              <GraduationCap className="w-5 h-5" />
               PPDB
             </Link>
           </nav>
@@ -179,7 +177,7 @@ const GuestHeader = () => {
               </Link>
 
               <Link href="/guest/ppdb" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>
-                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M6 2a2 2 0 00-2 2v12a2 2 0 002 2h8a2 2 0 002-2V4a2 2 0 00-2-2H6zm0 2h8v12H6V4z" clipRule="evenodd" /></svg>
+                <GraduationCap className="w-5 h-5" />
                 PPDB
               </Link>
 

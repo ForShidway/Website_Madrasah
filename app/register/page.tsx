@@ -4,6 +4,9 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { User, Mail, Lock, Loader2 } from 'lucide-react';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 
 export default function RegisterPage() {
@@ -19,13 +22,11 @@ export default function RegisterPage() {
     setError('');
     setLoading(true);
 
-    // Validasi
     if (!name || !email || !password) {
       setError('Semua field harus diisi!');
       setLoading(false);
       return;
     }
-
     if (password.length < 6) {
       setError('Password minimal 6 karakter!');
       setLoading(false);
@@ -33,24 +34,20 @@ export default function RegisterPage() {
     }
 
     try {
-      // 1. Register user
-      const registerResponse = await fetch('/api/auth/register', {
+      const res = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ name, email, password }),
       });
 
-      const data = await registerResponse.json();
+      const data = await res.json();
 
-      if (!registerResponse.ok) {
+      if (!res.ok) {
         setError(data.error || 'Gagal mendaftar');
         setLoading(false);
         return;
       }
 
-      console.log('✅ Registrasi berhasil!');
-
-      // 2. Auto login setelah register
       const result = await signIn('credentials', {
         email,
         password,
@@ -58,96 +55,141 @@ export default function RegisterPage() {
       });
 
       if (result?.error) {
-        setError('Registrasi berhasil, silakan login manual');
-        setLoading(false);
-        router.push('/login');
+        setTimeout(() => router.push('/login/calonsiswa'), 1500);
         return;
       }
 
-      // 3. Redirect ke dashboard
-      console.log('✅ Auto login berhasil!');
-      router.push('/calonsiswa/data-siswa');
-      router.refresh();
+      setTimeout(() => {
+        router.push('/calonsiswa/data-siswa');
+        router.refresh();
+      }, 1000);
 
-    } catch (err: any) {
-      console.error('❌ Register error:', err);
-      setError('Gagal mendaftar. Silakan coba lagi.');
+    } catch (err) {
+      setError('Terjadi kesalahan jaringan. Coba lagi.');
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-400 to-blue-500">
-      <div className="bg-white p-8 rounded-lg shadow-2xl w-full max-w-md">
-        <h1 className="text-3xl font-bold mb-2 text-center text-gray-800">Register Admin</h1>
-        <p className="text-center text-gray-600 mb-6">MTS Puncak Alai</p>
+    <div className="fixed inset-0 overflow-hidden bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+      {/* Background Image */}
+      <Image
+        src="/background.jpg"
+        alt="MTsS Puncak Alai"
+        fill
+        className="object-cover -z-10"
+        quality={90}
+        priority
+      />
+      {/* Overlay sangat tipis */}
+<div className="absolute inset-0 -z-10 bg-gradient-to-br from-black/30 to-black/20" />
 
-        {error && (
-          <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
-            <strong>Error:</strong> {error}
-          </div>
-        )}
+      {/* Blur Dekorasi */}
+      <div className="absolute inset-0 -z-10 pointer-events-none">
+        <div className="absolute top-10 left-10 w-96 h-96 bg-white/20 rounded-full blur-3xl" />
+        <div className="absolute bottom-20 right-10 w-80 h-80 bg-white/15 rounded-full blur-3xl" />
+      </div>
 
-        <form onSubmit={handleRegister}>
-          <input
-            type="text"
-            placeholder="Nama Lengkap"
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-900"
-            disabled={loading}
-            required
-          />
+      <div className="flex items-center justify-center min-h-screen px-4">
+        <motion.div
+          initial={{ opacity: 0, y: 40 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.8 }}
+          className="w-full max-w-md"
+        >
+          <div className="bg-white/95 backdrop-blur-2xl rounded-3xl shadow-2xl border border-gray-200/60 p-8 lg:p-10">
 
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded mb-4 focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-900"
-            disabled={loading}
-            required
-          />
+            {/* Judul – sama persis dengan login */}
+            <div className="text-center mb-8">
+              <h2 className="text-3xl font-bold text-emerald-700">Daftar Akun Baru</h2>
+              <p className="text-gray-600 mt-2">Calon Siswa • MTsS Puncak Alai</p>
+            </div>
 
-          <input
-            type="password"
-            placeholder="Password (min. 6 karakter)"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            className="w-full p-3 border border-gray-300 rounded mb-6 focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-900"
-            disabled={loading}
-            required
-          />
-
-          <button
-            type="submit"
-            disabled={loading}
-            className={`w-full text-white p-3 rounded font-semibold transition ${
-              loading 
-                ? 'bg-gray-400 cursor-not-allowed' 
-                : 'bg-green-600 hover:bg-green-700'
-            }`}
-          >
-            {loading ? (
-              <span className="flex items-center justify-center">
-                <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                  <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                  <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+            {/* Error */}
+            {error && (
+              <motion.div
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-center gap-3"
+              >
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
                 </svg>
-                Mendaftar...
-              </span>
-            ) : (
-              'Register'
+                {error}
+              </motion.div>
             )}
-          </button>
-        </form>
 
-        <p className="text-center mt-6 text-gray-600 text-sm">
-          Sudah punya akun?{' '}
-          <Link href="/login" className="text-green-600 hover:underline font-semibold">
-            Login
-          </Link>
-        </p>
+            {/* Form */}
+            <form onSubmit={handleRegister} className="space-y-6">
+              <div className="relative">
+                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                <input
+                  type="text"
+                  placeholder="Nama Lengkap"
+                  value={name}
+                  onChange={(e) => setName(e.target.value)}
+                  className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  disabled={loading}
+                />
+              </div>
+
+              <div className="relative">
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                <input
+                  type="email"
+                  placeholder="Email Anda"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  disabled={loading}
+                />
+              </div>
+
+              <div className="relative">
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
+                <input
+                  type="password"
+                  placeholder="Password (min. 6 karakter)"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
+                  disabled={loading}
+                />
+              </div>
+
+              <motion.button
+                whileHover={{ scale: 1.02 }}
+                whileTap={{ scale: 0.98 }}
+                type="submit"
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-emerald-600 to-emerald-700 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transition-all disabled:opacity-70 flex items-center justify-center gap-3"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                    Mendaftar...
+                  </>
+                ) : (
+                  'Daftar Sekarang'
+                )}
+              </motion.button>
+            </form>
+
+            {/* Link Login */}
+            <p className="text-center mt-6 text-sm text-gray-600">
+              Sudah punya akun?{' '}
+              <Link
+                href="/logincalon"
+                className="text-emerald-600 font-semibold hover:underline"
+              >
+                Login di sini
+              </Link>
+            </p>
+
+            {/* FOOTER SUDAH DIHAPUS TOTAL */}
+
+          </div>
+        </motion.div>
       </div>
     </div>
   );

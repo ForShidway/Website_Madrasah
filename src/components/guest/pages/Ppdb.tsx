@@ -21,6 +21,7 @@ import {
   Bell, // Tambahkan ikon untuk pengumuman
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import Image from 'next/image'; // Import Image component from Next.js
 
 function Ppdb() {
   const alurPendaftaran = [
@@ -126,7 +127,7 @@ function Ppdb() {
               </div>
             </motion.div>
 
-            {/* Illustration */}
+            {/* Illustration - Replaced with your image */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -134,26 +135,24 @@ function Ppdb() {
               className="relative flex justify-center"
             >
               <div className="relative w-full max-w-lg h-96 lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
-                {/* Background gradient profesional */}
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-600 via-purple-600 to-pink-600"></div>
-                
-                {/* Overlay pattern */}
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute inset-0" style={{
-                    backgroundImage: `url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.4'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")`,
-                  }}></div>
+                {/* Image from public folder */}
+                <div className="absolute inset-0">
+                  <Image
+                    src="/ilustrasisiswamts.jpg"
+                    alt="MTsS Puncak Alai Illustration"
+                    fill
+                    className="object-cover"
+                  />
                 </div>
                 
-                {/* Floating elements */}
-                <div className="absolute top-10 left-10 w-20 h-20 bg-white/10 rounded-full backdrop-blur-sm animate-pulse"></div>
-                <div className="absolute bottom-20 right-10 w-16 h-16 bg-white/10 rounded-full backdrop-blur-sm animate-pulse" style={{ animationDelay: '1s' }}></div>
-                <div className="absolute top-1/2 left-1/3 w-12 h-12 bg-white/10 rounded-full backdrop-blur-sm animate-pulse" style={{ animationDelay: '2s' }}></div>
+                {/* Overlay for better text visibility */}
+                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
                 
                 {/* Content overlay */}
                 <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
-                  <GraduationCap className="w-24 h-24 text-white/80 mb-6" />
+                  <GraduationCap className="w-24 h-24 text-white/90 mb-6" />
                   <h3 className="text-3xl font-bold text-white mb-2">MTsS Puncak Alai</h3>
-                  <p className="text-white/80 max-w-xs">Membentuk Generasi Unggul dan Berkarakter</p>
+                  <p className="text-white/90 max-w-xs">Membentuk Generasi Unggul dan Berkarakter</p>
                 </div>
               </div>
             </motion.div>
@@ -397,13 +396,6 @@ function Ppdb() {
           </motion.button>
         </motion.div>
       </section>
-
-      {/* Footer */}
-      <footer className="bg-gray-900 text-gray-300 py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p className="text-sm">© 2025 MTsS Puncak Alai. Hak Cipta Dilindungi.</p>
-        </div>
-      </footer>
     </div>
   );
 }

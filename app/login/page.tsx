@@ -4,8 +4,8 @@
 import { useState } from 'react';
 import { signIn } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
 import Image from 'next/image';
+import { Mail, Lock, LogIn, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -14,7 +14,6 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  // ===== LOGIN EMAIL/PASSWORD =====
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -34,38 +33,36 @@ export default function LoginPage() {
       });
 
       if (result?.error) {
-        setError(result.error);
+        setError(result.error === 'CredentialsSignin' 
+          ? 'Email atau password salah!' 
+          : 'Gagal login, silakan coba lagi.'
+        );
         setLoading(false);
         return;
       }
 
-      console.log('✅ Login berhasil!');
-      
-      // Ambil data user untuk menentukan redirect
       const response = await fetch('/api/auth/me');
       const userData = await response.json();
-      
+
       if (userData.user?.role === 'ADMIN' || userData.user?.role === 'PANITIAPPDB') {
         router.push('/admin/dashboard');
       } else if (userData.user?.role === 'CALONSISWA') {
         router.push('/calonsiswa/data-siswa');
       } else {
-        router.push('/'); // Redirect default
+        router.push('/');
       }
-      
       router.refresh();
-      
-    } catch (err: any) {
-      console.error('❌ Error login:', err);
-      setError('Gagal login. Silakan coba lagi.');
+
+    } catch (err) {
+      setError('Terjadi kesalahan jaringan. Silakan coba lagi.');
       setLoading(false);
     }
   };
 
   return (
-    <div className="h-screen w-screen flex overflow-hidden">
-      {/* Bagian Kiri - Gambar */}
-      <div className="hidden md:flex md:w-1/2 lg:w-[63.5%] relative">
+    <div className="fixed inset-0 flex overflow-hidden bg-gray-50">
+      {/* Gambar Kiri - Desktop Only */}
+      <div className="hidden lg:flex lg:w-[63.5%] relative">
         <Image
           src="/gambarlogin.png"
           alt="MTsS Puncak Alai"
@@ -73,100 +70,92 @@ export default function LoginPage() {
           className="object-cover"
           priority
         />
-        {/* Optional: Overlay gelap untuk kontras */}
-        <div className="absolute inset-0 bg-black/20"></div>
+        <div className="absolute inset-0 bg-gradient-to-r from-black/60 via-black/30 to-transparent" />
+        <div className="absolute bottom-10 left-10 text-white">
+          <h1 className="text-5xl font-bold mb-2">MTsS Puncak Alai</h1>
+          <p className="text-xl opacity-90">Generasi Qur'ani Berprestasi</p>
+        </div>
       </div>
 
-      {/* Bagian Kanan - Form Login */}
-      <div className="w-full md:w-1/2 lg:w-[36.5%] flex items-center justify-center bg-white p-4 sm:p-6 md:p-8">
-        <div className="w-full max-w-md px-4 sm:px-0">
-          {/* Header */}
-          <div className="text-center mb-6 sm:mb-8">
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-2">MTsS</h1>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">PUNCAK ALAI</h2>
-            <h3 className="text-lg sm:text-xl font-semibold text-gray-800 mb-2">MASUK KE AKUN ANDA</h3>
-            <p className="text-xs sm:text-sm text-gray-600">Silahkan Masuk untuk Mengakses System</p>
-          </div>
-
-          {/* Pesan Error */}
-          {error && (
-            <div className="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-4 text-sm">
-              <strong>Error:</strong> {error}
+      {/* Form Login Kanan */}
+      <div className="w-full lg:w-[36.5%] flex items-center justify-center p-5">
+        <div className="w-full max-w-md">
+          {/* Card Login Premium */}
+          <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 p-8 lg:p-10 backdrop-blur-xl bg-opacity-95">
+            {/* Header */}
+            <div className="text-center mb-8">
+              <h1 className="text-4xl font-bold text-gray-900">MTsS</h1>
+              <h2 className="text-3xl font-bold text-green-700 mt-1">PUNCAK ALAI</h2>
+              <p className="text-lg text-gray-700 mt-3 font-medium">Masuk ke Akun Anda</p>
+              <p className="text-sm text-gray-500 mt-1">Akses sistem PPDB & akademik</p>
             </div>
-          )}
 
-          <form onSubmit={handleLogin} className="space-y-4 sm:space-y-6">
-            {/* Input Email */}
-            <div>
+            {/* Error Alert */}
+            {error && (
+              <div className="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm flex items-center gap-3 animate-in slide-in-from-top duration-300">
+                <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleLogin} className="space-y-6">
+              {/* Email */}
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-4">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-                  </svg>
-                </span>
+                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
                 <input
-                  id="email"
                   type="email"
-                  placeholder="E-mail Address"
+                  placeholder="Email Anda"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-12 pr-4 py-2.5 sm:py-3 border-2 border-green-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-900 text-sm sm:text-base"
+                  className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-gray-900 placeholder-gray-500 font-medium"
                   disabled={loading}
                   required
                 />
               </div>
-            </div>
 
-            {/* Input Password */}
-            <div>
+              {/* Password */}
               <div className="relative">
-                <span className="absolute inset-y-0 left-0 flex items-center pl-4">
-                  <svg className="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                  </svg>
-                </span>
+                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500" />
                 <input
-                  id="password"
                   type="password"
                   placeholder="Password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-12 pr-4 py-2.5 sm:py-3 border-2 border-green-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500 text-gray-900 text-sm sm:text-base"
+                  className="w-full pl-12 pr-5 py-4 bg-gray-50 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-green-500 transition-all text-gray-900 placeholder-gray-500 font-medium"
                   disabled={loading}
                   required
                 />
               </div>
+
+              {/* Tombol Login */}
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-gradient-to-r from-green-600 to-green-700 hover:from-green-700 hover:to-green-800 text-white font-bold py-4 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 disabled:opacity-70 disabled:cursor-not-allowed flex items-center justify-center gap-3 text-lg"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                    <span>Memproses...</span>
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="w-5 h-5" />
+                    <span>Masuk Sekarang</span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            {/* Footer */}
+            <div className="mt-10 text-center text-xs text-gray-500">
+              <p>© 2025 MTsS Puncak Alai - Tanah Datar</p>
+              <p className="text-green-700 font-semibold mt-1">
+                PPDB Online • Sistem Akademik • Generasi Qur'ani
+              </p>
             </div>
-
-            {/* Tombol Login */}
-            <button
-              type="submit"
-              disabled={loading}
-              className={`w-full text-white py-2.5 sm:py-3 rounded-lg font-semibold text-base sm:text-lg transition duration-200 ${
-                loading 
-                  ? 'bg-gray-400 cursor-not-allowed' 
-                  : 'bg-green-700 hover:bg-green-800 active:bg-green-900'
-              }`}
-            >
-              {loading ? (
-                <span className="flex items-center justify-center">
-                  <svg className="animate-spin -ml-1 mr-3 h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Login...
-                </span>
-              ) : (
-                'Login'
-              )}
-            </button>
-          </form>
-
-          {/* Info Footer */}
-          <div className="mt-8 text-center">
-            <p className="text-xs text-gray-600">
-              © 2023 SMAN I SALIMPAUNG. Hak Cipta Dilindungi.
-            </p>
           </div>
         </div>
       </div>

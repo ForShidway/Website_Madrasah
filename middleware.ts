@@ -11,22 +11,60 @@ export default withAuth(
     console.log('👤 User role:', token?.role);
 
     // ===== REDIRECT BERDASARKAN ROLE =====
-    
-    // Jika ADMIN/PANITIAPPDB akses /calonsiswa → redirect ke /admin
+
+    // Jika ADMIN, PANITIAPPDB, atau CALONSISWA mencoba akses root ('/') setelah login,
+    // arahkan mereka ke dashboard masing-masing.
+    if (path === '/') {
+        if (token?.role === 'ADMIN') {
+            return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+        }
+        if (token?.role === 'PANITIAPPDB') {
+            console.log('➡️ PANITIAPPDB login, redirect ke /panitiappdb/dashboard');
+            return NextResponse.redirect(new URL('/panitiappdb/dashboard', req.url));
+        }
+        if (token?.role === 'CALONSISWA') {
+            return NextResponse.redirect(new URL('/calonsiswa/data-siswa', req.url));
+        }
+    }
+
+
+    // Jika ADMIN atau PANITIAPPDB akses path yang dimulai dengan /calonsiswa
     if (path.startsWith('/calonsiswa')) {
-      if (token?.role === 'ADMIN' || token?.role === 'PANITIAPPDB') {
-        console.log('⚠️ Admin mencoba akses halaman calonsiswa, redirect ke /admin');
+      if (token?.role === 'ADMIN') {
+        console.log('⚠️ Admin mencoba akses halaman calonsiswa, redirect ke /admin/dashboard');
         return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+      }
+      if (token?.role === 'PANITIAPPDB') {
+        console.log('⚠️ Panitia PPDB mencoba akses halaman calonsiswa, redirect ke /panitiappdb/dashboard');
+        return NextResponse.redirect(new URL('/panitiappdb/dashboard', req.url));
       }
     }
 
-    // Jika CALONSISWA akses /admin → redirect ke /calonsiswa
+    // Jika CALONSISWA atau PANITIAPPDB akses path yang dimulai dengan /admin
     if (path.startsWith('/admin')) {
       if (token?.role === 'CALONSISWA') {
-        console.log('⚠️ Calonsiswa mencoba akses halaman admin, redirect ke /calonsiswa');
+        console.log('⚠️ Calonsiswa mencoba akses halaman admin, redirect ke /calonsiswa/data-siswa');
         return NextResponse.redirect(new URL('/calonsiswa/data-siswa', req.url));
       }
+      if (token?.role === 'PANITIAPPDB') {
+        console.log('⚠️ Panitia PPDB mencoba akses halaman admin, redirect ke /panitiappdb/dashboard');
+        return NextResponse.redirect(new URL('/panitiappdb/dashboard', req.url));
+      }
     }
+    
+    // Blok tambahan: Jika CALONSISWA atau ADMIN akses path yang dimulai dengan /panitiappdb
+    if (path.startsWith('/panitiappdb')) {
+      if (token?.role === 'CALONSISWA') {
+        console.log('⚠️ Calonsiswa mencoba akses halaman Panitia PPDB, redirect ke /calonsiswa/data-siswa');
+        return NextResponse.redirect(new URL('/calonsiswa/data-siswa', req.url));
+      }
+      if (token?.role === 'ADMIN') {
+        // ADMIN biasanya punya akses penuh, tapi jika ingin diarahkan ke dashboard sendiri:
+        // console.log('⚠️ Admin mencoba akses halaman Panitia PPDB, redirect ke /admin/dashboard');
+        // return NextResponse.redirect(new URL('/admin/dashboard', req.url));
+      }
+    }
+
 
     // Allow request
     return NextResponse.next();
@@ -39,10 +77,14 @@ export default withAuth(
   }
 );
 
-// ===== PROTECTED ROUTES =====
+// ===== PROTECTED ROUTES DENGAN PENAMBAHAN /panitiappdb =====
 export const config = {
   matcher: [
     '/admin/:path*',
     '/calonsiswa/:path*',
+    // Pastikan path /panitiappdb juga diproteksi oleh middleware
+    '/panitiappdb/:path*', 
+    // Opsional: Jika Anda ingin agar root path '/' juga melalui middleware
+    // '/', 
   ]
 };
