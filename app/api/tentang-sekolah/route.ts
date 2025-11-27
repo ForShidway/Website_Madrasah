@@ -68,6 +68,17 @@ export async function PUT(request: NextRequest) {
     const sejarah = formData.get('sejarah') as string;
     const foto = formData.get('foto') as File | null;
 
+    const MAX_SEJARAH_LENGTH = 2000;
+    if (sejarah && sejarah.length > MAX_SEJARAH_LENGTH) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: `Cerita sekolah tidak boleh lebih dari ${MAX_SEJARAH_LENGTH} karakter.`,
+        },
+        { status: 400 }
+      );
+    }
+
     // Validasi input
     if (!sejarah) {
       return NextResponse.json(

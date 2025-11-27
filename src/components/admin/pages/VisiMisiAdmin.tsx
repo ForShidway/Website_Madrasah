@@ -67,11 +67,30 @@ const VisiMisiAdmin = () => {
   };
 
   const applyFormat = (command: string, editorType: 'visi' | 'misi', value?: string) => {
-    document.execCommand(command, false, value);
-    if (editorType === 'visi') {
-      visiEditorRef.current?.focus();
-    } else {
-      misiEditorRef.current?.focus();
+    // Focus editor terlebih dahulu
+    const editor = editorType === 'visi' ? visiEditorRef.current : misiEditorRef.current;
+    if (editor) {
+      editor.focus();
+      
+      // Pastikan ada selection atau buat selection baru
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) {
+        const range = document.createRange();
+        range.selectNodeContents(editor);
+        range.collapse(false); // Collapse ke akhir
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+
+      // Execute command
+      document.execCommand(command, false, value);
+      
+      // Update state
+      if (editorType === 'visi') {
+        handleVisiInput();
+      } else {
+        handleMisiInput();
+      }
     }
   };
 
@@ -305,6 +324,29 @@ const VisiMisiAdmin = () => {
           </button>
         </div>
       </div>
+
+      {/* Global Styles untuk List */}
+      <style jsx global>{`
+        [contenteditable] ul,
+        [contenteditable] ol {
+          margin-left: 2rem;
+          margin-bottom: 1rem;
+        }
+        
+        [contenteditable] ul li {
+          list-style-type: disc;
+          margin-bottom: 0.5rem;
+        }
+        
+        [contenteditable] ol li {
+          list-style-type: decimal;
+          margin-bottom: 0.5rem;
+        }
+        
+        [contenteditable] li {
+          padding-left: 0.5rem;
+        }
+      `}</style>
     </div>
   );
 };

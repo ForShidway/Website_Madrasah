@@ -212,6 +212,17 @@ const TentangSekolahAdmin = () => {
             suppressContentEditableWarning={true}
             style={{ direction: 'ltr', unicodeBidi: 'plaintext' }}
           />
+          <div className="text-right text-sm text-gray-500 mt-1">
+            <span
+              className={
+                (formData.sejarah.replace(/<[^>]*>?/gm, '').length > 2000
+                  ? 'text-red-500'
+                  : '')
+              }
+            >
+              {formData.sejarah.replace(/<[^>]*>?/gm, '').length}
+            </span> / 2000
+          </div>
         </div>
         <div className="flex justify-end space-x-3 pt-6 border-t">
           <button
