@@ -3,7 +3,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { Calendar, User, FileText, ArrowLeft } from 'lucide-react';
+import { Calendar, User, FileText, ArrowLeft, Image } from 'lucide-react';
 import Link from 'next/link';
 
 interface Berita {
@@ -174,16 +174,20 @@ const BeritaDetail = ({ beritaId, initialData = null }: BeritaDetailProps) => {
           <div className="lg:col-span-2">
             <div className="bg-white rounded-xl shadow-lg overflow-hidden">
               {/* Gambar Berita */}
-              {berita.gambar && (
-                <div className="relative w-full h-64 sm:h-80 lg:h-96 bg-gray-200">
+              <div className="relative w-full h-64 sm:h-80 lg:h-96 bg-gradient-to-br from-green-100 to-blue-100">
+                {berita.gambar ? (
                   <img
                     src={berita.gambar}
                     alt={berita.judul}
                     className="w-full h-full object-cover"
                     onError={handleImageError}
                   />
-                </div>
-              )}
+                ) : (
+                  <div className="w-full h-full flex items-center justify-center">
+                    <Image className="w-24 h-24 sm:w-32 sm:h-32 text-gray-500" />
+                  </div>
+                )}
+              </div>
 
               {/* Konten */}
               <div className="p-6 sm:p-8">

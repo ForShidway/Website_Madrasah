@@ -2,6 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import {
   GraduationCap,
   Users,
@@ -91,21 +92,27 @@ function Ppdb() {
               </p>
 
               <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="group px-10 py-5 bg-white text-green-600 font-bold text-lg rounded-2xl shadow-2xl flex items-center justify-center space-x-3"
-                >
-                  <span>Daftar Sekarang</span>
-                  <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
-                </motion.button>
-                <motion.button
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
-                  className="px-10 py-5 bg-transparent border-2 border-white text-white font-bold text-lg rounded-2xl hover:bg-white hover:text-green-600 transition-all duration-300"
-                >
-                  Login
-                </motion.button>
+                <Link href="/register">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="group px-10 py-5 bg-white text-green-600 font-bold text-lg rounded-2xl shadow-2xl flex items-center justify-center space-x-3"
+                  >
+                    <span>Daftar Sekarang</span>
+                    <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
+                  </motion.button>
+                </Link>
+
+                <Link href="/logincalon">
+                  <motion.button
+                    whileHover={{ scale: 1.05 }}
+                    whileTap={{ scale: 0.95 }}
+                    className="px-10 py-5 bg-transparent border-2 border-white text-white font-bold text-lg rounded-2xl hover:bg-white hover:text-green-600 transition-all duration-300"
+                  >
+                    Login
+                  </motion.button>
+                </Link>
+                
               </div>
 
         
@@ -310,7 +317,8 @@ function Ppdb() {
           <p className="text-xl text-green-100 mb-10 max-w-2xl mx-auto">
             Segera daftarkan diri Anda dan raih masa depan cerah bersama MTsS Puncak Alai
           </p>
-          <motion.button
+          <Link href="/logincalon">
+            <motion.button
             whileHover={{ scale: 1.1 }}
             whileTap={{ scale: 0.95 }}
             className="px-12 py-6 bg-white text-green-600 font-bold text-xl rounded-2xl shadow-2xl flex items-center justify-center space-x-3 mx-auto hover:bg-green-50 transition-colors"
@@ -318,6 +326,7 @@ function Ppdb() {
             <span>Mulai Pendaftaran Sekarang</span>
             <ArrowRight className="w-6 h-6" />
           </motion.button>
+          </Link>
         </motion.div>
       </section>
     </div>

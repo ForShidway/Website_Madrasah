@@ -143,7 +143,7 @@ const Homepage = () => {
                   {slide.subtitle}
                 </p>
                 <Link
-                  href="/ppdb"
+                  href="/guest/ppdb"
                   className="inline-block bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg"
                 >
                   Daftar Sekarang
@@ -371,7 +371,7 @@ const Homepage = () => {
             Bergabunglah bersama kami untuk meraih masa depan yang gemilang dengan pendidikan islami berkualitas
           </p>
           <Link
-            href="/ppdb"
+            href="/guest/ppdb"
             className="inline-block bg-white text-green-600 hover:bg-gray-100 font-bold px-10 py-4 rounded-lg transition-all transform hover:scale-105 shadow-xl"
           >
             Daftar Sekarang
