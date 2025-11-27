@@ -1,11 +1,9 @@
-//src/components/calonsiswa/layout/Sidebar.tsx
-
+// src/components/calonsiswa/layout/Sidebar.tsx
 'use client';
 
-import { Home, Users, UserPlus, FileText, Upload, CheckCircle, LogOut } from 'lucide-react';
-import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
-import { signOut, useSession } from 'next-auth/react';
+import { useState, useEffect } from 'react';
+import { Home, Users, UserPlus, FileText, Upload, X } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
 
 interface MenuItem {
   id: string;
@@ -15,30 +13,27 @@ interface MenuItem {
 }
 
 interface SidebarProps {
-  activeMenu: string;
-  onMenuClick: (menuId: string) => void;
-  userName?: string;
-  userPhoto?: string;
-  status?: 'pending' | 'approved' | 'rejected';
+  isCollapsed?: boolean;
+  isMobileOpen?: boolean;
+  onClose?: () => void;
 }
 
 const Sidebar = ({ 
-  activeMenu, 
-  onMenuClick, 
-  userName = "Fajar Shidiq",
-  userPhoto,
-  status = 'pending'
+  isCollapsed = false,
+  isMobileOpen = false,
+  onClose
 }: SidebarProps) => {
   const router = useRouter();
-  const { data: session } = useSession();
-  const [isDropdownOpen, setIsDropdownOpen] = useState(false);
-  const [displayName, setDisplayName] = useState(userName);
+  const pathname = usePathname();
+  const [activeMenu, setActiveMenu] = useState('dashboard');
 
   useEffect(() => {
-    if (session?.user?.name) {
-      setDisplayName(session.user.name);
+    // Set active menu based on current path
+    const currentPath = pathname.split('/').pop();
+    if (currentPath) {
+      setActiveMenu(currentPath);
     }
-  }, [session]);
+  }, [pathname]);
   
   const menuItems: MenuItem[] = [
     {
@@ -74,117 +69,86 @@ const Sidebar = ({
   ];
 
   const handleMenuClick = (item: MenuItem) => {
-    onMenuClick(item.id);
+    setActiveMenu(item.id);
     router.push(item.path);
-  };
-
-  const getStatusColor = () => {
-    switch (status) {
-      case 'approved':
-        return 'bg-green-500';
-      case 'rejected':
-        return 'bg-red-500';
-      default:
-        return 'bg-yellow-500';
-    }
-  };
-
-  const getStatusText = () => {
-    switch (status) {
-      case 'approved':
-        return 'Diterima';
-      case 'rejected':
-        return 'Ditolak';
-      default:
-        return 'Dalam Proses';
-    }
-  };
-
-  const handleLogout = async () => {
-    await signOut({ redirect: false });
-    router.push('/login');
+    if (onClose) onClose();
   };
 
   return (
-    <aside className="w-64 bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto">
-      <div className="p-4">
-        {/* Menu Items */}
-        <nav className="space-y-2">
-          {menuItems.map((item) => (
+    <>
+      {/* Sidebar */}
+      <aside
+        className={`bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto overflow-x-hidden transition-all duration-300 z-40 ${
+          isCollapsed ? 'w-20 hidden lg:block' : 'w-56'
+        } ${
+          isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
+      >
+        <div className="p-4">
+          {/* Close Button (Mobile Only) */}
+          {isMobileOpen && (
             <button
-              key={item.id}
-              onClick={() => handleMenuClick(item)}
-              className={`w-full flex items-center space-x-3 px-4 py-3 rounded-lg transition-all ${
-                activeMenu === item.id
-                  ? 'bg-green-700 text-white shadow-md'
-                  : 'text-gray-700 hover:bg-gray-100'
-              }`}
+              onClick={onClose}
+              className="lg:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100 transition-colors"
             >
-              {item.icon}
-              <span className="font-medium">{item.label}</span>
+              <X className="w-5 h-5 text-gray-600" />
             </button>
-          ))}
-        </nav>
+          )}
 
-        {/* Status Pendaftaran */}
-        <div className="mt-6 bg-green-700 rounded-lg p-4 text-white">
-          <div className="flex items-center space-x-2 mb-2">
-            <CheckCircle className="w-5 h-5" />
-            <h3 className="font-semibold">Status Pendaftaran</h3>
-          </div>
-          <div className={`${getStatusColor()} text-white px-3 py-2 rounded-full text-center text-sm font-semibold`}>
-            {getStatusText()}
-          </div>
-        </div>
-
-        {/* User Profile Card */}
-        <div className="mt-6 bg-green-700 rounded-lg p-4 text-white relative">
-          <div className="flex items-center space-x-3">
-            {userPhoto ? (
-              <img 
-                src={userPhoto} 
-                alt={displayName}
-                className="w-12 h-12 rounded-full object-cover border-2 border-white"
-              />
-            ) : (
-              <div className="w-12 h-12 rounded-full bg-green-600 flex items-center justify-center border-2 border-white">
-                <span className="text-xl font-bold">
-                  {displayName.charAt(0).toUpperCase()}
-                </span>
-              </div>
-            )}
-            <div className="flex-1">
-              <div className="font-semibold text-sm">{displayName}</div>
-              <div className="text-xs text-green-100">Calon Siswa</div>
-            </div>
-            <button 
-              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="text-green-100 hover:text-white transition-colors"
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            </button>
-          </div>
-
-          {/* Dropdown Menu */}
-          {isDropdownOpen && (
-            <div className="absolute top-full left-4 right-4 mt-2 bg-white text-gray-700 rounded-lg shadow-lg z-50">
+          {/* Menu Items */}
+          <nav className="space-y-2 mt-2 lg:mt-0">
+            {menuItems.map((item) => (
               <button
-                onClick={() => {
-                  handleLogout();
-                  setIsDropdownOpen(false);
-                }}
-                className="w-full flex items-center space-x-2 px-4 py-3 hover:bg-red-50 rounded-lg transition-colors text-left text-red-600 hover:text-red-700"
+                key={item.id}
+                onClick={() => handleMenuClick(item)}
+                className={`w-full flex items-center ${
+                  isCollapsed ? 'justify-center' : 'space-x-3'
+                } px-4 py-3 rounded-lg transition-all duration-200 group relative overflow-hidden ${
+                  activeMenu === item.id
+                    ? 'bg-gradient-to-r from-green-700 to-green-600 text-white shadow-md'
+                    : 'text-gray-700 hover:bg-gray-100'
+                }`}
+                title={isCollapsed ? item.label : ''}
               >
-                <LogOut className="w-5 h-5" />
-                <span>Logout</span>
+                <span className="flex-shrink-0">{item.icon}</span>
+                <span 
+                  className={`font-medium text-sm whitespace-nowrap transition-all duration-300 ${
+                    isCollapsed 
+                      ? 'opacity-0 w-0 overflow-hidden' 
+                      : 'opacity-100 w-auto'
+                  }`}
+                >
+                  {item.label}
+                </span>
+
+                {/* Tooltip for collapsed state */}
+                {isCollapsed && (
+                  <div className="absolute left-full ml-2 px-3 py-2 bg-gray-800 text-white text-sm rounded-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 whitespace-nowrap z-50 pointer-events-none">
+                    {item.label}
+                    <div className="absolute right-full top-1/2 -translate-y-1/2 border-4 border-transparent border-r-gray-800"></div>
+                  </div>
+                )}
               </button>
+            ))}
+          </nav>
+
+          {/* Help Section */}
+          {!isCollapsed && (
+            <div className="mt-6 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4 border border-blue-200">
+              <div className="flex items-center space-x-2 mb-2">
+                <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center">
+                  <span className="text-white text-sm font-bold">?</span>
+                </div>
+                <h3 className="font-semibold text-gray-800 text-sm">Butuh Bantuan?</h3>
+              </div>
+              <p className="text-xs text-gray-600 leading-relaxed">
+                Jika mengalami kesulitan dalam pengisian formulir, hubungi panitia PPDB.
+              </p>
             </div>
           )}
         </div>
-      </div>
-    </aside>
+      </aside>
+    </>
   );
 };
 
