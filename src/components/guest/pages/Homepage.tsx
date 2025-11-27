@@ -73,10 +73,10 @@ const Homepage = () => {
 
       // Fetch Guru
       const guruRes = await fetch('/api/guru');
-      const guruData = await guruRes.json();
-      if (guruData.success) {
-        setGurus(guruData.data);
-      }
+    const guruData = await guruRes.json();
+    if (guruData.success) {
+      setGurus(guruData.data.slice(0, 5)); // Ambil 5 guru pertama (ubah dari semua data)
+    }
 
       // Fetch Tentang Sekolah
       const tentangRes = await fetch('/api/tentang-sekolah');
@@ -315,27 +315,16 @@ const Homepage = () => {
             <p className="text-gray-600 text-lg">Guru Profesional dan Berpengalaman</p>
           </div>
 
-          <div className="relative">
-            {/* Left Arrow */}
-            <button
-              onClick={() => scrollGuru('left')}
-              className="absolute left-0 top-1/2 transform -translate-y-1/2 z-10 bg-white shadow-lg hover:bg-gray-50 p-3 rounded-full transition-all"
-            >
-              <ChevronLeft className="w-6 h-6 text-gray-600" />
-            </button>
-
+          
+            
             {/* Guru Container */}
-            <div
-              ref={guruContainerRef}
-              className="flex overflow-x-auto scroll-smooth gap-6 py-4 px-12 scrollbar-hide"
-              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-            >
+            <div className="flex justify-center gap-6 py-4 flex-wrap">
               {gurus.map((guru) => (
                 <div
                   key={guru.id}
-                  className="flex-shrink-0 w-64 bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
+                  className="flex-shrink-0 w-48 bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
                 >
-                  <div className="relative h-72 bg-gradient-to-br from-blue-100 to-blue-50">
+                  <div className="relative h-48 bg-gradient-to-br from-blue-100 to-blue-50">
                     {guru.foto ? (
                       <img
                         src={guru.foto}
@@ -344,34 +333,27 @@ const Homepage = () => {
                       />
                     ) : (
                       <div className="w-full h-full flex items-center justify-center">
-                        <User className="w-24 h-24 text-blue-300" />
+                        <User className="w-16 h-16 text-blue-300" />
                       </div>
                     )}
                   </div>
-                  <div className="p-4 text-center">
-                    <h3 className="text-lg font-bold text-gray-800 mb-2">
+                  <div className="p-3 text-center">
+                    <h3 className="text-base font-bold text-gray-800 mb-1">
                       {guru.namaLengkap}
                     </h3>
-                    <p className="text-sm text-green-600 font-medium">
+                    <p className="text-xs text-green-600 font-medium">
                       {guru.mataPelajaran}
                     </p>
                   </div>
                 </div>
               ))}
-            </div>
+            
 
-            {/* Right Arrow */}
-            <button
-              onClick={() => scrollGuru('right')}
-              className="absolute right-0 top-1/2 transform -translate-y-1/2 z-10 bg-white shadow-lg hover:bg-gray-50 p-3 rounded-full transition-all"
-            >
-              <ChevronRight className="w-6 h-6 text-gray-600" />
-            </button>
           </div>
 
           <div className="text-center mt-12">
             <Link
-              href="/guru"
+              href="/guest/guru"
               className="inline-flex items-center space-x-2 border-2 border-green-600 text-green-600 hover:bg-green-600 hover:text-white font-semibold px-8 py-3 rounded-lg transition-all"
             >
               <span>Lihat Semua Guru</span>

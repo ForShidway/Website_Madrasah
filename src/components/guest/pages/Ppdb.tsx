@@ -108,23 +108,7 @@ function Ppdb() {
                 </motion.button>
               </div>
 
-              {/* Quick Stats */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                {['850+', '45+', '120+', '25+'].map((stat, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ opacity: 0, y: 20 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: i * 0.1 }}
-                    className="bg-white/10 backdrop-blur-md rounded-xl p-4 border border-white/20 text-center"
-                  >
-                    <div className="text-3xl font-bold text-white mb-1">{stat}</div>
-                    <div className="text-green-100 text-xs">
-                      {i === 0 ? 'Siswa Aktif' : i === 1 ? 'Guru Profesional' : i === 2 ? 'Prestasi' : 'Tahun Berpengalaman'}
-                    </div>
-                  </motion.div>
-                ))}
-              </div>
+        
             </motion.div>
 
             {/* Illustration - Replaced with your image */}
@@ -145,16 +129,7 @@ function Ppdb() {
                   />
                 </div>
                 
-                {/* Overlay for better text visibility */}
-                <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent"></div>
-                
-                {/* Content overlay */}
-                <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
-                  <GraduationCap className="w-24 h-24 text-white/90 mb-6" />
-                  <h3 className="text-3xl font-bold text-white mb-2">MTsS Puncak Alai</h3>
-                  <p className="text-white/90 max-w-xs">Membentuk Generasi Unggul dan Berkarakter</p>
                 </div>
-              </div>
             </motion.div>
           </div>
         </div>
@@ -217,60 +192,9 @@ function Ppdb() {
         </div>
       </section>
 
-      {/* Jadwal Kegiatan */}
-      <section className="py-20 bg-white">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div 
-            initial={{ opacity: 0, y: 30 }} 
-            whileInView={{ opacity: 1, y: 0 }} 
-            viewport={{ once: true }} 
-            className="text-center mb-16"
-          >
-            <h2 className="text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-              Jadwal <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">Kegiatan</span>
-            </h2>
-            <p className="text-lg text-gray-600">Timeline pelaksanaan PPDB Tahun Ajaran 2024/2025</p>
-          </motion.div>
-
-          <div className="space-y-4">
-            {jadwalKegiatan.map((jadwal, index) => (
-              <motion.div
-                key={index}
-                initial={{ opacity: 0, x: -50 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.1 }}
-                className="bg-gradient-to-r from-green-50 to-emerald-50 rounded-2xl p-6 border-l-4 border-green-500 hover:shadow-lg transition-shadow"
-              >
-                <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-                  <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center text-white font-bold">
-                      {index + 1}
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-2 mb-1">
-                        <Calendar className="w-5 h-5 text-green-600" />
-                        <span className="font-semibold text-gray-900">{jadwal.tanggal}</span>
-                      </div>
-                      <p className="text-gray-700 font-medium">{jadwal.kegiatan}</p>
-                    </div>
-                  </div>
-                  <div className={`px-4 py-2 rounded-full text-sm font-semibold ${
-                    jadwal.status === 'Berlangsung' 
-                      ? 'bg-green-500 text-white' 
-                      : 'bg-gray-200 text-gray-600'
-                  }`}>
-                    {jadwal.status}
-                  </div>
-                </div>
-              </motion.div>
-            ))}
-          </div>
-        </div>
-      </section>
-
+      
       {/* Persyaratan */}
-      <section className="py-20 bg-gradient-to-br from-purple-50 to-pink-50">
+      <section className="py-20 bg-white from-purple-50 to-pink-50">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
             initial={{ opacity: 0, y: 30 }}

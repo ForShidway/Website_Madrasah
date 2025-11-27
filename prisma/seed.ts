@@ -14,14 +14,11 @@ async function muatDataJson(namaFile: string) {
 async function main() {
   console.log('Memulai seeding data...');
 
-  // Hapus user yang ada (opsional, sesuaikan kebutuhan)
-  // await prisma.user.deleteMany();
-  
-  // Muat dan buat akun admin
+  // ========== SEED ADMIN ==========
   const dataAdmin = await muatDataJson('admin.json');
   for (const admin of dataAdmin) {
     const hashedPassword = await bcrypt.hash(admin.password, 10);
-    
+
     await prisma.user.upsert({
       where: { email: admin.email },
       update: {
@@ -36,56 +33,130 @@ async function main() {
         role: admin.role,
       },
     });
-    
+
     console.log(`Membuat/memperbarui akun admin: ${admin.email}`);
   }
-  
-  // Muat dan buat akun calon siswa
+
+  // ========== SEED CALON SISWA ==========
   const dataCalonSiswa = await muatDataJson('calonsiswa.json');
-  for (const calonsiswa of dataCalonSiswa) {
-    const hashedPassword = await bcrypt.hash(calonsiswa.password, 10);
-    
+  for (const calon of dataCalonSiswa) {
+    const hashedPassword = await bcrypt.hash(calon.password, 10);
+
     await prisma.user.upsert({
-      where: { email: calonsiswa.email },
+      where: { email: calon.email },
       update: {
-        name: calonsiswa.name,
+        name: calon.name,
         password: hashedPassword,
-        role: calonsiswa.role,
+        role: calon.role,
       },
       create: {
-        name: calonsiswa.name,
-        email: calonsiswa.email,
+        name: calon.name,
+        email: calon.email,
         password: hashedPassword,
-        role: calonsiswa.role,
+        role: calon.role,
       },
     });
-    
-    console.log(`Membuat/memperbarui akun calon siswa: ${calonsiswa.email}`);
-  }
-  
-  // Muat dan buat akun panitia PPDB
-  const dataPanitiaPPDB = await muatDataJson('panitiappdb.json');
-  for (const panitiappdb of dataPanitiaPPDB) {
-    const hashedPassword = await bcrypt.hash(panitiappdb.password, 10);
-    
-    await prisma.user.upsert({
-      where: { email: panitiappdb.email },
-      update: {
-        name: panitiappdb.name,
-        password: hashedPassword,
-        role: panitiappdb.role,
-      },
-      create: {
-        name: panitiappdb.name,
-        email: panitiappdb.email,
-        password: hashedPassword,
-        role: panitiappdb.role,
-      },
-    });
-    
-    console.log(`Membuat/memperbarui akun panitia PPDB: ${panitiappdb.email}`);
+
+    console.log(`Membuat/memperbarui akun calon siswa: ${calon.email}`);
   }
 
+  // ========== SEED PANITIA ==========
+  const dataPanitia = await muatDataJson('panitiappdb.json');
+  for (const panitia of dataPanitia) {
+    const hashedPassword = await bcrypt.hash(panitia.password, 10);
+
+    await prisma.user.upsert({
+      where: { email: panitia.email },
+      update: {
+        name: panitia.name,
+        password: hashedPassword,
+        role: panitia.role,
+      },
+      create: {
+        name: panitia.name,
+        email: panitia.email,
+        password: hashedPassword,
+        role: panitia.role,
+      },
+    });
+
+    console.log(`Membuat/memperbarui akun panitia PPDB: ${panitia.email}`);
+  }
+
+  // ========== SEED BERITA ==========
+  try {
+    const dataBerita = await muatDataJson('berita.json');
+
+    // Cek admin sebagai author
+    const adminUser = await prisma.user.findFirst({
+      where: { role: 'ADMIN' },
+    });
+
+    if (!adminUser) {
+      console.error('Tidak ada user dengan role ADMIN! Seeding berita dibatalkan.');
+    } else {
+      for (const b of dataBerita) {
+        const existing = await prisma.berita.findFirst({
+          where: { judul: b.judul },
+        });
+
+        if (!existing) {
+          await prisma.berita.create({
+            data: {
+              judul: b.judul,
+              isiBerita: b.isiBerita,
+              gambar: b.gambar || null,
+              dokumenPdf: b.dokumenPdf || null,
+              tanggal: b.tanggal ? new Date(b.tanggal) : new Date(),
+              authorId: adminUser.id,
+              createdAt: b.createdAt ? new Date(b.createdAt) : new Date(),
+              updatedAt: b.updatedAt ? new Date(b.updatedAt) : new Date(),
+            },
+          });
+
+          console.log(`Berita dibuat: ${b.judul}`);
+        } else {
+          console.log(`Berita sudah ada, dilewati: ${b.judul}`);
+        }
+      }
+    }
+  } catch (error) {
+    console.error('Gagal melakukan seeding berita:', error);
+  }
+
+// ========== SEED GURU ==========
+  try {
+    const dataGuru = await muatDataJson('guru.json');
+
+    for (const g of dataGuru) {
+      const existing = await prisma.guru.findFirst({
+        where: {
+          namaLengkap: g.namaLengkap,
+          mataPelajaran: g.mataPelajaran,
+        },
+      });
+
+      if (!existing) {
+        await prisma.guru.create({
+          data: {
+            namaLengkap: g.namaLengkap,
+            mataPelajaran: g.mataPelajaran,
+            foto: null, // nanti diisi via admin panel
+          },
+        });
+        console.log(`Guru ditambahkan: ${g.namaLengkap} - ${g.mataPelajaran}`);
+      } else {
+        console.log(`Guru sudah ada: ${g.namaLengkap}`);
+      }
+    }
+
+    console.log(`Seed guru selesai! (${dataGuru.length} guru diproses)`);
+  } catch (error) {
+    console.error('Gagal seed guru:', error);
+  }
+
+
+  // === Jika semuanya aman, log selesai ===
   console.log('Seeding data selesai!');
 }
 
@@ -97,3 +168,5 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
+
+  // npx prisma db seed

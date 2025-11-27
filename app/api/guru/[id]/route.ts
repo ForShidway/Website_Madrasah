@@ -1,5 +1,3 @@
-// app/api/guru/[id]/route.ts
-
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/src/lib/prisma';
 import { writeFile } from 'fs/promises';
@@ -8,12 +6,15 @@ import path from 'path';
 // GET - Ambil guru by ID
 export async function GET(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> } // Tambahkan Promise<>
 ) {
   try {
+    // Await params terlebih dahulu
+    const resolvedParams = await params;
+    
     const guru = await prisma.guru.findUnique({
       where: {
-        id: parseInt(params.id),
+        id: parseInt(resolvedParams.id),
       },
     });
 
@@ -46,10 +47,12 @@ export async function GET(
 // PUT - Update guru
 export async function PUT(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> } // Tambahkan Promise<>
 ) {
   try {
-    // GANTI: Gunakan formData, bukan json()
+    // Await params terlebih dahulu
+    const resolvedParams = await params;
+    
     const formData = await request.formData();
 
     const namaLengkap = formData.get('namaLengkap') as string;
@@ -103,7 +106,7 @@ export async function PUT(
 
     const guru = await prisma.guru.update({
       where: {
-        id: parseInt(params.id),
+        id: parseInt(resolvedParams.id),
       },
       data: updateData,
     });
@@ -128,12 +131,15 @@ export async function PUT(
 // DELETE - Hapus guru
 export async function DELETE(
   request: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: Promise<{ id: string }> } // Tambahkan Promise<>
 ) {
   try {
+    // Await params terlebih dahulu
+    const resolvedParams = await params;
+    
     // Optional: Hapus foto dari folder jika ada
     const guru = await prisma.guru.findUnique({
-      where: { id: parseInt(params.id) },
+      where: { id: parseInt(resolvedParams.id) },
       select: { foto: true },
     });
 
@@ -148,7 +154,7 @@ export async function DELETE(
 
     await prisma.guru.delete({
       where: {
-        id: parseInt(params.id),
+        id: parseInt(resolvedParams.id),
       },
     });
 

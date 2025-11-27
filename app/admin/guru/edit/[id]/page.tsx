@@ -1,17 +1,24 @@
-import AdminLayout from '@/src/components/admin/layout/AdminLayout';
-import TambahGuruAdmin from '@/src/components/admin/pages/TambahGuruAdmin';
+//app/admin/guru/edit/[id]/page.tsx
 
-export default function EditGuruPage({ params }: { params: { id: string } }) {
+import AdminLayout from '@/src/components/admin/layout/AdminLayout';
+import EditGuru from '@/src/components/admin/pages/EditGuru';
+
+// Tambahkan async dan await params
+export default async function EditGuruPage({ 
+  params 
+}: { 
+  params: Promise<{ id: string }> 
+}) {
+  // Await params untuk Next.js 13+
+  const resolvedParams = await params;
+  
   return (
     <AdminLayout 
       activeMenu="guru"
       adminName="Admin Sekolah"
       adminRole="Administrator"
     >
-      <TambahGuruAdmin 
-        editMode={true}
-        guruId={parseInt(params.id)}
-      />
+      <EditGuru guruId={parseInt(resolvedParams.id)} />
     </AdminLayout>
   );
 }

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X, ChevronDown, GraduationCap, School, UserPlus } from 'lucide-react';
+import { Menu, X, ChevronDown, GraduationCap, UserRound, School, UserPlus, } from 'lucide-react';
 
 const GuestHeader = () => {
   const pathname = usePathname();
@@ -88,6 +88,16 @@ const GuestHeader = () => {
                     </div>
                     Visi & Misi
                   </Link>
+                  <Link
+                    href="/guest/guru"
+                    onClick={() => setIsProfilOpen(false)}
+                    className="flex items-center gap-3 px-5 py-3.5 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-all border-t border-gray-100"
+                  >
+                    <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center">
+                      <UserRound className="w-5 h-5 text-green-700" strokeWidth={2.2} />
+                    </div>
+                    <span className="font-medium">Guru & Tenaga Pendidik</span>
+                  </Link>
                 </div>
               )}
             </div>
@@ -167,6 +177,7 @@ const GuestHeader = () => {
                   <div className="pl-12 space-y-1">
                     <Link href="/guest/tentang-sekolah" className="block py-2 text-green-100" onClick={() => setIsMobileMenuOpen(false)}>Tentang Sekolah</Link>
                     <Link href="/guest/visi-misi" className="block py-2 text-green-100" onClick={() => setIsMobileMenuOpen(false)}>Visi & Misi</Link>
+                    <Link href="/guest/guru" className="block py-2 text-green-100" onClick={() => setIsMobileMenuOpen(false)}>Guru</Link>
                   </div>
                 )}
               </div>
