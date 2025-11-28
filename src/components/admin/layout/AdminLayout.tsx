@@ -57,7 +57,7 @@ const AdminLayout = ({ children }: AdminLayoutProps) => {
           }`}
         >
           {/* Content Area - Takes up remaining space */}
-          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
+          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8 bg-white">
             <div className="max-w-7xl mx-auto">
               {children}
             </div>
