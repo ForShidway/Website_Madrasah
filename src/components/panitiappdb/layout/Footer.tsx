@@ -1,20 +1,26 @@
 // src/components/panitiappdb/layout/Footer.tsx
-
 'use client';
 
 const Footer = () => {
   const currentYear = new Date().getFullYear();
-  
+
   return (
-    <footer className="bg-green-800 text-white py-4 mt-auto">
+    <footer className="bg-gradient-to-r from-green-800 to-green-700 text-white py-4 mt-auto border-t border-green-600">
       <div className="container mx-auto px-6">
-        <div className="flex items-center justify-between">
-          <p className="text-sm">
-            © {currentYear} MTsS Puncak Alai. Hak Cipta Dilindungi.
-          </p>
-          <p className="text-xs text-green-100">
-            Sistem Informasi Panitia PPDB v1.0
-          </p>
+        <div className="flex flex-col md:flex-row items-center justify-between space-y-2 md:space-y-0">
+          {/* Copyright */}
+          <div className="text-center md:text-left">
+            <p className="text-sm">
+              © {currentYear} MTsS Puncak Alai. Hak Cipta Dilindungi.
+            </p>
+          </div>
+
+          {/* Additional Info */}
+          <div className="text-center md:text-right">
+            <p className="text-xs text-green-100">
+              Sistem Informasi Panitia PPDB v1.0
+            </p>
+          </div>
         </div>
       </div>
     </footer>

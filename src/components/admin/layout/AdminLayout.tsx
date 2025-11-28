@@ -1,3 +1,4 @@
+// src/components/admin/layout/AdminLayout.tsx
 'use client';
 
 import { useState, ReactNode } from 'react';
@@ -7,52 +8,65 @@ import AdminFooter from './AdminFooter';
 
 interface AdminLayoutProps {
   children: ReactNode;
-  activeMenu?: string;
-  adminName?: string;
-  adminPhoto?: string;
-  adminRole?: string;
 }
 
-const AdminLayout = ({ 
-  children, 
-  activeMenu = 'dashboard',
-  adminName,
-  adminPhoto,
-  adminRole
-}: AdminLayoutProps) => {
-  const [currentMenu, setCurrentMenu] = useState(activeMenu);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-
-  const handleMenuClick = (menuId: string) => {
-    setCurrentMenu(menuId);
-    console.log('Navigate to:', menuId);
-  };
+const AdminLayout = ({ children }: AdminLayoutProps) => {
+  const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);
+  const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
   const toggleSidebar = () => {
-    setSidebarOpen(!sidebarOpen);
+    // Di desktop: toggle collapse
+    // Di mobile: toggle open/close
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
+      setIsSidebarCollapsed(!isSidebarCollapsed);
+    } else {
+      setIsMobileSidebarOpen(!isMobileSidebarOpen);
+    }
+  };
+
+  const closeMobileSidebar = () => {
+    setIsMobileSidebarOpen(false);
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-gray-50">
+      {/* Header */}
       <AdminHeader onToggleSidebar={toggleSidebar} />
 
-      <div className="flex flex-1 pt-16">
+      {/* Main Container */}
+      <div className="flex flex-1 pt-14">
+        {/* Sidebar */}
         <AdminSidebar 
-          activeMenu={currentMenu}
-          onMenuClick={handleMenuClick}
-          adminName={adminName}
-          adminPhoto={adminPhoto}
-          adminRole={adminRole}
+          isCollapsed={isSidebarCollapsed}
+          isMobileOpen={isMobileSidebarOpen}
+          onClose={closeMobileSidebar}
         />
 
-        <main className="flex-1 ml-64 p-6">
-          <div className="max-w-7xl mx-auto">
-            {children}
+        {/* Mobile Overlay */}
+        {isMobileSidebarOpen && (
+          <div
+            className="fixed inset-0 bg-black/50 z-30 lg:hidden"
+            onClick={closeMobileSidebar}
+          ></div>
+        )}
+
+        {/* Main Content */}
+        <main 
+          className={`flex-1 transition-all duration-300 flex flex-col ${
+            isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-56'
+          }`}
+        >
+          {/* Content Area - Takes up remaining space */}
+          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
+            <div className="max-w-7xl mx-auto">
+              {children}
+            </div>
           </div>
+
+          {/* Footer - Always at bottom of main content */}
+          <AdminFooter />
         </main>
       </div>
-
-      <AdminFooter />
     </div>
   );
 };

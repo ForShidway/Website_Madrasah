@@ -52,21 +52,21 @@ const Layout = ({ children }: LayoutProps) => {
 
         {/* Main Content */}
         <main 
-          className={`flex-1 transition-all duration-300 ${
+          className={`flex-1 transition-all duration-300 flex flex-col ${
             isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-56'
           }`}
         >
-          <div className="w-full min-h-screen p-4 sm:p-6 lg:p-8">
-            {/* Content Container */}
+          {/* Content Area - Takes up remaining space */}
+          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
             <div className="max-w-7xl mx-auto">
               {children}
             </div>
           </div>
+
+          {/* Footer - Always at bottom of main content */}
+          <Footer />
         </main>
       </div>
-
-      {/* Footer */}
-      <Footer />
     </div>
   );
 };
