@@ -1,396 +1,450 @@
-// app/dashboard/page.tsx
+// src/components/calonsiswa/pages/Dashboard.tsx
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useSession } from 'next-auth/react';
+import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { 
-  User, 
-  Users, 
-  FileText, 
-  Upload, 
-  CheckCircle, 
-  LogOut,
-  Home,
-  FileCheck,
-  Bell,
-  Menu,
-  X,
-  ChevronRight,
-  Calendar,
-  Clock,
-  Award
+import {
+  User, Users, FileText, Upload, CheckCircle, AlertCircle, Clock, ArrowRight,
+  GraduationCap, Calendar, Phone, Mail, MapPin, TrendingUp, Info, Award, Edit, ChevronRight
 } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 
-interface RegistrationStatus {
-  dataSiswa: boolean;
-  dataOrangTua: boolean;
-  dataTambahan: boolean;
-  dokumen: boolean;
+// Helper: baca data dari localStorage dengan aman
+const getStoredData = (key: string, fallback: any) => {
+  if (typeof window === 'undefined') return fallback;
+  try {
+    const item = localStorage.getItem(key);
+    return item ? JSON.parse(item) : fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+// Interface untuk data siswa
+interface FormData {
+  namaLengkap: string;
+  jenisKelamin: string;
+  tempatLahir: string;
+  tanggalLahir: string;
+  nisn: string;
+  agama: string;
+  alamatLengkap: string;
+  desaNagari: string;
+  kecamatan: string;
+  kabupatenKota: string;
+  nomorHpAktif: string;
+  asalSekolah: string;
+  nomorIjazah: string;
+  tahunLulus: string;
+  jumlahSaudaraKandung: string;
 }
 
-export default function Dashboard() {
-  const { data: session, status } = useSession();
+interface DataOrangTua {
+  ayah: {
+    namaLengkap: string;
+    pekerjaan: string;
+    pendidikanTerakhir: string;
+    noHp: string;
+    alamatLengkap: string;
+  };
+  ibu: {
+    namaLengkap: string;
+    pekerjaan: string;
+    pendidikanTerakhir: string;
+    noHp: string;
+    alamatLengkap: string;
+  };
+  wali: {
+    namaLengkap: string;
+    pekerjaan: string;
+    pendidikanTerakhir: string;
+    noHp: string;
+    alamatLengkap: string;
+  };
+}
+
+interface DataTambahan {
+  tinggalBersama: string;
+  jarakRumahKeMadrasah: string;
+  transportasiKeMadrasah: string;
+  hafalanAlQuran: string;
+  prestasiYangPernahDiraih: string;
+}
+
+interface DokumenData {
+  ijazahSD: { fileName: string };
+  skhu: { fileName: string };
+  aktaKelahiran: { fileName: string };
+  kartuKeluarga: { fileName: string };
+  pasFoto: { fileName: string };
+  ktpOrangTua: { fileName: string };
+  pernyataanSetuju: boolean;
+}
+
+export default function DashboardCalonSiswa() {
   const router = useRouter();
-  const [registrationStatus, setRegistrationStatus] = useState<RegistrationStatus>({
-    dataSiswa: false,
-    dataOrangTua: false,
-    dataTambahan: false,
-    dokumen: false
-  });
-  const [isLoading, setIsLoading] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { data: session } = useSession();
+  const [ppdbStatus, setPpdbStatus] = useState<'DIBUKA' | 'DITUTUP' | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  // Data dari localStorage
+  const dataSiswa = getStoredData('dataSiswa', null) as FormData | null;
+  const dataOrangTua = getStoredData('dataOrangTua', null) as DataOrangTua | null;
+  const dataTambahan = getStoredData('dataTambahan', null) as DataTambahan | null;
+  const dataDokumen = getStoredData('dataDokumen', null) as DokumenData | null;
+
+  // Hitung progress (4 langkah utama)
+  const progressSteps = [
+    { key: 'dataSiswa', label: 'Data Siswa', path: '/calonsiswa/data-siswa' },
+    { key: 'dataOrangTua', label: 'Data Orang Tua', path: '/calonsiswa/data-orang-tua' },
+    { key: 'dataTambahan', label: 'Data Tambahan', path: '/calonsiswa/data-tambahan' },
+    { key: 'dokumen', label: 'Dokumen', path: '/calonsiswa/dokumen' },
+  ];
+
+  const completedSteps = progressSteps.filter(step => {
+    if (step.key === 'dokumen') {
+      return dataDokumen && Object.values(dataDokumen).some((v: any) => v?.fileName);
+    }
+    return !!getStoredData(step.key, null);
+  }).length;
+
+  const progressPercent = (completedSteps / progressSteps.length) * 100;
+
+  // Fungsi untuk mendapatkan persentase kelengkapan
+  const getCompletionPercentage = () => {
+    return Math.round(progressPercent);
+  };
+
+  // Fungsi untuk mendapatkan warna progress bar
+  const getProgressColor = () => {
+    const percentage = getCompletionPercentage();
+    if (percentage === 100) return 'bg-green-500';
+    if (percentage >= 75) return 'bg-blue-500';
+    if (percentage >= 50) return 'bg-yellow-500';
+    return 'bg-red-500';
+  };
+
+  // Status pengisian
+  const getStatus = (filled: boolean) => filled ? 'Selesai' : 'Belum Diisi';
+
+  const getStatusColor = (filled: boolean) => 
+    filled ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
+
+  const getIcon = (filled: boolean) => 
+    filled ? <CheckCircle className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />;
+
+  // Cek apakah semua data sudah lengkap
+  const isComplete = progressPercent === 100;
 
   useEffect(() => {
-    if (status === 'unauthenticated') {
-      router.push('/auth/login');
-    }
-  }, [status, router]);
+    // Fetch PPDB status
+    const fetchStatus = async () => {
+      try {
+        const res = await fetch('/api/ppdb-settings');
+        const data = await res.json();
+        if (data.success) {
+          setPpdbStatus(data.status);
+        } else {
+          setPpdbStatus('DITUTUP');
+        }
+      } catch (e) {
+        setPpdbStatus('DITUTUP');
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchStatus();
+  }, []);
 
-  useEffect(() => {
-    if (status === 'authenticated') {
-      const dataSiswa = localStorage.getItem('dataSiswa');
-      const dataOrangTua = localStorage.getItem('dataOrangTua');
-      const dataTambahan = localStorage.getItem('dataTambahan');
-      const dataDokumen = localStorage.getItem('dataDokumen');
-
-      setRegistrationStatus({
-        dataSiswa: !!dataSiswa,
-        dataOrangTua: !!dataOrangTua,
-        dataTambahan: !!dataTambahan,
-        dokumen: !!dataDokumen
-      });
-      setIsLoading(false);
-    }
-  }, [status]);
-
-  const completedSteps = Object.values(registrationStatus).filter(Boolean).length;
-  const progressPercentage = (completedSteps / 4) * 100;
-  const isAllCompleted = completedSteps === 4;
-
-  if (status === 'loading' || isLoading) {
+  if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-green-50 to-blue-50">
+      <div className="flex items-center justify-center h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-4 border-green-200 border-t-green-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600 font-medium">Memuat dashboard...</p>
+          <div className="inline-block animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
+          <p className="mt-4 text-gray-600">Memuat data...</p>
         </div>
       </div>
     );
   }
 
-  if (!session) {
-    return null;
-  }
-
-  const steps = [
-    {
-      id: 'dataSiswa',
-      title: 'Data Siswa',
-      description: 'Informasi pribadi dan akademis calon siswa',
-      icon: User,
-      completed: registrationStatus.dataSiswa,
-      href: '/pendaftaran/data-siswa',
-      color: 'blue'
-    },
-    {
-      id: 'dataOrangTua',
-      title: 'Data Orang Tua',
-      description: 'Informasi orang tua/wali dan kontak',
-      icon: Users,
-      completed: registrationStatus.dataOrangTua,
-      href: '/pendaftaran/data-orang-tua',
-      color: 'purple'
-    },
-    {
-      id: 'dataTambahan',
-      title: 'Data Tambahan',
-      description: 'Jarak rumah, transportasi, dan prestasi',
-      icon: FileText,
-      completed: registrationStatus.dataTambahan,
-      href: '/pendaftaran/data-tambahan',
-      color: 'orange'
-    },
-    {
-      id: 'dokumen',
-      title: 'Upload Dokumen',
-      description: 'Ijazah, SKHU, akta kelahiran, dll',
-      icon: Upload,
-      completed: registrationStatus.dokumen,
-      href: '/pendaftaran/dokumen',
-      color: 'pink'
-    }
-  ];
-
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-blue-50 to-purple-50">
-      {/* Header */}
-      <header className="bg-white/80 backdrop-blur-lg shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            {/* Logo */}
-            <div className="flex items-center">
-              <div className="flex-shrink-0">
-                <h1 className="text-2xl font-bold bg-gradient-to-r from-green-600 to-blue-600 bg-clip-text text-transparent">
-                  MTsS PPDB
-                </h1>
-              </div>
-              
-              {/* Desktop Navigation */}
-              <nav className="hidden md:ml-8 md:flex md:space-x-6">
-                <Link href="/dashboard" className="inline-flex items-center px-3 py-2 text-sm font-medium text-green-600 bg-green-50 rounded-lg">
-                  <Home className="w-4 h-4 mr-2" />
-                  Dashboard
-                </Link>
-                <Link href="#" className="inline-flex items-center px-3 py-2 text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg transition-all">
-                  <FileCheck className="w-4 h-4 mr-2" />
-                  Status
-                </Link>
-              </nav>
+    <>
+      {/* Hero Selamat Datang */}
+      <motion.section 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="bg-gradient-to-br from-green-600 via-emerald-600 to-teal-700 rounded-2xl p-8 mb-8 text-white overflow-hidden relative"
+      >
+        <div className="absolute inset-0 opacity-10">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-white rounded-full -translate-y-1/2 translate-x-1/2"></div>
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-white rounded-full translate-y-1/2 -translate-x-1/2"></div>
+        </div>
+        <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between">
+          <div className="flex items-center gap-4 mb-4 md:mb-0">
+            <div className="w-16 h-16 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center">
+              <GraduationCap className="w-10 h-10" />
             </div>
-
-            {/* Right Section */}
-            <div className="flex items-center space-x-4">
-              {/* Notification */}
-              <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg transition-all">
-                <Bell className="w-5 h-5" />
-              </button>
-
-              {/* User Info - Desktop */}
-              <div className="hidden md:flex items-center space-x-3">
-                <img 
-                  className="h-10 w-10 rounded-full ring-2 ring-green-500 ring-offset-2" 
-                  src={session.user?.image || `https://ui-avatars.com/api/?name=${session.user?.name}&background=10b981&color=fff`} 
-                  alt={session.user?.name || 'User'} 
-                />
-                <div className="text-left">
-                  <p className="text-sm font-semibold text-gray-900">{session.user?.name}</p>
-                  <p className="text-xs text-gray-500">Calon Siswa</p>
-                </div>
-              </div>
-
-              {/* Logout Button - Desktop */}
-              <button className="hidden md:inline-flex items-center px-4 py-2 text-sm font-medium text-red-600 bg-red-50 hover:bg-red-100 rounded-lg transition-all">
-                <LogOut className="w-4 h-4 mr-2" />
-                Keluar
-              </button>
-
-              {/* Mobile Menu Button */}
-              <button 
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="md:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-lg"
-              >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-              </button>
+            <div>
+              <h1 className="text-3xl font-bold">Selamat Datang Kembali!</h1>
+              <p className="text-green-100 text-lg mt-1">
+                {dataSiswa?.namaLengkap ? `Halo, ${dataSiswa.namaLengkap} 👋` : 'Lengkapi data pendaftaranmu sekarang'}
+              </p>
             </div>
           </div>
-
-          {/* Mobile Menu */}
-          {mobileMenuOpen && (
-            <div className="md:hidden py-4 border-t border-gray-200">
-              <div className="flex items-center space-x-3 px-4 py-3 mb-3 bg-gray-50 rounded-lg">
-                <img 
-                  className="h-10 w-10 rounded-full ring-2 ring-green-500" 
-                  src={session.user?.image || `https://ui-avatars.com/api/?name=${session.user?.name}&background=10b981&color=fff`} 
-                  alt={session.user?.name || 'User'} 
-                />
-                <div>
-                  <p className="text-sm font-semibold text-gray-900">{session.user?.name}</p>
-                  <p className="text-xs text-gray-500">{session.user?.email}</p>
-                </div>
-              </div>
-              <nav className="space-y-2">
-                <Link href="/dashboard" className="flex items-center px-4 py-2 text-sm font-medium text-green-600 bg-green-50 rounded-lg">
-                  <Home className="w-4 h-4 mr-3" />
-                  Dashboard
-                </Link>
-                <Link href="#" className="flex items-center px-4 py-2 text-sm font-medium text-gray-600 hover:bg-gray-100 rounded-lg">
-                  <FileCheck className="w-4 h-4 mr-3" />
-                  Status Pendaftaran
-                </Link>
-                <button className="flex items-center w-full px-4 py-2 text-sm font-medium text-red-600 hover:bg-red-50 rounded-lg">
-                  <LogOut className="w-4 h-4 mr-3" />
-                  Keluar
-                </button>
-              </nav>
-            </div>
-          )}
-        </div>
-      </header>
-
-      {/* Main Content */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* Welcome Card */}
-        <div className="relative overflow-hidden bg-gradient-to-r from-green-600 via-green-500 to-blue-600 rounded-2xl shadow-xl p-8 mb-8">
-          <div className="absolute top-0 right-0 -mt-10 -mr-10 w-40 h-40 bg-white/10 rounded-full"></div>
-          <div className="absolute bottom-0 left-0 -mb-10 -ml-10 w-40 h-40 bg-white/10 rounded-full"></div>
-          <div className="relative z-10">
-            <div className="flex items-center justify-between flex-wrap gap-4">
-              <div>
-                <h1 className="text-3xl font-bold text-white mb-2">
-                  Selamat Datang, {session.user?.name?.split(' ')[0]}! 👋
-                </h1>
-                <p className="text-green-100 text-lg">
-                  Mari lengkapi data pendaftaran Anda
-                </p>
-              </div>
-              <div className="bg-white/20 backdrop-blur-sm rounded-xl px-6 py-4 text-center">
-                <div className="text-3xl font-bold text-white">{completedSteps}/4</div>
-                <div className="text-sm text-green-100 mt-1">Tahap Selesai</div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        {/* Progress Section */}
-        <div className="bg-white rounded-2xl shadow-lg p-6 sm:p-8 mb-8">
-          <div className="flex items-center justify-between mb-6">
-            <h2 className="text-2xl font-bold text-gray-900">Progress Pendaftaran</h2>
-            <span className="text-sm font-semibold text-green-600 bg-green-100 px-4 py-2 rounded-full">
-              {progressPercentage.toFixed(0)}% Selesai
+          <div className="flex items-center space-x-2">
+            <span className={`px-4 py-2 rounded-full text-sm font-medium ${
+              ppdbStatus === 'DIBUKA' ? 'bg-white/20 text-white' : 'bg-red-500/20 text-red-100'
+            }`}>
+              {ppdbStatus === 'DIBUKA' ? 'Pendaftaran Dibuka' : 'Pendaftaran Ditutup'}
             </span>
           </div>
+        </div>
+        <p className="text-green-50 max-w-3xl mt-4">
+          Terima kasih telah memilih MTsS Puncak Alai sebagai tempat menimba ilmu. 
+          {ppdbStatus === 'DIBUKA' 
+            ? " Silakan lengkapi semua tahapan pendaftaran agar dapat segera mengirim formulir."
+            : " Pantau terus informasi terbaru dari kami untuk jadwal pendaftaran selanjutnya."
+          }
+        </p>
+      </motion.section>
 
-          {/* Progress Bar */}
-          <div className="relative mb-8">
-            <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
-              <div 
-                className="h-full bg-gradient-to-r from-green-500 to-blue-500 rounded-full transition-all duration-1000 ease-out"
-                style={{ width: `${progressPercentage}%` }}
-              ></div>
-            </div>
-          </div>
-
-          {/* Steps Timeline */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {steps.map((step, index) => {
-              const Icon = step.icon;
-              return (
-                <div
-                  key={step.id}
-                  className={`relative p-6 rounded-xl border-2 transition-all duration-300 ${
-                    step.completed
-                      ? 'bg-green-50 border-green-500 shadow-md'
-                      : 'bg-white border-gray-200 hover:border-gray-300 hover:shadow-md'
-                  }`}
-                >
-                  {/* Step Number */}
-                  <div className="absolute top-4 right-4 w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-bold text-gray-600">
-                    {index + 1}
-                  </div>
-
-                  {/* Icon */}
-                  <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${
-                    step.completed
-                      ? 'bg-green-500 text-white'
-                      : 'bg-gray-100 text-gray-400'
-                  }`}>
-                    {step.completed ? (
-                      <CheckCircle className="w-6 h-6" />
-                    ) : (
-                      <Icon className="w-6 h-6" />
-                    )}
-                  </div>
-
-                  <h3 className="font-semibold text-gray-900 mb-2">{step.title}</h3>
-                  <p className="text-xs text-gray-500 mb-4 line-clamp-2">{step.description}</p>
-
-                  <Link
-                    href={step.href}
-                    className={`inline-flex items-center text-sm font-medium ${
-                      step.completed
-                        ? 'text-green-600 hover:text-green-700'
-                        : 'text-blue-600 hover:text-blue-700'
-                    }`}
-                  >
-                    {step.completed ? 'Lihat Data' : 'Isi Data'}
-                    <ChevronRight className="w-4 h-4 ml-1" />
-                  </Link>
+      {/* Progress Overview dengan Grafik Premium */}
+      <motion.div 
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.1 }}
+        className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 mb-8"
+      >
+        <div className="flex flex-col lg:flex-row items-center justify-between gap-10">
+          {/* Progress Circle */}
+          <div className="text-center">
+            <div className="relative w-48 h-48 mx-auto">
+              <svg className="w-48 h-48 transform -rotate-90">
+                <circle cx="96" cy="96" r="88" stroke="#e5e7eb" strokeWidth="12" fill="none" />
+                <circle
+                  cx="96" cy="96" r="88"
+                  stroke={progressPercent === 100 ? '#10b981' : '#3b82f6'}
+                  strokeWidth="12" fill="none"
+                  strokeDasharray={`${2.83 * progressPercent} 283`}
+                  className="transition-all duration-1000"
+                />
+              </svg>
+              <div className="absolute inset-0 flex items-center justify-center">
+                <div>
+                  <p className="text-5xl font-bold text-gray-800">{Math.round(progressPercent)}%</p>
+                  <p className="text-sm text-gray-600 mt-1">Tercapai</p>
                 </div>
-              );
-            })}
+              </div>
+            </div>
+          </div>
+
+          {/* Progress Details */}
+          <div className="flex-1">
+            <h2 className="text-3xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+              <TrendingUp className="w-10 h-10 text-emerald-600" />
+              Progress Pendaftaran Anda
+            </h2>
+            <div className="space-y-4">
+              {progressSteps.map((step, i) => {
+                const filled = i < completedSteps;
+                return (
+                  <div key={i} className="flex items-center gap-4">
+                    <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg ${
+                      filled ? 'bg-emerald-600' : 'bg-gray-300'
+                    }`}>
+                      {i + 1}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex items-center justify-between">
+                        <p className="font-medium text-gray-700">{step.label}</p>
+                        <span className={`text-sm font-medium ${filled ? 'text-emerald-600' : 'text-amber-600'}`}>
+                          {filled ? 'Selesai' : 'Belum'}
+                        </span>
+                      </div>
+                      <div className="mt-2 h-3 bg-gray-200 rounded-full overflow-hidden">
+                        <div className={`h-full transition-all duration-700 ${filled ? 'bg-emerald-600 w-full' : 'bg-gray-400 w-0'}`} />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
 
-        {/* Action Cards Grid */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
-          {/* Quick Info Card */}
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-blue-500">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
-                <Calendar className="w-5 h-5 text-blue-600" />
-              </div>
-              <h3 className="ml-3 font-semibold text-gray-900">Batas Pendaftaran</h3>
-            </div>
-            <p className="text-2xl font-bold text-gray-900 mb-1">31 Desember 2024</p>
-            <p className="text-sm text-gray-500">Pastikan semua data terisi sebelum batas waktu</p>
-          </div>
+        <p className="text-sm text-gray-600 mt-6 text-center">
+          {progressPercent === 100 
+            ? "Selamat! Anda telah melengkapi semua data pendaftaran. Klik tombol 'Kirim Pendaftaran' untuk menyelesaikan proses."
+            : `Anda telah melengkapi ${Math.round(progressPercent)}% data pendaftaran. Silakan lengkapi data yang tersisa.`
+          }
+        </p>
+      </motion.div>
 
-          {/* Status Card */}
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-purple-500">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-purple-100 rounded-lg flex items-center justify-center">
-                <Clock className="w-5 h-5 text-purple-600" />
-              </div>
-              <h3 className="ml-3 font-semibold text-gray-900">Status Verifikasi</h3>
-            </div>
-            <p className="text-2xl font-bold text-gray-900 mb-1">
-              {isAllCompleted ? 'Siap Dikirim' : 'Belum Lengkap'}
-            </p>
-            <p className="text-sm text-gray-500">
-              {isAllCompleted ? 'Data sudah dapat dikirim' : `${4 - completedSteps} tahap tersisa`}
-            </p>
-          </div>
-
-          {/* Help Card */}
-          <div className="bg-white rounded-xl shadow-lg p-6 border-l-4 border-orange-500">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-orange-100 rounded-lg flex items-center justify-center">
-                <Award className="w-5 h-5 text-orange-600" />
-              </div>
-              <h3 className="ml-3 font-semibold text-gray-900">Butuh Bantuan?</h3>
-            </div>
-            <p className="text-sm text-gray-600 mb-3">
-              Hubungi admin jika mengalami kesulitan
-            </p>
-            <button className="text-sm font-medium text-orange-600 hover:text-orange-700">
-              Kontak Admin →
-            </button>
-          </div>
-        </div>
-
-        {/* Completion Action */}
-        {isAllCompleted && (
-          <div className="bg-gradient-to-r from-green-500 to-blue-500 rounded-2xl shadow-xl p-8 text-center">
-            <div className="w-16 h-16 bg-white rounded-full flex items-center justify-center mx-auto mb-4">
-              <CheckCircle className="w-8 h-8 text-green-600" />
-            </div>
-            <h3 className="text-2xl font-bold text-white mb-2">
-              Selamat! Data Sudah Lengkap 🎉
-            </h3>
-            <p className="text-green-100 mb-6 max-w-2xl mx-auto">
-              Semua tahap pendaftaran telah selesai. Klik tombol di bawah untuk mengirimkan pendaftaran Anda ke panitia untuk proses verifikasi.
-            </p>
-            <Link
-              href="/pendaftaran/review"
-              className="inline-flex items-center px-8 py-4 bg-white text-green-600 font-semibold rounded-xl hover:bg-green-50 transition-all shadow-lg hover:shadow-xl transform hover:-translate-y-1"
+      {/* Quick Status Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {[
+          { 
+            label: 'Data Pribadi', 
+            filled: !!dataSiswa, 
+            icon: User, 
+            color: 'from-blue-500 to-cyan-500',
+            path: '/calonsiswa/data-siswa'
+          },
+          { 
+            label: 'Orang Tua/Wali', 
+            filled: !!(dataOrangTua?.ayah?.namaLengkap && dataOrangTua?.ibu?.namaLengkap), 
+            icon: Users, 
+            color: 'from-purple-500 to-pink-500',
+            path: '/calonsiswa/data-orang-tua'
+          },
+          { 
+            label: 'Data Tambahan', 
+            filled: !!dataTambahan, 
+            icon: FileText, 
+            color: 'from-amber-500 to-orange-500',
+            path: '/calonsiswa/data-tambahan'
+          },
+          { 
+            label: 'Dokumen', 
+            filled: dataDokumen && Object.values(dataDokumen).some((v: any) => v?.fileName), 
+            icon: Upload, 
+            color: 'from-green-500 to-emerald-500',
+            path: '/calonsiswa/dokumen'
+          },
+        ].map((item, idx) => {
+          const Icon = item.icon;
+          return (
+            <motion.div
+              key={idx}
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: idx * 0.1 }}
+              whileHover={{ y: -5 }}
+              className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-lg transition-all"
             >
-              Kirim Pendaftaran
-              <ChevronRight className="w-5 h-5 ml-2" />
+              <div className="flex items-center justify-between mb-4">
+                <div className={`w-12 h-12 bg-gradient-to-br ${item.color} rounded-xl flex items-center justify-center text-white`}>
+                  <Icon className="w-6 h-6" />
+                </div>
+                {item.filled ? (
+                  <CheckCircle className="w-8 h-8 text-green-500" />
+                ) : (
+                  <AlertCircle className="w-8 h-8 text-amber-500" />
+                )}
+              </div>
+              <h3 className="font-semibold text-gray-800">{item.label}</h3>
+              <p className={`text-sm mt-2 ${item.filled ? 'text-green-600' : 'text-amber-600'}`}>
+                {item.filled ? 'Sudah lengkap' : 'Perlu dilengkapi'}
+              </p>
+              <Link href={item.path} className="flex items-center text-sm font-medium text-green-600 hover:text-green-700 mt-3">
+                {item.filled ? 'Lihat Data' : 'Isi Sekarang'}
+                <ChevronRight className="w-4 h-4 ml-1" />
+              </Link>
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Informasi Penting */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+        <div className="lg:col-span-2">
+          <motion.div 
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.4 }}
+            className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-2xl p-6"
+          >
+            <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center gap-3">
+              <Info className="w-6 h-6 text-blue-600" />
+              Informasi Penting
+            </h2>
+            <div className="space-y-4">
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Calendar className="w-4 h-4 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-800">Jadwal Pendaftaran</h3>
+                  <p className="text-sm text-gray-600 mt-1">Pendaftaran dibuka mulai 1 Januari 2024 hingga 31 Januari 2024.</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <FileText className="w-4 h-4 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-800">Persyaratan Pendaftaran</h3>
+                  <p className="text-sm text-gray-600 mt-1">Pastikan Anda telah melengkapi semua data dan mengupload dokumen yang diperlukan.</p>
+                </div>
+              </div>
+              <div className="flex items-start space-x-3">
+                <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0 mt-0.5">
+                  <Award className="w-4 h-4 text-blue-600" />
+                </div>
+                <div>
+                  <h3 className="font-semibold text-gray-800">Proses Seleksi</h3>
+                  <p className="text-sm text-gray-600 mt-1">Hasil seleksi akan diumumkan pada tanggal 15 Februari 2024 melalui website dan SMS.</p>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+
+        <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl shadow-md p-6 border border-blue-100">
+          <h2 className="text-xl font-bold text-gray-800 mb-4 flex items-center">
+            <Phone className="w-5 h-5 mr-2 text-blue-600" />
+            Hubungi Kami
+          </h2>
+          <div className="space-y-3">
+            <div className="flex items-center space-x-3">
+              <MapPin className="w-4 h-4 text-gray-600" />
+              <p className="text-sm text-gray-700">Jl. Pendidikan No. 123, Puncak Alai</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Phone className="w-4 h-4 text-gray-600" />
+              <p className="text-sm text-gray-700">(0752) 123-4567</p>
+            </div>
+            <div className="flex items-center space-x-3">
+              <Mail className="w-4 h-4 text-gray-600" />
+              <p className="text-sm text-gray-700">info@mtsspuncakalai.sch.id</p>
+            </div>
+          </div>
+          <div className="mt-4 pt-4 border-t border-blue-200">
+            <p className="text-xs text-gray-600">Jam Layanan:</p>
+            <p className="text-sm font-medium text-gray-800">Senin - Jumat: 08.00 - 16.00 WIB</p>
+          </div>
+        </div>
+      </div>
+
+      {/* Action Button */}
+      {progressPercent === 100 && ppdbStatus === 'DIBUKA' && (
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5 }}
+          className="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg"
+        >
+          <div className="flex flex-col md:flex-row items-center justify-between">
+            <div className="mb-4 md:mb-0">
+              <h3 className="font-semibold text-green-800 text-lg">Siap Mengirim Pendaftaran!</h3>
+              <p className="text-sm text-green-700 mt-1">Semua data telah lengkap. Klik tombol di bawah untuk mengirim pendaftaran Anda.</p>
+            </div>
+            <Link href="/calonsiswa/dokumen">
+              <motion.button
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2"
+              >
+                <span>Kirim Pendaftaran</span>
+                <ArrowRight className="w-4 h-4" />
+              </motion.button>
             </Link>
           </div>
-        )}
-      </main>
-
-      {/* Footer */}
-      <footer className="bg-white/80 backdrop-blur-lg border-t border-gray-200 mt-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <p className="text-center text-sm text-gray-600">
-            © 2024 MTsS Puncak Alai. Semua hak dilindungi.
-          </p>
-        </div>
-      </footer>
-    </div>
+        </motion.div>
+      )}
+    </>
   );
 }

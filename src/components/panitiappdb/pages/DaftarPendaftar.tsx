@@ -158,7 +158,7 @@ const DaftarPendaftar = () => {
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-lg shadow-sm overflow-hidden">
+      <div className="bg-white rounded-lg shadow-sm p-4">
         {loading ? (
           <div className="flex items-center justify-center py-12">
             <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-700"></div>
@@ -170,7 +170,7 @@ const DaftarPendaftar = () => {
           </div>
         ) : (
           <>
-            <div className="overflow-x-auto">
+            <div className="overflow-hidden">
               <table className="w-full">
                 <thead className="bg-green-700 text-white">
                   <tr>
@@ -181,7 +181,6 @@ const DaftarPendaftar = () => {
                     <th className="px-6 py-4 text-left text-sm font-semibold">Asal Sekolah</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold">No HP</th>
                     <th className="px-6 py-4 text-left text-sm font-semibold">Status</th>
-                    <th className="px-6 py-4 text-left text-sm font-semibold">Tanggal Daftar</th>
                     <th className="px-6 py-4 text-center text-sm font-semibold">Aksi</th>
                   </tr>
                 </thead>
@@ -208,9 +207,6 @@ const DaftarPendaftar = () => {
                       </td>
                       <td className="px-6 py-4">
                         {getStatusBadge(pendaftar.status)}
-                      </td>
-                      <td className="px-6 py-4 text-sm text-gray-600">
-                        {formatDate(pendaftar.createdAt)}
                       </td>
                       <td className="px-6 py-4 text-center">
                         <button

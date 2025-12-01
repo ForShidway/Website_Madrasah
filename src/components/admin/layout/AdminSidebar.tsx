@@ -75,11 +75,7 @@ const AdminSidebar = ({
       id: 'ppdb',
       label: 'PPDB',
       icon: <UserPlus className="w-5 h-5" />,
-      path: '/admin/ppdb',
-      subMenu: [
-        { id: 'ppdb-pendaftar', label: 'Data Pendaftar', path: '/admin/ppdb/pendaftar' },
-        { id: 'ppdb-diterima', label: 'Siswa Diterima', path: '/admin/ppdb/diterima' },
-      ]
+      path: '/admin/pengaturan-ppdb'
     },
     {
       id: 'akun',

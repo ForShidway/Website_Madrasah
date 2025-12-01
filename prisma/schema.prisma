@@ -244,6 +244,18 @@ enum StatusPendaftaran {
   DITOLAK
 }
 
+enum StatusPpdb {
+  DIBUKA
+  DITUTUP
+}
+
+model PengaturanPpdb {
+  id     Int    @id @default(1)
+  status StatusPpdb @default(DITUTUP)
+
+  @@map("pengaturan_ppdb")
+}
+
 // Model Profil Sekolah
 model ProfilSekolah {
   id              Int      @id @default(autoincrement())

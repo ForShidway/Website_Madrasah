@@ -58,7 +58,7 @@ const Layout = ({ children }: LayoutProps) => {
         >
           <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
             {/* Content Container */}
-            <div className="max-w-7xl mx-auto">
+            <div className="max-w-7xl mx-auto overflow-x-hidden">
               {children}
             </div>
           </div>

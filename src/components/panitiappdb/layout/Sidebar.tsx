@@ -54,24 +54,6 @@ const Sidebar = ({
       label: 'Semua Pendaftar',
       icon: <Users className="w-5 h-5" />,
       path: '/panitiappdb/pendaftar'
-    },
-    {
-      id: 'diterima',
-      label: 'Pendaftar Diterima',
-      icon: <UserCheck className="w-5 h-5" />,
-      path: '/panitiappdb/pendaftar/diterima'
-    },
-    {
-      id: 'ditolak',
-      label: 'Pendaftar Ditolak',
-      icon: <UserX className="w-5 h-5" />,
-      path: '/panitiappdb/pendaftar/ditolak'
-    },
-    {
-      id: 'statistik',
-      label: 'Statistik & Laporan',
-      icon: <BarChart3 className="w-5 h-5" />,
-      path: '/panitiappdb/statistik'
     }
   ];
 

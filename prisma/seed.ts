@@ -155,6 +155,18 @@ async function main() {
     console.error('Gagal seed guru:', error);
   }
 
+  // ========== SEED PENGATURAN PPDB ==========
+  console.log('Memastikan pengaturan PPDB...');
+  await prisma.pengaturanPpdb.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      status: 'DITUTUP',
+    },
+  });
+  console.log('Pengaturan PPDB dipastikan ada (default: DITUTUP).');
+
 
   // === Jika semuanya aman, log selesai ===
   console.log('Seeding data selesai!');

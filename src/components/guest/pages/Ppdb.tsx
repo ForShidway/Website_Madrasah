@@ -1,4 +1,4 @@
-// src/components/guest/pages/Homepage.tsx
+// src/components/guest/pages/Ppdb.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -19,12 +19,89 @@ import {
   Download,
   Info,
   ChevronRight,
-  Bell, // Tambahkan ikon untuk pengumuman
+  Bell,
+  XCircle,
+  Loader2,
 } from 'lucide-react';
 import { motion } from 'framer-motion';
-import Image from 'next/image'; // Import Image component from Next.js
+import Image from 'next/image';
+
+type StatusPpdb = 'DIBUKA' | 'DITUTUP' | null;
+
+// Helper Component for Call to Action buttons
+const CtaSection = ({ status, loading }: { status: StatusPpdb, loading: boolean }) => {
+  if (loading) {
+    return (
+      <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+        <div className="h-16 bg-gray-200 rounded-2xl animate-pulse w-48"></div>
+        <div className="h-16 bg-gray-200/50 rounded-2xl animate-pulse w-32"></div>
+      </div>
+    );
+  }
+
+  if (status === 'DITUTUP') {
+    return (
+      <div className="bg-red-100/20 backdrop-blur-md border border-white/20 text-white p-6 rounded-2xl text-center lg:text-left">
+          <div className="flex items-center justify-center lg:justify-start gap-3">
+            <XCircle className="w-8 h-8 text-red-300"/>
+            <h3 className="text-2xl font-bold">Pendaftaran Ditutup</h3>
+          </div>
+          <p className="mt-2 text-red-100">
+            Periode pendaftaran siswa baru telah berakhir. Nantikan informasi selanjutnya.
+          </p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start">
+      <Link href="/register">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="group px-10 py-5 bg-white text-green-600 font-bold text-lg rounded-2xl shadow-2xl flex items-center justify-center space-x-3 w-full sm:w-auto"
+        >
+          <span>Daftar Sekarang</span>
+          <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
+        </motion.button>
+      </Link>
+      <Link href="/logincalon">
+        <motion.button
+          whileHover={{ scale: 1.05 }}
+          whileTap={{ scale: 0.95 }}
+          className="px-10 py-5 bg-transparent border-2 border-white text-white font-bold text-lg rounded-2xl hover:bg-white hover:text-green-600 transition-all duration-300 w-full sm:w-auto"
+        >
+          Login
+        </motion.button>
+      </Link>
+    </div>
+  );
+};
 
 function Ppdb() {
+  const [ppdbStatus, setPpdbStatus] = useState<StatusPpdb>(null);
+  const [loadingStatus, setLoadingStatus] = useState(true);
+
+  useEffect(() => {
+    const fetchStatus = async () => {
+      try {
+        setLoadingStatus(true);
+        const res = await fetch('/api/ppdb-settings');
+        const data = await res.json();
+        if (data.success) {
+          setPpdbStatus(data.status);
+        } else {
+          setPpdbStatus('DITUTUP');
+        }
+      } catch (e) {
+        setPpdbStatus('DITUTUP');
+      } finally {
+        setLoadingStatus(false);
+      }
+    };
+    fetchStatus();
+  }, []);
+
   const alurPendaftaran = [
     { step: '01', title: 'Registrasi Akun', description: 'Buat akun dengan mengisi data diri dan email yang valid', icon: UserCheck, color: 'from-blue-400 to-cyan-400' },
     { step: '02', title: 'Isi Formulir', description: 'Lengkapi data pribadi, orang tua, dan informasi lainnya', icon: FileText, color: 'from-purple-400 to-pink-400' },
@@ -86,39 +163,19 @@ function Ppdb() {
                 MTsS PUNCAK ALAI
               </h2>
               <p className="text-lg text-green-50 mb-8 leading-relaxed">
-                PPDB telah dibuka untuk tahun ajaran baru! Nikmati pendidikan berkualitas dengan
-                fasilitas modern, bimbingan dari guru profesional, dan program unggulan yang
-                mendukung prestasi akademik dan pengembangan karakter.
+                {ppdbStatus === 'DIBUKA' 
+                  ? "PPDB telah dibuka untuk tahun ajaran baru! Nikmati pendidikan berkualitas dengan fasilitas modern, bimbingan dari guru profesional, dan program unggulan yang mendukung prestasi akademik dan pengembangan karakter."
+                  : "Selamat datang di halaman informasi Penerimaan Peserta Didik Baru (PPDB). Saat ini pendaftaran belum dibuka. Silakan periksa kembali halaman ini secara berkala."
+                }
               </p>
-
-              <div className="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start mb-8">
-                <Link href="/register">
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="group px-10 py-5 bg-white text-green-600 font-bold text-lg rounded-2xl shadow-2xl flex items-center justify-center space-x-3"
-                  >
-                    <span>Daftar Sekarang</span>
-                    <ArrowRight className="w-6 h-6 group-hover:translate-x-2 transition-transform" />
-                  </motion.button>
-                </Link>
-
-                <Link href="/logincalon">
-                  <motion.button
-                    whileHover={{ scale: 1.05 }}
-                    whileTap={{ scale: 0.95 }}
-                    className="px-10 py-5 bg-transparent border-2 border-white text-white font-bold text-lg rounded-2xl hover:bg-white hover:text-green-600 transition-all duration-300"
-                  >
-                    Login
-                  </motion.button>
-                </Link>
-                
+              
+              <div className="mb-8">
+                <CtaSection status={ppdbStatus} loading={loadingStatus} />
               </div>
-
         
             </motion.div>
 
-            {/* Illustration - Replaced with your image */}
+            {/* Illustration */}
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -126,7 +183,6 @@ function Ppdb() {
               className="relative flex justify-center"
             >
               <div className="relative w-full max-w-lg h-96 lg:h-[500px] rounded-2xl overflow-hidden shadow-2xl">
-                {/* Image from public folder */}
                 <div className="absolute inset-0">
                   <Image
                     src="/ilustrasisiswamts.jpg"
@@ -135,8 +191,7 @@ function Ppdb() {
                     className="object-cover"
                   />
                 </div>
-                
-                </div>
+              </div>
             </motion.div>
           </div>
         </div>
@@ -149,7 +204,7 @@ function Ppdb() {
         </div>
       </section>
 
-      {/* Alur Pendaftaran - Perbaikan posisi dan tata letak */}
+      {/* Alur Pendaftaran */}
       <section className="py-16 bg-gradient-to-br from-blue-50 to-purple-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <motion.div
@@ -312,21 +367,34 @@ function Ppdb() {
           className="relative max-w-4xl mx-auto px-4 text-center"
         >
           <h2 className="text-4xl lg:text-5xl font-bold text-white mb-6">
-            Siap Bergabung dengan Kami?
+            {ppdbStatus === 'DIBUKA' ? "Siap Bergabung dengan Kami?" : "Pendaftaran Belum Dibuka"}
           </h2>
           <p className="text-xl text-green-100 mb-10 max-w-2xl mx-auto">
-            Segera daftarkan diri Anda dan raih masa depan cerah bersama MTsS Puncak Alai
+            {ppdbStatus === 'DIBUKA' 
+              ? "Segera daftarkan diri Anda dan raih masa depan cerah bersama MTsS Puncak Alai"
+              : "Tetap pantau halaman ini untuk mendapatkan informasi terbaru mengenai jadwal pendaftaran."
+            }
           </p>
-          <Link href="/logincalon">
-            <motion.button
-            whileHover={{ scale: 1.1 }}
-            whileTap={{ scale: 0.95 }}
-            className="px-12 py-6 bg-white text-green-600 font-bold text-xl rounded-2xl shadow-2xl flex items-center justify-center space-x-3 mx-auto hover:bg-green-50 transition-colors"
-          >
-            <span>Mulai Pendaftaran Sekarang</span>
-            <ArrowRight className="w-6 h-6" />
-          </motion.button>
-          </Link>
+
+          {loadingStatus ? (
+             <div className="h-20 w-80 bg-gray-200/50 rounded-2xl animate-pulse mx-auto"></div>
+          ) : ppdbStatus === 'DIBUKA' ? (
+            <Link href="/register">
+              <motion.button
+                whileHover={{ scale: 1.1 }}
+                whileTap={{ scale: 0.95 }}
+                className="px-12 py-6 bg-white text-green-600 font-bold text-xl rounded-2xl shadow-2xl flex items-center justify-center space-x-3 mx-auto hover:bg-green-50 transition-colors"
+              >
+                <span>Mulai Pendaftaran Sekarang</span>
+                <ArrowRight className="w-6 h-6" />
+              </motion.button>
+            </Link>
+          ) : (
+            <div className="px-12 py-6 bg-red-500/80 text-white font-bold text-xl rounded-2xl shadow-2xl flex items-center justify-center space-x-3 mx-auto cursor-not-allowed">
+              <span>Pendaftaran Ditutup</span>
+              <XCircle className="w-8 h-8" />
+            </div>
+          )}
         </motion.div>
       </section>
     </div>
