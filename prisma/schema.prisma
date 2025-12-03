@@ -70,6 +70,9 @@ model User {
   
   // Relasi PPDB (Updated)
   dataSiswa     DataSiswa?
+
+  // Relasi ke log aktivitas
+  activities ActivityLog[] @relation("ActivityBy")
   
 
   @@map("users")
@@ -80,6 +83,23 @@ enum Role {
   USER
   PANITIAPPDB
   CALONSISWA
+}
+
+// Model Log Aktivitas
+model ActivityLog {
+  id         Int      @id @default(autoincrement())
+  actorId    Int
+  action     String   @db.VarChar(100) // e.g., "CREATE_USER", "UPDATE_BERITA"
+  targetId   String   @db.VarChar(100) // e.g., user id, berita id
+  targetType String   @db.VarChar(50)  // e.g., "USER", "BERITA"
+  details    String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  actor      User     @relation("ActivityBy", fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([actorId])
+  @@index([createdAt])
+  @@map("activity_logs")
 }
 
 // Model Berita

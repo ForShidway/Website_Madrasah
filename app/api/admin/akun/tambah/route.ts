@@ -1,10 +1,23 @@
-// app/api/admin/akun/tambah/route.ts
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/src/lib/prisma';
 import bcrypt from 'bcryptjs';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/src/lib/authOptions'; // Pastikan path ini benar
+import { logActivity } from '@/src/lib/activityLogger';
 
 export async function POST(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+
+  if (!session || !session.user?.id) {
+    return NextResponse.json(
+      { success: false, error: 'Tidak terautentikasi' },
+      { status: 401 }
+    );
+  }
+
   try {
+    const actorId = parseInt(session.user.id);
+
     const body = await req.json();
     const { name, email, password, role } = body;
 
@@ -55,6 +68,15 @@ export async function POST(req: NextRequest) {
         role: true,
         createdAt: true,
       }
+    });
+
+    // Log activity
+    await logActivity({
+      actorId: actorId,
+      action: 'CREATE_USER',
+      targetId: newUser.id.toString(),
+      targetType: 'USER',
+      details: `Akun baru dibuat untuk: ${newUser.name} (${newUser.email})`,
     });
 
     return NextResponse.json({

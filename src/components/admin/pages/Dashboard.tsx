@@ -1,4 +1,4 @@
-// src/components/admin/pages/DashboardAdmin.tsx
+// src/components/admin/pages/Dashboard.tsx
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
+import RecentActivities from './RecentActivities'; // Import the new component
 
 interface DashboardStats {
   totalAkun: number;
@@ -141,41 +142,9 @@ const DashboardAdmin = () => {
 
       {/* Aktivitas Terbaru + Aksi Cepat */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
         {/* Aktivitas Terbaru */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.3, delay: 0.4 }}
-          className="bg-white rounded-2xl shadow-lg border border-emerald-100 p-6"
-        >
-          <div className="flex items-center justify-between mb-5">
-            <h3 className="text-xl font-bold text-gray-900 flex items-center gap-2">
-              <Activity className="w-6 h-6 text-emerald-600" />
-              Aktivitas Terbaru
-            </h3>
-            <button className="text-emerald-600 hover:text-emerald-700 text-sm font-medium underline">
-              Lihat semua
-            </button>
-          </div>
-          <div className="space-y-4">
-            {[
-              { text: "Berita baru ditambahkan: Pengumuman Libur Idul Fitri", icon: Newspaper, color: "purple" },
-              { text: "Akun admin baru dibuat: Siti Nurhaliza", icon: UserCircle, color: "emerald" },
-              { text: "Profil sekolah diperbarui", icon: Edit3, color: "blue" },
-
-            ].map((act, i) => (
-              <div key={i} className="flex items-center gap-4 p-4 rounded-xl hover:bg-emerald-50 transition-all">
-                <div className={`p-3 rounded-lg bg-${act.color}-100 text-${act.color}-600`}>
-                  <act.icon className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-gray-800">{act.text}</p>
-                  <p className="text-xs text-gray-500">{i === 0 ? "Baru saja" : `${i * 3} jam lalu`}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </motion.div>
+        <RecentActivities />
 
         {/* Aksi Cepat */}
         <motion.div
