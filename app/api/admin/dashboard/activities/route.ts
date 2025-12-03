@@ -11,7 +11,7 @@ export async function GET() {
 
   try {
     const activities = await prisma.activityLog.findMany({
-      take: 20,
+      take: 3,
       orderBy: {
         createdAt: 'desc',
       },

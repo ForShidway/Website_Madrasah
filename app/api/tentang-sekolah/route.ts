@@ -5,6 +5,7 @@ import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import prisma from '@/src/lib/prisma';
 import fs from 'fs/promises';
 import path from 'path';
+import { logActivity } from '@/src/lib/activityLogger';
 
 // Fungsi helper untuk handle upload gambar (simpan di public/images, ganti dengan Cloudinary jika perlu)
 async function uploadImage(file: File): Promise<string> {
@@ -112,6 +113,14 @@ export async function PUT(request: NextRequest) {
         data: updateData,
       });
     }
+
+    await logActivity({
+      actorId: user.id,
+      action: 'UPDATE',
+      targetId: profilSekolah.id.toString(),
+      targetType: 'Profil Sekolah',
+      details: 'Profil sekolah diupdate',
+    });
     return NextResponse.json({
       success: true,
       message: 'Data tentang sekolah berhasil diperbarui',

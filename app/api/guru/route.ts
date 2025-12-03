@@ -4,6 +4,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/src/lib/prisma';
 import { writeFile } from 'fs/promises';
 import path from 'path';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { logActivity } from '@/src/lib/activityLogger';
 
 // GET - Ambil semua guru
 export async function GET() {
@@ -35,6 +38,15 @@ export async function POST(request: NextRequest) {
   try {
     // Gunakan formData karena frontend kirim FormData (bukan JSON)
     const formData = await request.formData();
+
+    const session = await getServerSession(authOptions);
+
+    if (!session || session.user?.role !== 'ADMIN') {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 403 }
+      );
+    }
 
     const namaLengkap = formData.get('namaLengkap') as string;
     const mataPelajaran = formData.get('mataPelajaran') as string;
@@ -89,6 +101,14 @@ export async function POST(request: NextRequest) {
         mataPelajaran: mataPelajaran.trim(),
         foto: fotoUrl,
       },
+    });
+
+    await logActivity({
+      actorId: parseInt(session.user.id),
+      action: 'CREATE',
+      targetId: guru.id.toString(),
+      targetType: 'Guru',
+      details: `Nama guru: ${namaLengkap}`,
     });
 
     return NextResponse.json(

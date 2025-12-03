@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/src/lib/prisma';
 import { writeFile } from 'fs/promises';
 import path from 'path';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/app/api/auth/[...nextauth]/route';
+import { logActivity } from '@/src/lib/activityLogger';
 
 // GET - Ambil guru by ID
 export async function GET(
@@ -50,6 +53,15 @@ export async function PUT(
   { params }: { params: Promise<{ id: string }> } // Tambahkan Promise<>
 ) {
   try {
+    const session = await getServerSession(authOptions);
+    
+    if (!session || session.user?.role !== 'ADMIN') {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 403 }
+      );
+    }
+
     // Await params terlebih dahulu
     const resolvedParams = await params;
     
@@ -111,6 +123,14 @@ export async function PUT(
       data: updateData,
     });
 
+    await logActivity({
+      actorId: parseInt(session.user.id),
+      action: 'UPDATE',
+      targetId: guru.id.toString(),
+      targetType: 'Guru',
+      details: `Guru dengan ID ${resolvedParams.id} diupdate`,
+    });
+
     return NextResponse.json({
       success: true,
       message: 'Guru berhasil diupdate',
@@ -134,6 +154,14 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> } // Tambahkan Promise<>
 ) {
   try {
+    const session = await getServerSession(authOptions);
+    
+    if (!session || session.user?.role !== 'ADMIN') {
+      return NextResponse.json(
+        { success: false, message: 'Unauthorized' },
+        { status: 403 }
+      );
+    }
     // Await params terlebih dahulu
     const resolvedParams = await params;
     
@@ -156,6 +184,14 @@ export async function DELETE(
       where: {
         id: parseInt(resolvedParams.id),
       },
+    });
+
+    await logActivity({
+      actorId: parseInt(session.user.id),
+      action: 'DELETE',
+      targetId: resolvedParams.id,
+      targetType: 'Guru',
+      details: `Guru dengan ID ${resolvedParams.id} dihapus`,
     });
 
     return NextResponse.json({

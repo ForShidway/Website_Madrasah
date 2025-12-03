@@ -4,6 +4,7 @@ import prisma from '@/src/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import { StatusPpdb } from '@prisma/client';
+import { logActivity } from '@/src/lib/activityLogger';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 0; // ✅ Disable caching untuk endpoint ini
@@ -86,6 +87,14 @@ export async function PUT(request: Request) {
     });
 
     console.log('[API PPDB Settings]: Status updated successfully');
+
+    await logActivity({
+      actorId: parseInt(session.user.id),
+      action: 'UPDATE',
+      targetId: updatedSetting.id.toString(),
+      targetType: 'Pengaturan PPDB',
+      details: `Status PPDB diubah menjadi ${status}`,
+    });
 
     // ✅ IMPORTANT: Clear cache setelah update
     // Jika pakai Redis, tambahkan: await redis.del('ppdb_status')

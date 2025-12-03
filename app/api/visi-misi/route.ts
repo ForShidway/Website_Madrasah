@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 import prisma from '@/src/lib/prisma';
+import { logActivity } from '@/src/lib/activityLogger';
 
 // GET - Ambil data visi misi
 export async function GET() {
@@ -93,6 +94,13 @@ export async function PUT(request: NextRequest) {
       });
     }
 
+    await logActivity({
+      actorId: user.id,
+      action: 'UPDATE',
+      targetId: profilSekolah.id.toString(),
+      targetType: 'Visi Misi Sekolah',
+      details: 'Visi dan Misi sekolah diupdate',
+    });
     return NextResponse.json({
       success: true,
       message: 'Visi dan misi berhasil diperbarui',
