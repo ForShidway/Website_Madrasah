@@ -283,7 +283,8 @@ const AkunAdmin = () => {
                       {/* 🔥 TOMBOL EDIT - ROUTING KE /admin/akun/edit?id={userId} */}
                       <button
                         onClick={() => handleNavigateToEdit(user.id)}
-                        className="p-2 hover:bg-green-50 text-green-600 rounded-lg transition-colors"
+                        disabled={!user.id} 
+                        className="p-2 hover:bg-green-50 text-green-600 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
