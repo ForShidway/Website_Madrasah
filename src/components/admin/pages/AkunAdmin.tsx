@@ -3,24 +3,23 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, Search, UserCheck, UserX, Shield, RefreshCw } from 'lucide-react';
+import { useRouter } from 'next/navigation'; // 👈 IMPORT ROUTER
+import { Plus, Edit, Trash2, Search, Shield, RefreshCw, X } from 'lucide-react';
 
 interface User {
   id: number;
   name: string;
   email: string;
   role: string;
-  status: string;
   createdAt: string;
-  lastLogin?: string;
 }
 
 const AkunAdmin = () => {
+  const router = useRouter(); // 👈 INITIALIZE ROUTER
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [filterRole, setFilterRole] = useState('all');
-  const [showAddModal, setShowAddModal] = useState(false);
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -30,7 +29,7 @@ const AkunAdmin = () => {
     setError(null);
     
     try {
-      const response = await fetch('/api/users/list', {
+      const response = await fetch('/api/admin/akun', {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
@@ -56,20 +55,30 @@ const AkunAdmin = () => {
     fetchUsers();
   }, []);
 
-  const handleDeleteUser = async (userId: number, userEmail: string) => {
-    if (!confirm(`Hapus user dengan email: ${userEmail}?\n\nUser akan dihapus dari sistem!`)) {
+  // 🔥 NAVIGATE TO TAMBAH PAGE
+  const handleNavigateToAdd = () => {
+    router.push('/admin/akun/tambah'); // 👈 ROUTING KE HALAMAN TAMBAH
+  };
+
+  // 🔥 NAVIGATE TO EDIT PAGE (Dynamic Route)
+  const handleNavigateToEdit = (userId: number) => {
+    router.push(`/admin/akun/edit/${userId}`); // 👈 ROUTING KE /admin/akun/edit/[id]
+  };
+
+  // Handle Delete
+  const handleDeleteUser = async (userId: number, userName: string) => {
+    if (!confirm(`Hapus user: ${userName}?\n\nData akan dihapus permanen!`)) {
       return;
     }
 
     setDeletingId(userId);
 
     try {
-      const response = await fetch('/api/users/delete', {
+      const response = await fetch(`/api/admin/akun/${userId}`, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ userId, email: userEmail }),
       });
 
       if (!response.ok) {
@@ -77,7 +86,6 @@ const AkunAdmin = () => {
         throw new Error(data.error || 'Gagal menghapus user');
       }
 
-      // Refresh data after delete
       await fetchUsers();
       alert('User berhasil dihapus!');
     } catch (error) {
@@ -85,61 +93,6 @@ const AkunAdmin = () => {
       alert(error instanceof Error ? error.message : 'Gagal menghapus user');
     } finally {
       setDeletingId(null);
-    }
-  };
-
-  const handleToggleStatus = async (userId: number, currentStatus: string) => {
-    try {
-      const newStatus = currentStatus === 'active' ? 'inactive' : 'active';
-      
-      const response = await fetch('/api/users/toggle-status', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ userId, status: newStatus }),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Gagal mengubah status');
-      }
-
-      // Update local state
-      setUsers(users.map(u => 
-        u.id === userId ? { ...u, status: newStatus } : u
-      ));
-      
-      alert('Status user berhasil diubah!');
-    } catch (error) {
-      console.error('Toggle status error:', error);
-      alert(error instanceof Error ? error.message : 'Gagal mengubah status user');
-    }
-  };
-
-  const handleAddUser = async (userData: any) => {
-    try {
-      const response = await fetch('/api/users/create', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(userData),
-      });
-
-      if (!response.ok) {
-        const data = await response.json();
-        throw new Error(data.error || 'Gagal menambah user');
-      }
-
-      // Refresh data after add
-      await fetchUsers();
-      setShowAddModal(false);
-      alert('Akun berhasil ditambahkan!');
-    } catch (error) {
-      console.error('Add user error:', error);
-      alert(error instanceof Error ? error.message : 'Gagal menambah user');
-      throw error;
     }
   };
 
@@ -155,8 +108,8 @@ const AkunAdmin = () => {
   const stats = {
     total: users.length,
     admin: users.filter(u => u.role === 'ADMIN').length,
-    staff: users.filter(u => u.role === 'STAFF').length,
-    active: users.filter(u => u.status === 'active').length
+    panitiaPpdb: users.filter(u => u.role === 'PANITIAPPDB').length,
+    calonSiswa: users.filter(u => u.role === 'CALONSISWA').length,
   };
 
   if (loading) {
@@ -196,13 +149,13 @@ const AkunAdmin = () => {
             onClick={() => setError(null)}
             className="text-red-700 hover:text-red-900"
           >
-            ✕
+            <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
       {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
         <div className="bg-white rounded-xl shadow-md p-6">
           <div className="flex items-center justify-between">
             <div>
@@ -222,7 +175,7 @@ const AkunAdmin = () => {
               <p className="text-3xl font-bold text-gray-800">{stats.admin}</p>
             </div>
             <div className="bg-green-100 p-3 rounded-lg">
-              <UserCheck className="w-8 h-8 text-green-600" />
+              <Shield className="w-8 h-8 text-green-600" />
             </div>
           </div>
         </div>
@@ -230,23 +183,11 @@ const AkunAdmin = () => {
         <div className="bg-white rounded-xl shadow-md p-6">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm text-gray-600 mb-1">Staff</p>
-              <p className="text-3xl font-bold text-gray-800">{stats.staff}</p>
+              <p className="text-sm text-gray-600 mb-1">Panitia PPDB</p>
+              <p className="text-3xl font-bold text-gray-800">{stats.panitiaPpdb}</p>
             </div>
             <div className="bg-purple-100 p-3 rounded-lg">
-              <UserCheck className="w-8 h-8 text-purple-600" />
-            </div>
-          </div>
-        </div>
-
-        <div className="bg-white rounded-xl shadow-md p-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-sm text-gray-600 mb-1">Aktif</p>
-              <p className="text-3xl font-bold text-gray-800">{stats.active}</p>
-            </div>
-            <div className="bg-orange-100 p-3 rounded-lg">
-              <UserCheck className="w-8 h-8 text-orange-600" />
+              <Shield className="w-8 h-8 text-purple-600" />
             </div>
           </div>
         </div>
@@ -257,7 +198,6 @@ const AkunAdmin = () => {
         {/* Toolbar */}
         <div className="p-6 border-b border-gray-200">
           <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-            {/* Search */}
             <div className="relative flex-1 max-w-md">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <input
@@ -269,7 +209,6 @@ const AkunAdmin = () => {
               />
             </div>
 
-            {/* Filter & Add Button */}
             <div className="flex items-center gap-3">
               <select
                 value={filterRole}
@@ -278,12 +217,14 @@ const AkunAdmin = () => {
               >
                 <option value="all">Semua Role</option>
                 <option value="ADMIN">Admin</option>
-                <option value="STAFF">Staff</option>
+                <option value="PANITIAPPDB">Panitia PPDB</option>
+                <option value="CALONSISWA">Calon Siswa</option>
                 <option value="USER">User</option>
               </select>
 
+              {/* 🔥 TOMBOL TAMBAH AKUN - ROUTING KE /admin/akun/tambah */}
               <button
-                onClick={() => setShowAddModal(true)}
+                onClick={handleNavigateToAdd}
                 className="bg-green-700 hover:bg-green-800 text-white font-semibold px-6 py-2 rounded-lg flex items-center space-x-2 transition-colors"
               >
                 <Plus className="w-5 h-5" />
@@ -302,8 +243,7 @@ const AkunAdmin = () => {
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Nama</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Email</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Role</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Status</th>
-                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Login Terakhir</th>
+                <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Terdaftar</th>
                 <th className="px-6 py-4 text-left text-sm font-semibold text-gray-600">Aksi</th>
               </tr>
             </thead>
@@ -318,9 +258,6 @@ const AkunAdmin = () => {
                       </div>
                       <div>
                         <p className="font-medium text-gray-800">{user.name}</p>
-                        <p className="text-xs text-gray-500">
-                          Terdaftar: {new Date(user.createdAt).toLocaleDateString('id-ID')}
-                        </p>
                       </div>
                     </div>
                   </td>
@@ -329,48 +266,30 @@ const AkunAdmin = () => {
                     <span className={`px-3 py-1 text-xs font-semibold rounded-full ${
                       user.role === 'ADMIN' 
                         ? 'bg-green-100 text-green-800'
-                        : user.role === 'STAFF'
+                        : user.role === 'PANITIAPPDB'
                         ? 'bg-blue-100 text-blue-800'
+                        : user.role === 'CALONSISWA'
+                        ? 'bg-purple-100 text-purple-800'
                         : 'bg-gray-100 text-gray-800'
                     }`}>
                       {user.role}
                     </span>
                   </td>
-                  <td className="px-6 py-4">
-                    <button
-                      onClick={() => handleToggleStatus(user.id, user.status)}
-                      className="flex items-center space-x-1 hover:opacity-75 transition-opacity"
-                    >
-                      {user.status === 'active' ? (
-                        <span className="flex items-center space-x-1 text-green-600">
-                          <UserCheck className="w-4 h-4" />
-                          <span className="text-xs font-semibold">Aktif</span>
-                        </span>
-                      ) : (
-                        <span className="flex items-center space-x-1 text-red-600">
-                          <UserX className="w-4 h-4" />
-                          <span className="text-xs font-semibold">Nonaktif</span>
-                        </span>
-                      )}
-                    </button>
-                  </td>
                   <td className="px-6 py-4 text-sm text-gray-600">
-                    {user.lastLogin 
-                      ? new Date(user.lastLogin).toLocaleString('id-ID')
-                      : '-'
-                    }
+                    {new Date(user.createdAt).toLocaleDateString('id-ID')}
                   </td>
                   <td className="px-6 py-4">
                     <div className="flex items-center space-x-2">
+                      {/* 🔥 TOMBOL EDIT - ROUTING KE /admin/akun/edit?id={userId} */}
                       <button
-                        onClick={() => console.log('Edit', user.id)}
+                        onClick={() => handleNavigateToEdit(user.id)}
                         className="p-2 hover:bg-green-50 text-green-600 rounded-lg transition-colors"
                         title="Edit"
                       >
                         <Edit className="w-4 h-4" />
                       </button>
                       <button
-                        onClick={() => handleDeleteUser(user.id, user.email)}
+                        onClick={() => handleDeleteUser(user.id, user.name)}
                         disabled={deletingId === user.id}
                         className={`p-2 hover:bg-red-50 text-red-600 rounded-lg transition-colors ${
                           deletingId === user.id ? 'opacity-50 cursor-not-allowed' : ''
@@ -390,7 +309,7 @@ const AkunAdmin = () => {
           {filteredUsers.length === 0 && !loading && (
             <div className="text-center py-12">
               <div className="text-gray-400 mb-4">
-                <UserX className="w-16 h-16 mx-auto" />
+                <Shield className="w-16 h-16 mx-auto" />
               </div>
               <p className="text-gray-600 font-medium">Tidak ada akun ditemukan</p>
               <p className="text-gray-500 text-sm mt-1">
@@ -401,7 +320,7 @@ const AkunAdmin = () => {
               </p>
               {!searchTerm && filterRole === 'all' && (
                 <button
-                  onClick={() => setShowAddModal(true)}
+                  onClick={handleNavigateToAdd}
                   className="mt-4 bg-green-700 hover:bg-green-800 text-white px-6 py-2 rounded-lg inline-flex items-center space-x-2"
                 >
                   <Plus className="w-4 h-4" />
@@ -420,140 +339,6 @@ const AkunAdmin = () => {
             </p>
           </div>
         )}
-      </div>
-
-      {/* Add User Modal */}
-      {showAddModal && (
-        <TambahAkunModal 
-          onClose={() => setShowAddModal(false)}
-          onSubmit={handleAddUser}
-        />
-      )}
-    </div>
-  );
-};
-
-// Modal Component
-interface TambahAkunModalProps {
-  onClose: () => void;
-  onSubmit: (data: any) => Promise<void>;
-}
-
-const TambahAkunModal = ({ onClose, onSubmit }: TambahAkunModalProps) => {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    role: 'STAFF'
-  });
-  const [submitting, setSubmitting] = useState(false);
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setSubmitting(true);
-
-    try {
-      await onSubmit(formData);
-      // Close modal on success (handled by parent)
-    } catch (error) {
-      // Error already handled by parent
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-2xl font-bold text-gray-800">Tambah Akun Baru</h2>
-          <p className="text-gray-600 text-sm mt-1">Isi form di bawah untuk menambah akun</p>
-        </div>
-
-        <form onSubmit={handleSubmit} className="p-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Nama Lengkap *
-            </label>
-            <input
-              type="text"
-              value={formData.name}
-              onChange={(e) => setFormData({...formData, name: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="Contoh: John Doe"
-              required
-              disabled={submitting}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Email *
-            </label>
-            <input
-              type="email"
-              value={formData.email}
-              onChange={(e) => setFormData({...formData, email: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="email@example.com"
-              required
-              disabled={submitting}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Password *
-            </label>
-            <input
-              type="password"
-              value={formData.password}
-              onChange={(e) => setFormData({...formData, password: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-              placeholder="Minimal 6 karakter"
-              minLength={6}
-              required
-              disabled={submitting}
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              Role *
-            </label>
-            <select
-              value={formData.role}
-              onChange={(e) => setFormData({...formData, role: e.target.value})}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-              required
-              disabled={submitting}
-            >
-              <option value="ADMIN">Admin</option>
-              <option value="STAFF">Staff</option>
-              <option value="USER">User</option>
-            </select>
-          </div>
-
-          <div className="flex space-x-3 pt-4">
-            <button
-              type="submit"
-              disabled={submitting}
-              className={`flex-1 bg-green-700 hover:bg-green-800 text-white font-semibold py-3 rounded-lg transition-colors ${
-                submitting ? 'opacity-50 cursor-not-allowed' : ''
-              }`}
-            >
-              {submitting ? 'Menambahkan...' : 'Tambah Akun'}
-            </button>
-            <button
-              type="button"
-              onClick={onClose}
-              disabled={submitting}
-              className="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-semibold py-3 rounded-lg transition-colors"
-            >
-              Batal
-            </button>
-          </div>
-        </form>
       </div>
     </div>
   );

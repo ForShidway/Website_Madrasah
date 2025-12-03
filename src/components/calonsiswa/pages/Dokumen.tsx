@@ -1,19 +1,19 @@
 // src/components/calonsiswa/pages/Dokumen.tsx
 'use client';
 
-import { useState, ChangeEvent, useRef, useEffect, memo, forwardRef } from 'react';
-import { Upload, FileText, Send } from 'lucide-react';
-import { useLocalStorage } from '@/src/hooks/useLocalStorage';
+import { useState, useEffect, useRef, memo, forwardRef, ChangeEvent } from 'react';
+import { Upload, FileText, Send, Download, CheckCircle, Lock, Eye } from 'lucide-react';
+import { useLocalStorage } from '@/src/hooks/useLocalStorage'; // ✅ Auto-detect user
 import { useSession } from 'next-auth/react';
-
+import { generateFormulirPDF } from '@/src/lib/pdfGenerator';
 
 // ==============================
-// Interfaces
+// INTERFACES
 // ==============================
 interface FileUpload {
   file: File | null;
   fileName: string;
-  preview?: string; // Untuk preview gambar
+  preview?: string;
 }
 
 interface FormData {
@@ -32,10 +32,168 @@ interface DocumentUploadFieldProps {
   currentFile: FileUpload;
   onFileChange: (field: keyof Omit<FormData, 'pernyataanSetuju'>, file: File | null) => void;
   inputRef: React.RefObject<HTMLInputElement>;
+  isReadOnly: boolean;
+  uploadedFileName?: string;
+}
+
+interface PendaftaranBerhasilData {
+  noPendaftaran: string;
+  dataSiswa: any;
+  dataOrangTua: any;
+  dataTambahan: any;
+  tanggalDaftar: string;
 }
 
 // ==============================
-// Komponen Utama
+// KOMPONEN UPLOAD FIELD
+// ==============================
+const DocumentUploadField = memo(
+  forwardRef<HTMLInputElement, DocumentUploadFieldProps>(
+    ({ label, field, currentFile, onFileChange, inputRef, isReadOnly, uploadedFileName }, ref) => {
+      const [dragActive, setDragActive] = useState(false);
+
+      const handleDrag = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        if (e.type === "dragenter" || e.type === "dragover") {
+          setDragActive(true);
+        } else if (e.type === "dragleave") {
+          setDragActive(false);
+        }
+      };
+
+      const handleDrop = (e: React.DragEvent) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setDragActive(false);
+        
+        if (!isReadOnly && e.dataTransfer.files && e.dataTransfer.files[0]) {
+          onFileChange(field, e.dataTransfer.files[0]);
+        }
+      };
+
+      const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
+        e.preventDefault();
+        if (e.target.files && e.target.files[0]) {
+          onFileChange(field, e.target.files[0]);
+        }
+      };
+
+      const handleButtonClick = () => {
+        if (!isReadOnly) {
+          inputRef.current?.click();
+        }
+      };
+
+      const handleRemoveFile = () => {
+        if (!isReadOnly) {
+          onFileChange(field, null);
+          if (inputRef.current) {
+            inputRef.current.value = '';
+          }
+        }
+      };
+
+      return (
+        <div className={`border-2 ${
+          isReadOnly 
+            ? 'border-gray-300 bg-gray-50' 
+            : dragActive ? 'border-green-500 bg-green-50' : 'border-gray-300'
+        } rounded-lg p-4 mb-4 transition-colors`}>
+          <h3 className="font-medium text-gray-800 mb-3">
+            {label} {!isReadOnly && <span className="text-red-500">*</span>}
+          </h3>
+          
+          <div 
+            className={`border-2 border-dashed ${
+              isReadOnly ? 'border-gray-300 bg-gray-100' : 'border-gray-300'
+            } rounded-lg p-6 text-center`}
+            onDragEnter={isReadOnly ? undefined : handleDrag}
+            onDragLeave={isReadOnly ? undefined : handleDrag}
+            onDragOver={isReadOnly ? undefined : handleDrag}
+            onDrop={isReadOnly ? undefined : handleDrop}
+          >
+            {isReadOnly && uploadedFileName ? (
+              // READ-ONLY MODE: Tampilkan file yang sudah diupload
+              <div className="space-y-3">
+                <div className="flex items-center justify-center space-x-2 text-green-600">
+                  <CheckCircle className="w-5 h-5" />
+                  <span className="font-medium">{uploadedFileName}</span>
+                </div>
+                <div className="flex items-center justify-center space-x-2 text-gray-600 text-sm">
+                  <Lock className="w-4 h-4" />
+                  <span>File telah diupload</span>
+                </div>
+              </div>
+            ) : currentFile.fileName ? (
+              // NORMAL MODE: File sudah dipilih
+              <div className="space-y-3">
+                <div className="flex items-center justify-center space-x-2 text-green-600">
+                  <FileText className="w-5 h-5" />
+                  <span className="font-medium">{currentFile.fileName}</span>
+                </div>
+                {!isReadOnly && (
+                  <div className="flex justify-center space-x-2">
+                    <button
+                      type="button"
+                      onClick={handleButtonClick}
+                      className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded transition-all"
+                    >
+                      Ganti File
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRemoveFile}
+                      className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded transition-all"
+                    >
+                      Hapus
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              // NORMAL MODE: Belum ada file
+              <div className="space-y-3">
+                <Upload className="w-10 h-10 text-gray-400 mx-auto" />
+                <p className="text-gray-500">Drag & drop file di sini atau</p>
+                {!isReadOnly && (
+                  <button
+                    type="button"
+                    onClick={handleButtonClick}
+                    className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded transition-all"
+                  >
+                    Pilih File
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+          
+          {!isReadOnly && (
+            <>
+              <input
+                ref={inputRef}
+                type="file"
+                accept=".pdf,.jpg,.jpeg,.png"
+                onChange={handleChange}
+                className="hidden"
+              />
+              
+              <p className="text-xs text-gray-500 mt-2">
+                Format: PDF, JPG, PNG (Max. 2MB)
+              </p>
+            </>
+          )}
+        </div>
+      );
+    }
+  )
+);
+
+DocumentUploadField.displayName = 'DocumentUploadField';
+
+// ==============================
+// KOMPONEN UTAMA
 // ==============================
 const Dokumen = () => {
   const { data: session } = useSession();
@@ -54,15 +212,28 @@ const Dokumen = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fileList, setFileList] = useState<Record<string, File | null>>({});
+  
+  // STATE UNTUK READ-ONLY MODE
+  const [isReadOnly, setIsReadOnly] = useState(false);
+  const [statusInfo, setStatusInfo] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  
+  // STATE UNTUK DATA PENDAFTARAN BERHASIL (untuk download PDF)
+  const [pendaftaranBerhasil, setPendaftaranBerhasil] = useState<PendaftaranBerhasilData | null>(null);
 
-  // Load dari localStorage setelah siap
+  // Check status pendaftaran
   useEffect(() => {
-    if (isLoaded) {
+    checkPendaftaranStatus();
+  }, []);
+
+  // Load dari localStorage
+  useEffect(() => {
+    if (!isReadOnly && isLoaded) {
       setFormData(storedData);
     }
-  }, [isLoaded]);
+  }, [isLoaded, storedData, isReadOnly]);
 
-  // Refs file input
+  // Refs untuk file input
   const ijazahRef = useRef<HTMLInputElement>(null);
   const skhuRef = useRef<HTMLInputElement>(null);
   const aktaRef = useRef<HTMLInputElement>(null);
@@ -71,7 +242,35 @@ const Dokumen = () => {
   const ktpRef = useRef<HTMLInputElement>(null);
 
   // ==============================
-  // Validasi & Handler File Upload
+  // CEK STATUS PENDAFTARAN
+  // ==============================
+  const checkPendaftaranStatus = async () => {
+    try {
+      const res = await fetch('/api/pendaftaran/status');
+      const data = await res.json();
+
+      if (data.success && data.sudahDaftar) {
+        setIsReadOnly(true);
+        setStatusInfo(data.data);
+        
+        // Set pendaftaranBerhasil untuk tombol download
+        setPendaftaranBerhasil({
+          noPendaftaran: data.data.noPendaftaran,
+          dataSiswa: data.data.dataSiswa,
+          dataOrangTua: data.data.dataOrangTua,
+          dataTambahan: data.data.dataTambahan,
+          tanggalDaftar: data.data.createdAt,
+        });
+      }
+    } catch (error) {
+      console.error('Error checking status:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // ==============================
+  // VALIDASI FILE
   // ==============================
   const validateFile = (file: File) => {
     if (file.size > 2 * 1024 * 1024) {
@@ -87,14 +286,18 @@ const Dokumen = () => {
     return true;
   };
 
+  // ==============================
+  // HANDLE FILE CHANGE
+  // ==============================
   const handleFileChange = (
     field: keyof Omit<FormData, 'pernyataanSetuju'>,
     file: File | null
   ) => {
+    if (isReadOnly) return;
+
     setError(null);
     
     if (!file) {
-      // File dihapus
       setFormData(prev => ({
         ...prev,
         [field]: { file: null, fileName: '' }
@@ -112,19 +315,16 @@ const Dokumen = () => {
 
     if (!validateFile(file)) return;
 
-    // Simpan file di state fileList
     setFileList(prev => ({
       ...prev,
       [field]: file
     }));
 
-    // Simpan nama file di formData
     setFormData(prev => ({
       ...prev,
       [field]: { file, fileName: file.name }
     }));
 
-    // Simpan nama file di localStorage (jangan simpan objek File)
     setStoredData(prev => ({
       ...prev,
       [field]: { file: null, fileName: file.name }
@@ -132,9 +332,11 @@ const Dokumen = () => {
   };
 
   // ==============================
-  // Checkbox
+  // HANDLE CHECKBOX
   // ==============================
   const handleCheckboxChange = (e: ChangeEvent<HTMLInputElement>) => {
+    if (isReadOnly) return;
+
     setError(null);
     const checked = e.target.checked;
     setFormData(prev => ({ ...prev, pernyataanSetuju: checked }));
@@ -142,9 +344,14 @@ const Dokumen = () => {
   };
 
   // ==============================
-  // Simpan Draft
+  // SIMPAN DRAFT
   // ==============================
   const handleSimpanDraft = () => {
+    if (isReadOnly) {
+      alert('Data sudah terkunci. Anda tidak dapat mengubah data pendaftaran.');
+      return;
+    }
+
     setError(null);
     setStoredData({
       ijazahSD: { file: null, fileName: formData.ijazahSD.fileName },
@@ -160,52 +367,35 @@ const Dokumen = () => {
   };
 
   // ==============================
-  // Kirim Form (Semua Halaman)
+  // KIRIM PENDAFTARAN
   // ==============================
   const handleKirimPendaftaran = async () => {
     console.log('🚀 Memulai proses kirim pendaftaran...');
     setError(null);
 
-    // Debug: Log fileList
-    console.log('📁 Current fileList:', fileList);
-    console.log('📁 Current formData:', formData);
-
-    // 1. Cek session
-    console.log('🔐 Step 1: Checking session...');
     if (!session) {
       setError('Anda harus login terlebih dahulu!');
       alert('Anda harus login terlebih dahulu!');
       return;
     }
-    console.log('✅ Session valid');
 
-    // 2. Cek pernyataan checkbox
-    console.log('📝 Step 2: Checking statement checkbox...');
     if (!formData.pernyataanSetuju) {
       setError('Anda harus menyetujui pernyataan sebelum mengirim pendaftaran!');
       alert('Anda harus menyetujui pernyataan sebelum mengirim pendaftaran!');
       return;
     }
-    console.log('✅ Checkbox checked');
 
-    // 3. Cek file wajib
-    console.log('📁 Step 3: Checking required files...');
     const required = [
-      { key: 'ijazahSD', name: 'Ijazah SD/MI', ref: ijazahRef },
-      { key: 'skhu', name: 'SKHU/SKL', ref: skhuRef },
-      { key: 'aktaKelahiran', name: 'Akta Kelahiran', ref: aktaRef },
-      { key: 'kartuKeluarga', name: 'Kartu Keluarga', ref: kkRef },
-      { key: 'pasFoto', name: 'Pas Foto', ref: fotoRef },
-      { key: 'ktpOrangTua', name: 'KTP Orang Tua/Wali', ref: ktpRef },
+      { key: 'ijazahSD', name: 'Ijazah SD/MI' },
+      { key: 'skhu', name: 'SKHU/SKL' },
+      { key: 'aktaKelahiran', name: 'Akta Kelahiran' },
+      { key: 'kartuKeluarga', name: 'Kartu Keluarga' },
+      { key: 'pasFoto', name: 'Pas Foto' },
+      { key: 'ktpOrangTua', name: 'KTP Orang Tua/Wali' },
     ];
 
-    // Cek menggunakan fileList (state yang menyimpan objek File)
     const missing = required
-      .filter(item => {
-        const hasFile = fileList[item.key] instanceof File;
-        console.log(`  Checking ${item.key}:`, hasFile ? '✅' : '❌');
-        return !hasFile;
-      })
+      .filter(item => !(fileList[item.key] instanceof File))
       .map(item => item.name);
 
     if (missing.length > 0) {
@@ -214,18 +404,10 @@ const Dokumen = () => {
       alert(errorMessage);
       return;
     }
-    console.log('✅ All files uploaded');
 
-    // 4. Ambil data dari localStorage dan VALIDASI
-    console.log('📦 Step 4: Getting data from localStorage...');
-    const dataSiswaStr = localStorage.getItem('dataSiswa');
-    const dataOrangTuaStr = localStorage.getItem('dataOrangTua');
-    const dataTambahanStr = localStorage.getItem('dataTambahan');
-
-    console.log('📦 Data dari localStorage:');
-    console.log('dataSiswa:', dataSiswaStr);
-    console.log('dataOrangTua:', dataOrangTuaStr);
-    console.log('dataTambahan:', dataTambahanStr);
+    const dataSiswaStr = localStorage.getItem(`dataSiswa_user_${session.user.id}`);
+    const dataOrangTuaStr = localStorage.getItem(`dataOrangTua_user_${session.user.id}`);
+    const dataTambahanStr = localStorage.getItem(`dataTambahan_user_${session.user.id}`);
 
     if (!dataSiswaStr || !dataOrangTuaStr || !dataTambahanStr) {
       const errorMessage = 'Mohon lengkapi semua form pendaftaran terlebih dahulu!';
@@ -234,7 +416,6 @@ const Dokumen = () => {
       return;
     }
 
-    // Validasi JSON
     try {
       JSON.parse(dataSiswaStr);
       JSON.parse(dataOrangTuaStr);
@@ -243,55 +424,34 @@ const Dokumen = () => {
       const errorMessage = 'Data form tidak valid. Mohon isi ulang form pendaftaran.';
       setError(errorMessage);
       alert(errorMessage);
-      console.error('JSON parse error:', err);
       return;
     }
-    console.log('✅ Data from localStorage valid');
 
-    // 5. Konfirmasi
-    console.log('❓ Step 5: Confirming with user...');
     const confirm = window.confirm(
       '⚠️ Pastikan semua data sudah benar!\n\nSetelah dikirim, data tidak dapat diubah.\n\nKirim pendaftaran sekarang?'
     );
-    if (!confirm) {
-      console.log('❌ User cancelled');
-      return;
-    }
-    console.log('✅ User confirmed');
+    if (!confirm) return;
 
     try {
       setIsSubmitting(true);
-      console.log('📤 Step 6: Sending data to API...');
 
-      // 6. Buat FormData
       const fd = new FormData();
-
-      // Append FILES dari fileList
       fd.append('ijazahSD', fileList.ijazahSD!);
       fd.append('skhu', fileList.skhu!);
       fd.append('aktaKelahiran', fileList.aktaKelahiran!);
       fd.append('kartuKeluarga', fileList.kartuKeluarga!);
       fd.append('pasFoto', fileList.pasFoto!);
       fd.append('ktpOrangTua', fileList.ktpOrangTua!);
-
-      // Append JSON DATA as STRING
       fd.append('dataSiswa', dataSiswaStr);
       fd.append('dataOrangTua', dataOrangTuaStr);
       fd.append('dataTambahan', dataTambahanStr);
 
-      console.log('📤 FormData created, sending to /api/pendaftaran/submit...');
-
-      // 7. Kirim ke API
       const res = await fetch('/api/pendaftaran/submit', {
         method: 'POST',
         body: fd,
-        // JANGAN set Content-Type header, biarkan browser set otomatis
       });
 
-      console.log('📥 Response status:', res.status);
-
       const result = await res.json();
-      console.log('📥 Response data:', result);
 
       if (!result.success) {
         const errorMessage = result.message || 'Gagal mengirim pendaftaran';
@@ -300,20 +460,32 @@ const Dokumen = () => {
         return;
       }
 
-      // 8. Sukses!
-      console.log('✅ Registration successful!');
+      // ✅ SUKSES - Set data untuk download PDF dan read-only mode
+      const pendaftaranData: PendaftaranBerhasilData = {
+        noPendaftaran: result.data.noPendaftaran,
+        dataSiswa: JSON.parse(dataSiswaStr),
+        dataOrangTua: JSON.parse(dataOrangTuaStr),
+        dataTambahan: JSON.parse(dataTambahanStr),
+        tanggalDaftar: new Date().toISOString(),
+      };
+      
+      setPendaftaranBerhasil(pendaftaranData);
+      setIsReadOnly(true);
+      setStatusInfo({
+        noPendaftaran: result.data.noPendaftaran,
+        status: 'PENDING'
+      });
+
       alert(
-        `✅ Pendaftaran berhasil!\n\nNomor Pendaftaran: ${result.data.noPendaftaran}\n\nSimpan nomor ini untuk cek status pendaftaran.`
+        `✅ Pendaftaran berhasil!\n\nNomor Pendaftaran: ${result.data.noPendaftaran}\n\nAnda bisa mengunduh formulir pendaftaran sekarang.`
       );
 
-      // 9. Hapus localStorage
-      localStorage.removeItem('dataSiswa');
-      localStorage.removeItem('dataOrangTua');
-      localStorage.removeItem('dataTambahan');
-      localStorage.removeItem('dataDokumen');
+      // Hapus localStorage draft
+      localStorage.removeItem(`dataSiswa_user_${session.user.id}`);
+      localStorage.removeItem(`dataOrangTua_user_${session.user.id}`);
+      localStorage.removeItem(`dataTambahan_user_${session.user.id}`);
+      localStorage.removeItem(`dataDokumen_user_${session.user.id}`);
 
-      // 10. Redirect
-      window.location.href = '/pendaftaran/berhasil';
     } catch (err) {
       console.error('❌ Error:', err);
       const errorMessage = 'Terjadi kesalahan jaringan. Mohon coba lagi.';
@@ -325,140 +497,99 @@ const Dokumen = () => {
   };
 
   // ==============================
-  // Komponen Upload (Child)
+  // HANDLE DOWNLOAD FORMULIR
   // ==============================
-  const DocumentUploadField = memo(
-    forwardRef<HTMLInputElement, DocumentUploadFieldProps>(
-      ({ label, field, currentFile, onFileChange, inputRef }, ref) => {
-        const [dragActive, setDragActive] = useState(false);
+  const handleDownloadFormulir = () => {
+    if (!pendaftaranBerhasil) {
+      alert('Data pendaftaran tidak tersedia!');
+      return;
+    }
 
-        const handleDrag = (e: React.DragEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          if (e.type === "dragenter" || e.type === "dragover") {
-            setDragActive(true);
-          } else if (e.type === "dragleave") {
-            setDragActive(false);
-          }
-        };
+    try {
+      generateFormulirPDF(pendaftaranBerhasil);
+      alert('✅ Formulir berhasil diunduh!');
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('❌ Gagal membuat PDF. Silakan coba lagi.');
+    }
+  };
 
-        const handleDrop = (e: React.DragEvent) => {
-          e.preventDefault();
-          e.stopPropagation();
-          setDragActive(false);
-          
-          if (e.dataTransfer.files && e.dataTransfer.files[0]) {
-            onFileChange(field, e.dataTransfer.files[0]);
-          }
-        };
-
-        const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-          e.preventDefault();
-          if (e.target.files && e.target.files[0]) {
-            onFileChange(field, e.target.files[0]);
-          }
-        };
-
-        const handleButtonClick = () => {
-          inputRef.current?.click();
-        };
-
-        const handleRemoveFile = () => {
-          onFileChange(field, null);
-          if (inputRef.current) {
-            inputRef.current.value = '';
-          }
-        };
-
-        return (
-          <div className={`border-2 ${dragActive ? 'border-green-500 bg-green-50' : 'border-gray-300'} rounded-lg p-4 mb-4 transition-colors`}>
-            <h3 className="font-medium text-gray-800 mb-3">{label} <span className="text-red-500">*</span></h3>
-            
-            <div 
-              className="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center"
-              onDragEnter={handleDrag}
-              onDragLeave={handleDrag}
-              onDragOver={handleDrag}
-              onDrop={handleDrop}
-            >
-              {currentFile.fileName ? (
-                <div className="space-y-3">
-                  <div className="flex items-center justify-center space-x-2 text-green-600">
-                    <FileText className="w-5 h-5" />
-                    <span className="font-medium">{currentFile.fileName}</span>
-                  </div>
-                  <div className="flex justify-center space-x-2">
-                    <button
-                      type="button"
-                      onClick={handleButtonClick}
-                      className="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded"
-                    >
-                      Ganti File
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleRemoveFile}
-                      className="bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded"
-                    >
-                      Hapus
-                    </button>
-                  </div>
-                </div>
-              ) : (
-                <div className="space-y-3">
-                  <Upload className="w-10 h-10 text-gray-400 mx-auto" />
-                  <p className="text-gray-500">Drag & drop file di sini atau</p>
-                  <button
-                    type="button"
-                    onClick={handleButtonClick}
-                    className="bg-green-600 hover:bg-green-700 text-white font-semibold px-4 py-2 rounded"
-                  >
-                    Pilih File
-                  </button>
-                </div>
-              )}
-            </div>
-            
-            <input
-              ref={inputRef}
-              type="file"
-              accept=".pdf,.jpg,.jpeg,.png"
-              onChange={handleChange}
-              className="hidden"
-            />
-            
-            <p className="text-xs text-gray-500 mt-2">
-              Format: PDF, JPG, PNG (Max. 2MB)
-            </p>
-          </div>
-        );
-      }
-    )
-  );
+  if (loading) {
+    return (
+      <div className="flex justify-center items-center py-12">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-700"></div>
+      </div>
+    );
+  }
 
   // ==============================
-  // Render Page
+  // RENDER
   // ==============================
   return (
     <div className="w-full">
-      <div className="bg-green-100 rounded-lg p-4 mb-6 flex items-center">
-        <Upload className="w-6 h-6 text-green-700 mr-3" />
-        <h2 className="text-xl font-bold text-green-800">DOKUMEN YANG DILAMPIRKAN</h2>
+      {/* HEADER */}
+      <div className={`${isReadOnly ? 'bg-gray-100' : 'bg-green-100'} rounded-lg p-4 mb-6 flex items-center justify-between`}>
+        <div className="flex items-center">
+          {isReadOnly ? <Lock className="w-6 h-6 text-gray-700 mr-3" /> : <Upload className="w-6 h-6 text-green-700 mr-3" />}
+          <h2 className={`text-xl font-bold ${isReadOnly ? 'text-gray-800' : 'text-green-800'}`}>
+            DOKUMEN YANG DILAMPIRKAN
+          </h2>
+        </div>
+        {isReadOnly && (
+          <div className="flex items-center space-x-2 bg-white px-4 py-2 rounded-lg shadow">
+            <CheckCircle className="w-5 h-5 text-green-600" />
+            <span className="text-sm font-semibold text-gray-700">Terkunci</span>
+          </div>
+        )}
       </div>
 
+      {/* ERROR MESSAGE */}
       {error && (
         <div className="bg-red-50 border-l-4 border-red-500 p-4 mb-6">
-          <p className="text-red-700">{error}</p>
+          <p className="text-red-700 whitespace-pre-line">{error}</p>
         </div>
       )}
 
-      <div className="bg-yellow-50 border-l-4 border-yellow-600 p-4 mb-6">
-        <p className="text-yellow-800 font-medium">
-          ⚠️ File tidak disimpan permanen di browser. Harap upload ulang sebelum klik{' '}
-          <strong>Kirim Pendaftaran</strong>.
-        </p>
-      </div>
+      {/* STATUS INFO + TOMBOL DOWNLOAD */}
+      {isReadOnly && statusInfo && (
+        <div className="bg-green-50 border-l-4 border-green-600 p-4 mb-6">
+          <div className="flex items-start space-x-3">
+            <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+            <div className="flex-1">
+              <p className="font-semibold text-green-800 mb-1">✅ Data Pendaftaran Telah Dikirim</p>
+              <p className="text-green-700 text-sm mb-3">
+                No. Pendaftaran: <strong>{statusInfo.noPendaftaran}</strong>
+              </p>
+              <p className="text-green-600 text-xs mb-4 italic">
+                Dokumen di bawah ini sudah diupload dan tidak dapat diubah.
+              </p>
+              
+              {/* TOMBOL DOWNLOAD */}
+              {pendaftaranBerhasil && (
+                <button
+                  onClick={handleDownloadFormulir}
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 transition-all transform hover:scale-105"
+                >
+                  <Download className="w-5 h-5" />
+                  <span>Download Formulir Pendaftaran (PDF)</span>
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+      )}
 
+      {/* WARNING - FILE TIDAK PERMANEN */}
+      {!isReadOnly && (
+        <div className="bg-yellow-50 border-l-4 border-yellow-600 p-4 mb-6">
+          <p className="text-yellow-800 font-medium">
+            ⚠️ File tidak disimpan permanen di browser. Harap upload ulang sebelum klik{' '}
+            <strong>Kirim Pendaftaran</strong>.
+          </p>
+        </div>
+      )}
+
+      {/* FORM UPLOAD DOKUMEN */}
       <div className="bg-white rounded-lg shadow-sm p-6">
         <DocumentUploadField
           label="Fotokopi Ijazah SD/MI yang dilegalisir"
@@ -466,6 +597,8 @@ const Dokumen = () => {
           inputRef={ijazahRef}
           currentFile={formData.ijazahSD}
           onFileChange={handleFileChange}
+          isReadOnly={isReadOnly}
+          uploadedFileName={statusInfo?.dokumen?.fotoIjazah ? 'Ijazah_SD.pdf' : undefined}
         />
 
         <DocumentUploadField
@@ -474,6 +607,8 @@ const Dokumen = () => {
           inputRef={skhuRef}
           currentFile={formData.skhu}
           onFileChange={handleFileChange}
+          isReadOnly={isReadOnly}
+          uploadedFileName={statusInfo?.dokumen?.fotoSKHU ? 'SKHU.pdf' : undefined}
         />
 
         <DocumentUploadField
@@ -482,6 +617,8 @@ const Dokumen = () => {
           inputRef={aktaRef}
           currentFile={formData.aktaKelahiran}
           onFileChange={handleFileChange}
+          isReadOnly={isReadOnly}
+          uploadedFileName={statusInfo?.dokumen?.fotoAktaKelahiran ? 'Akta_Kelahiran.pdf' : undefined}
         />
 
         <DocumentUploadField
@@ -490,14 +627,18 @@ const Dokumen = () => {
           inputRef={kkRef}
           currentFile={formData.kartuKeluarga}
           onFileChange={handleFileChange}
+          isReadOnly={isReadOnly}
+          uploadedFileName={statusInfo?.dokumen?.fotoKartuKeluarga ? 'Kartu_Keluarga.pdf' : undefined}
         />
 
         <DocumentUploadField
-          label="Pas Foto 3×4"
+          label="Pas Foto 3×4 (3 lembar)"
           field="pasFoto"
           inputRef={fotoRef}
           currentFile={formData.pasFoto}
           onFileChange={handleFileChange}
+          isReadOnly={isReadOnly}
+          uploadedFileName={statusInfo?.dokumen?.pasFoto ? 'Pas_Foto.jpg' : undefined}
         />
 
         <DocumentUploadField
@@ -506,16 +647,18 @@ const Dokumen = () => {
           inputRef={ktpRef}
           currentFile={formData.ktpOrangTua}
           onFileChange={handleFileChange}
+          isReadOnly={isReadOnly}
+          uploadedFileName={statusInfo?.dokumen?.fotoKTPOrangTua ? 'KTP_Orang_Tua.pdf' : undefined}
         />
 
-        {/* ================== PERNYATAAN ================== */}
+        {/* PERNYATAAN */}
         <div className="mt-8 mb-6">
           <h3 className="text-lg font-bold text-green-800 mb-4">PERNYATAAN</h3>
 
-          <div className="bg-green-50 border-l-4 border-green-600 p-4 mb-4">
+          <div className={`${isReadOnly ? 'bg-gray-100' : 'bg-green-50'} border-l-4 border-green-600 p-4 mb-4`}>
             <p className="text-gray-700 italic">
               "Dengan ini kami menyatakan bahwa data yang kami isikan di atas benar adanya,
-              dan kami bersedia mematuhi seluruh peraturan yang berlaku."
+              dan kami bersedia mematuhi seluruh peraturan yang berlaku di MTsS Koto Laweh Puncak Alai."
             </p>
           </div>
 
@@ -525,35 +668,47 @@ const Dokumen = () => {
               id="pernyataan"
               checked={formData.pernyataanSetuju}
               onChange={handleCheckboxChange}
-              className="mt-1 w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500"
+              disabled={isReadOnly}
+              className={`mt-1 w-5 h-5 text-green-600 border-gray-300 rounded focus:ring-green-500 ${
+                isReadOnly ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+              }`}
             />
-            <label htmlFor="pernyataan" className="text-gray-700 cursor-pointer">
-              Saya menyetujui pernyataan di atas. <span className="text-red-500">*</span>
+            <label htmlFor="pernyataan" className={`text-gray-700 ${isReadOnly ? 'cursor-not-allowed' : 'cursor-pointer'}`}>
+              Saya menyetujui pernyataan di atas. {!isReadOnly && <span className="text-red-500">*</span>}
             </label>
           </div>
         </div>
 
-        {/* ================== ACTION BUTTONS ================== */}
-        <div className="flex justify-end space-x-4 mt-8">
-          <button
-            type="button"
-            onClick={handleSimpanDraft}
-            className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-8 py-3 rounded-lg shadow-lg flex items-center space-x-2"
-          >
-            <FileText className="w-5 h-5" />
-            <span>Simpan Draft</span>
-          </button>
+        {/* ACTION BUTTONS */}
+        {!isReadOnly ? (
+          <div className="flex flex-col sm:flex-row justify-end space-y-3 sm:space-y-0 sm:space-x-4 mt-8">
+            <button
+              type="button"
+              onClick={handleSimpanDraft}
+              className="bg-yellow-500 hover:bg-yellow-600 text-white font-bold px-8 py-3 rounded-lg shadow-lg flex items-center justify-center space-x-2 transition-all"
+            >
+              <FileText className="w-5 h-5" />
+              <span>Simpan Draft</span>
+            </button>
 
-          <button
-            type="button"
-            onClick={handleKirimPendaftaran}
-            disabled={isSubmitting}
-            className="bg-green-700 hover:bg-green-800 text-white font-bold px-8 py-3 rounded-lg shadow-lg flex items-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            <Send className="w-5 h-5" />
-            <span>{isSubmitting ? 'Mengirim...' : 'Kirim Pendaftaran'}</span>
-          </button>
-        </div>
+            <button
+              type="button"
+              onClick={handleKirimPendaftaran}
+              disabled={isSubmitting}
+              className="bg-green-700 hover:bg-green-800 text-white font-bold px-8 py-3 rounded-lg shadow-lg flex items-center justify-center space-x-2 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
+            >
+              <Send className="w-5 h-5" />
+              <span>{isSubmitting ? 'Mengirim...' : 'Kirim Pendaftaran'}</span>
+            </button>
+          </div>
+        ) : (
+          <div className="mt-8 flex justify-center">
+            <div className="bg-gray-100 border-2 border-gray-300 rounded-lg px-6 py-3 flex items-center space-x-2">
+              <Lock className="w-5 h-5 text-gray-600" />
+              <span className="text-gray-700 font-medium">Data Terkunci - Tidak Dapat Diubah</span>
+            </div>
+          </div>
+        )}
       </div>
     </div>
   );

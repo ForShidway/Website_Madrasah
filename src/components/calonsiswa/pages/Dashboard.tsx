@@ -5,24 +5,54 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   User, Users, FileText, Upload, CheckCircle, AlertCircle, Clock, ArrowRight,
-  GraduationCap, Calendar, Phone, Mail, MapPin, TrendingUp, Info, Award, Edit, ChevronRight
+  GraduationCap, Calendar, Phone, Mail, MapPin, TrendingUp, Info, Award, ChevronRight, Download
 } from 'lucide-react';
 import { motion } from 'framer-motion';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { generateFormulirPDF } from '@/src/lib/pdfGenerator';
 
-// Helper: baca data dari localStorage dengan aman
-const getStoredData = (key: string, fallback: any) => {
-  if (typeof window === 'undefined') return fallback;
+// ===== HELPER FUNCTIONS =====
+const getStoredData = (key: string, userId: string | null, fallback: any) => {
+  if (typeof window === 'undefined' || !userId) return fallback;
   try {
-    const item = localStorage.getItem(key);
+    const item = localStorage.getItem(`${key}_user_${userId}`);
     return item ? JSON.parse(item) : fallback;
   } catch {
     return fallback;
   }
 };
 
-// Interface untuk data siswa
+// ===== VALIDASI FUNCTIONS =====
+const isDataSiswaComplete = (data: any): boolean => {
+  if (!data) return false;
+  const required = ['namaLengkap', 'jenisKelamin', 'tempatLahir', 'tanggalLahir', 'agama', 
+    'alamatLengkap', 'desaNagari', 'kecamatan', 'kabupatenKota', 'nomorHpAktif', 'asalSekolah', 'tahunLulus'];
+  return required.every(field => data[field] && data[field].toString().trim() !== '');
+};
+
+const isDataOrangTuaComplete = (data: any): boolean => {
+  if (!data) return false;
+  const ayahOK = data.ayah?.namaLengkap?.trim() && data.ayah?.pekerjaan?.trim() && 
+    data.ayah?.pendidikanTerakhir?.trim() && data.ayah?.noHp?.trim() && data.ayah?.alamatLengkap?.trim();
+  const ibuOK = data.ibu?.namaLengkap?.trim() && data.ibu?.pekerjaan?.trim() && 
+    data.ibu?.pendidikanTerakhir?.trim() && data.ibu?.noHp?.trim() && data.ibu?.alamatLengkap?.trim();
+  return !!(ayahOK && ibuOK);
+};
+
+const isDataTambahanComplete = (data: any): boolean => {
+  if (!data) return false;
+  return !!(data.tinggalBersama?.trim() && data.jarakRumahKeMadrasah?.trim() && data.transportasiKeMadrasah?.trim());
+};
+
+const isDokumenComplete = (data: any): boolean => {
+  if (!data) return false;
+  const docs = ['ijazahSD', 'skhu', 'aktaKelahiran', 'kartuKeluarga', 'pasFoto', 'ktpOrangTua'];
+  const allDocsOK = docs.every(doc => data[doc]?.fileName?.trim());
+  return allDocsOK && data.pernyataanSetuju === true;
+};
+
+// ===== INTERFACES =====
 interface FormData {
   namaLengkap: string;
   jenisKelamin: string;
@@ -42,27 +72,9 @@ interface FormData {
 }
 
 interface DataOrangTua {
-  ayah: {
-    namaLengkap: string;
-    pekerjaan: string;
-    pendidikanTerakhir: string;
-    noHp: string;
-    alamatLengkap: string;
-  };
-  ibu: {
-    namaLengkap: string;
-    pekerjaan: string;
-    pendidikanTerakhir: string;
-    noHp: string;
-    alamatLengkap: string;
-  };
-  wali: {
-    namaLengkap: string;
-    pekerjaan: string;
-    pendidikanTerakhir: string;
-    noHp: string;
-    alamatLengkap: string;
-  };
+  ayah: { namaLengkap: string; pekerjaan: string; pendidikanTerakhir: string; noHp: string; alamatLengkap: string; };
+  ibu: { namaLengkap: string; pekerjaan: string; pendidikanTerakhir: string; noHp: string; alamatLengkap: string; };
+  wali: { namaLengkap: string; pekerjaan: string; pendidikanTerakhir: string; noHp: string; alamatLengkap: string; };
 }
 
 interface DataTambahan {
@@ -88,76 +100,90 @@ export default function DashboardCalonSiswa() {
   const { data: session } = useSession();
   const [ppdbStatus, setPpdbStatus] = useState<'DIBUKA' | 'DITUTUP' | null>(null);
   const [loading, setLoading] = useState(true);
+  const [statusPendaftaran, setStatusPendaftaran] = useState<any>(null);
 
-  // Data dari localStorage
-  const dataSiswa = getStoredData('dataSiswa', null) as FormData | null;
-  const dataOrangTua = getStoredData('dataOrangTua', null) as DataOrangTua | null;
-  const dataTambahan = getStoredData('dataTambahan', null) as DataTambahan | null;
-  const dataDokumen = getStoredData('dataDokumen', null) as DokumenData | null;
+  const userId = session?.user?.id || null;
 
-  // Hitung progress (4 langkah utama)
+  // Data dari localStorage dengan user ID
+  const dataSiswa = getStoredData('dataSiswa', userId, null) as FormData | null;
+  const dataOrangTua = getStoredData('dataOrangTua', userId, null) as DataOrangTua | null;
+  const dataTambahan = getStoredData('dataTambahan', userId, null) as DataTambahan | null;
+  const dataDokumen = getStoredData('dataDokumen', userId, null) as DokumenData | null;
+
+  // ===== CEK KELENGKAPAN SETIAP FORM =====
+  const isStep1Complete = isDataSiswaComplete(dataSiswa);
+  const isStep2Complete = isDataOrangTuaComplete(dataOrangTua);
+  const isStep3Complete = isDataTambahanComplete(dataTambahan);
+  const isStep4Complete = isDokumenComplete(dataDokumen);
+
+  // ===== HITUNG PROGRESS =====
   const progressSteps = [
-    { key: 'dataSiswa', label: 'Data Siswa', path: '/calonsiswa/data-siswa' },
-    { key: 'dataOrangTua', label: 'Data Orang Tua', path: '/calonsiswa/data-orang-tua' },
-    { key: 'dataTambahan', label: 'Data Tambahan', path: '/calonsiswa/data-tambahan' },
-    { key: 'dokumen', label: 'Dokumen', path: '/calonsiswa/dokumen' },
+    { key: 'dataSiswa', label: 'Data Siswa', path: '/calonsiswa/pendaftaran/data-siswa', complete: isStep1Complete },
+    { key: 'dataOrangTua', label: 'Data Orang Tua', path: '/calonsiswa/pendaftaran/data-orangtua', complete: isStep2Complete },
+    { key: 'dataTambahan', label: 'Data Tambahan', path: '/calonsiswa/pendaftaran/data-tambahan', complete: isStep3Complete },
+    { key: 'dokumen', label: 'Dokumen', path: '/calonsiswa/pendaftaran/dokumen', complete: isStep4Complete },
   ];
 
-  const completedSteps = progressSteps.filter(step => {
-    if (step.key === 'dokumen') {
-      return dataDokumen && Object.values(dataDokumen).some((v: any) => v?.fileName);
+  const completedSteps = progressSteps.filter(step => step.complete).length;
+
+  // Progress: 0-90% untuk form, 100% jika sudah submit
+  let progressPercent = 0;
+  if (statusPendaftaran) {
+    progressPercent = 100; // Sudah submit
+  } else if (completedSteps === 4) {
+    progressPercent = 90; // Semua form lengkap tapi belum submit
+  } else {
+    progressPercent = (completedSteps / 4) * 90; // Max 90% sebelum submit
+  }
+
+  // Fungsi download formulir
+  const handleDownloadFormulir = () => {
+    if (!statusPendaftaran) {
+      alert('Data pendaftaran tidak tersedia!');
+      return;
     }
-    return !!getStoredData(step.key, null);
-  }).length;
 
-  const progressPercent = (completedSteps / progressSteps.length) * 100;
+    const formulirData = {
+      noPendaftaran: statusPendaftaran.noPendaftaran,
+      tanggalDaftar: statusPendaftaran.createdAt,
+      dataSiswa: statusPendaftaran.dataSiswa,
+      dataOrangTua: statusPendaftaran.dataOrangTua,
+      dataTambahan: statusPendaftaran.dataTambahan,
+    };
 
-  // Fungsi untuk mendapatkan persentase kelengkapan
-  const getCompletionPercentage = () => {
-    return Math.round(progressPercent);
+    try {
+      generateFormulirPDF(formulirData);
+      alert('✅ Formulir berhasil diunduh!');
+    } catch (error) {
+      console.error('Error generating PDF:', error);
+      alert('❌ Gagal membuat PDF. Silakan coba lagi.');
+    }
   };
-
-  // Fungsi untuk mendapatkan warna progress bar
-  const getProgressColor = () => {
-    const percentage = getCompletionPercentage();
-    if (percentage === 100) return 'bg-green-500';
-    if (percentage >= 75) return 'bg-blue-500';
-    if (percentage >= 50) return 'bg-yellow-500';
-    return 'bg-red-500';
-  };
-
-  // Status pengisian
-  const getStatus = (filled: boolean) => filled ? 'Selesai' : 'Belum Diisi';
-
-  const getStatusColor = (filled: boolean) => 
-    filled ? 'text-green-600 bg-green-50' : 'text-amber-600 bg-amber-50';
-
-  const getIcon = (filled: boolean) => 
-    filled ? <CheckCircle className="w-5 h-5" /> : <AlertCircle className="w-5 h-5" />;
-
-  // Cek apakah semua data sudah lengkap
-  const isComplete = progressPercent === 100;
 
   useEffect(() => {
-    // Fetch PPDB status
-    const fetchStatus = async () => {
+    const fetchData = async () => {
       try {
-        const res = await fetch('/api/ppdb-settings');
-        const data = await res.json();
-        if (data.success) {
-          setPpdbStatus(data.status);
-        } else {
-          setPpdbStatus('DITUTUP');
+        const ppdbRes = await fetch('/api/ppdb-settings');
+        const ppdbData = await ppdbRes.json();
+        setPpdbStatus(ppdbData.success ? ppdbData.status : 'DITUTUP');
+
+        const statusRes = await fetch('/api/pendaftaran/status');
+        const statusData = await statusRes.json();
+        if (statusData.success && statusData.sudahDaftar) {
+          setStatusPendaftaran(statusData.data);
         }
       } catch (e) {
+        console.error('Error fetching data:', e);
         setPpdbStatus('DITUTUP');
       } finally {
         setLoading(false);
       }
     };
     
-    fetchStatus();
-  }, []);
+    if (userId) {
+      fetchData();
+    }
+  }, [userId]);
 
   if (loading) {
     return (
@@ -211,6 +237,31 @@ export default function DashboardCalonSiswa() {
         </p>
       </motion.section>
 
+      {/* Status Pendaftaran (Jika Sudah Submit) */}
+      {statusPendaftaran && (
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          className="bg-green-50 border-l-4 border-green-600 p-6 rounded-lg mb-8"
+        >
+          <div className="flex items-start space-x-3">
+            <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
+            <div>
+              <p className="font-semibold text-green-800 text-lg">🎉 Selamat! Pendaftaran Anda telah berhasil dikirim dan sedang diproses.</p>
+              <p className="text-sm text-green-700 mt-1">
+                No. Pendaftaran: <strong>{statusPendaftaran.noPendaftaran}</strong>
+              </p>
+              <p className="text-sm text-green-700">
+                Status: <strong className={`${
+                  statusPendaftaran.status === 'DITERIMA' ? 'text-green-600' :
+                  statusPendaftaran.status === 'DITOLAK' ? 'text-red-600' : 'text-yellow-600'
+                }`}>{statusPendaftaran.status}</strong>
+              </p>
+            </div>
+          </div>
+        </motion.div>
+      )}
+
       {/* Progress Overview dengan Grafik Premium */}
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
@@ -223,10 +274,12 @@ export default function DashboardCalonSiswa() {
           <div className="text-center">
             <div className="relative w-48 h-48 mx-auto">
               <svg className="w-48 h-48 transform -rotate-90">
+                {/* Background circle */}
                 <circle cx="96" cy="96" r="88" stroke="#e5e7eb" strokeWidth="12" fill="none" />
+                {/* Progress circle - HIJAU PENUH jika 100% */}
                 <circle
                   cx="96" cy="96" r="88"
-                  stroke={progressPercent === 100 ? '#10b981' : '#3b82f6'}
+                  stroke={progressPercent === 100 ? '#10b981' : progressPercent >= 90 ? '#eab308' : '#3b82f6'}
                   strokeWidth="12" fill="none"
                   strokeDasharray={`${2.83 * progressPercent} 283`}
                   className="transition-all duration-1000"
@@ -234,7 +287,12 @@ export default function DashboardCalonSiswa() {
               </svg>
               <div className="absolute inset-0 flex items-center justify-center">
                 <div>
-                  <p className="text-5xl font-bold text-gray-800">{Math.round(progressPercent)}%</p>
+                  <p className={`text-5xl font-bold ${
+                    progressPercent === 100 ? 'text-green-600' : 
+                    progressPercent >= 90 ? 'text-yellow-600' : 'text-blue-600'
+                  }`}>
+                    {Math.round(progressPercent)}%
+                  </p>
                   <p className="text-sm text-gray-600 mt-1">Tercapai</p>
                 </div>
               </div>
@@ -249,13 +307,14 @@ export default function DashboardCalonSiswa() {
             </h2>
             <div className="space-y-4">
               {progressSteps.map((step, i) => {
-                const filled = i < completedSteps;
+                // Jika sudah submit, semua dianggap complete
+                const filled = statusPendaftaran ? true : step.complete;
                 return (
                   <div key={i} className="flex items-center gap-4">
                     <div className={`w-12 h-12 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg ${
                       filled ? 'bg-emerald-600' : 'bg-gray-300'
                     }`}>
-                      {i + 1}
+                      {filled ? <CheckCircle className="w-6 h-6" /> : i + 1}
                     </div>
                     <div className="flex-1">
                       <div className="flex items-center justify-between">
@@ -277,7 +336,9 @@ export default function DashboardCalonSiswa() {
 
         <p className="text-sm text-gray-600 mt-6 text-center">
           {progressPercent === 100 
-            ? "Selamat! Anda telah melengkapi semua data pendaftaran. Klik tombol 'Kirim Pendaftaran' untuk menyelesaikan proses."
+            ? "🎉 Selamat! Pendaftaran Anda telah berhasil dikirim dan sedang diproses."
+            : progressPercent >= 90
+            ? "⚠️ Hampir selesai! Semua form sudah lengkap. Klik tombol 'Kirim Pendaftaran' di halaman Dokumen untuk menyelesaikan."
             : `Anda telah melengkapi ${Math.round(progressPercent)}% data pendaftaran. Silakan lengkapi data yang tersisa.`
           }
         </p>
@@ -288,31 +349,31 @@ export default function DashboardCalonSiswa() {
         {[
           { 
             label: 'Data Pribadi', 
-            filled: !!dataSiswa, 
+            filled: statusPendaftaran ? true : isStep1Complete, 
             icon: User, 
             color: 'from-blue-500 to-cyan-500',
-            path: '/calonsiswa/data-siswa'
+            path: '/calonsiswa/pendaftaran/data-siswa'
           },
           { 
             label: 'Orang Tua/Wali', 
-            filled: !!(dataOrangTua?.ayah?.namaLengkap && dataOrangTua?.ibu?.namaLengkap), 
+            filled: statusPendaftaran ? true : isStep2Complete, 
             icon: Users, 
             color: 'from-purple-500 to-pink-500',
-            path: '/calonsiswa/data-orang-tua'
+            path: '/calonsiswa/pendaftaran/data-orangtua'
           },
           { 
             label: 'Data Tambahan', 
-            filled: !!dataTambahan, 
+            filled: statusPendaftaran ? true : isStep3Complete, 
             icon: FileText, 
             color: 'from-amber-500 to-orange-500',
-            path: '/calonsiswa/data-tambahan'
+            path: '/calonsiswa/pendaftaran/data-tambahan'
           },
           { 
             label: 'Dokumen', 
-            filled: dataDokumen && Object.values(dataDokumen).some((v: any) => v?.fileName), 
+            filled: statusPendaftaran ? true : isStep4Complete, 
             icon: Upload, 
             color: 'from-green-500 to-emerald-500',
-            path: '/calonsiswa/dokumen'
+            path: '/calonsiswa/pendaftaran/dokumen'
           },
         ].map((item, idx) => {
           const Icon = item.icon;
@@ -339,14 +400,47 @@ export default function DashboardCalonSiswa() {
               <p className={`text-sm mt-2 ${item.filled ? 'text-green-600' : 'text-amber-600'}`}>
                 {item.filled ? 'Sudah lengkap' : 'Perlu dilengkapi'}
               </p>
-              <Link href={item.path} className="flex items-center text-sm font-medium text-green-600 hover:text-green-700 mt-3">
-                {item.filled ? 'Lihat Data' : 'Isi Sekarang'}
-                <ChevronRight className="w-4 h-4 ml-1" />
-              </Link>
+              {!statusPendaftaran && (
+                <Link href={item.path} className="flex items-center text-sm font-medium text-green-600 hover:text-green-700 mt-3">
+                  {item.filled ? 'Lihat Data' : 'Isi Sekarang'}
+                  <ChevronRight className="w-4 h-4 ml-1" />
+                </Link>
+              )}
             </motion.div>
           );
         })}
       </div>
+
+      {/* Button Download Formulir - Tampil jika sudah submit */}
+      {statusPendaftaran && (
+        <motion.div 
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3 }}
+          className="bg-blue-50 border border-blue-200 rounded-xl p-6 mb-8"
+        >
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-start space-x-3">
+              <Download className="w-6 h-6 text-blue-600 flex-shrink-0 mt-1" />
+              <div>
+                <h3 className="font-semibold text-blue-800 text-lg">Download Formulir Pendaftaran</h3>
+                <p className="text-sm text-blue-700 mt-1">
+                  Unduh formulir pendaftaran Anda dalam format PDF untuk arsip pribadi.
+                </p>
+              </div>
+            </div>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              onClick={handleDownloadFormulir}
+              className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 whitespace-nowrap"
+            >
+              <Download className="w-5 h-5" />
+              <span>Download Formulir</span>
+            </motion.button>
+          </div>
+        </motion.div>
+      )}
 
       {/* Informasi Penting */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
@@ -368,7 +462,7 @@ export default function DashboardCalonSiswa() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-800">Jadwal Pendaftaran</h3>
-                  <p className="text-sm text-gray-600 mt-1">Pendaftaran dibuka mulai 1 Januari 2024 hingga 31 Januari 2024.</p>
+                  <p className="text-sm text-gray-600 mt-1">Pendaftaran dibuka mulai 1 Januari 2025 hingga 31 Januari 2025.</p>
                 </div>
               </div>
               <div className="flex items-start space-x-3">
@@ -386,7 +480,7 @@ export default function DashboardCalonSiswa() {
                 </div>
                 <div>
                   <h3 className="font-semibold text-gray-800">Proses Seleksi</h3>
-                  <p className="text-sm text-gray-600 mt-1">Hasil seleksi akan diumumkan pada tanggal 15 Februari 2024 melalui website dan SMS.</p>
+                  <p className="text-sm text-gray-600 mt-1">Hasil seleksi akan diumumkan pada tanggal 15 Februari 2025 melalui website dan SMS.</p>
                 </div>
               </div>
             </div>
@@ -401,7 +495,7 @@ export default function DashboardCalonSiswa() {
           <div className="space-y-3">
             <div className="flex items-center space-x-3">
               <MapPin className="w-4 h-4 text-gray-600" />
-              <p className="text-sm text-gray-700">Jl. Pendidikan No. 123, Puncak Alai</p>
+              <p className="text-sm text-gray-700">Koto Laweh Puncak Alai, Tanah Datar</p>
             </div>
             <div className="flex items-center space-x-3">
               <Phone className="w-4 h-4 text-gray-600" />
@@ -419,24 +513,24 @@ export default function DashboardCalonSiswa() {
         </div>
       </div>
 
-      {/* Action Button */}
-      {progressPercent === 100 && ppdbStatus === 'DIBUKA' && (
+      {/* Action Button - Tampil saat 90% (belum submit) */}
+      {progressPercent >= 90 && progressPercent < 100 && ppdbStatus === 'DIBUKA' && (
         <motion.div 
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.5 }}
-          className="bg-green-50 border-l-4 border-green-500 p-6 rounded-lg"
+          className="bg-yellow-50 border-l-4 border-yellow-500 p-6 rounded-lg"
         >
           <div className="flex flex-col md:flex-row items-center justify-between">
             <div className="mb-4 md:mb-0">
-              <h3 className="font-semibold text-green-800 text-lg">Siap Mengirim Pendaftaran!</h3>
-              <p className="text-sm text-green-700 mt-1">Semua data telah lengkap. Klik tombol di bawah untuk mengirim pendaftaran Anda.</p>
+              <h3 className="font-semibold text-yellow-800 text-lg">⚠️ Hampir Selesai!</h3>
+              <p className="text-sm text-yellow-700 mt-1">Semua form telah lengkap. Klik tombol di samping untuk mengirim pendaftaran Anda.</p>
             </div>
-            <Link href="/calonsiswa/dokumen">
+            <Link href="/calonsiswa/pendaftaran/dokumen">
               <motion.button
                 whileHover={{ scale: 1.05 }}
                 whileTap={{ scale: 0.95 }}
-                className="bg-green-600 hover:bg-green-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2"
+                className="bg-yellow-600 hover:bg-yellow-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2"
               >
                 <span>Kirim Pendaftaran</span>
                 <ArrowRight className="w-4 h-4" />

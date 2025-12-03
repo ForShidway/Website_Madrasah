@@ -85,8 +85,6 @@ const AdminSidebar = ({
     }
   ];
 
-  
-
   useEffect(() => {
     const initial: Record<string, boolean> = {};
     menuItems.forEach(item => {
@@ -115,20 +113,17 @@ const AdminSidebar = ({
     onClose?.();
   };
 
-  
-
   return (
     <aside
-      className={`bg-white border-r border-emerald-100 fixed left-0 top-16 bottom-0 overflow-y-auto transition-all duration-300 z-40 ${
+      className={`bg-white border-r border-emerald-100 fixed left-0 top-16 bottom-0 overflow-y-auto overflow-x-hidden transition-all duration-300 z-40 ${
         isCollapsed ? 'w-20' : 'w-56'
       } ${
         isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
-        style={{
+      style={{
         background: 'linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%)',
         borderRight: '1px solid #86efac',
       }}
-
     >
       <div className="p-4">
         {/* Mobile Close Button */}
@@ -150,28 +145,26 @@ const AdminSidebar = ({
                 {/* Main Menu Button */}
                 <button
                   onClick={() => handleMenuClick(item.id, item.path, !!item.subMenu)}
-                  className={`w-full flex items-center justify-between px-5 py-3.5 rounded-xl transition-all duration-300 group relative ${
+                  className={`w-full flex items-center justify-between rounded-xl transition-all duration-300 group relative ${
+                    isCollapsed ? 'px-3 py-3.5 justify-center' : 'px-5 py-3.5'
+                  } ${
                     active
                       ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/20'
-                      : 'text-gray-700 hover:bg-emerald-50'
+                      : 'text-gray-700 hover:bg-emerald-50 hover:shadow-md active:scale-95'
                   }`}
                 >
                   {/* Icon + Label Container */}
-                  <div className="flex items-center gap-4 flex-1">
+                  <div className={`flex items-center gap-4 ${isCollapsed ? 'justify-center' : 'flex-1'}`}>
                     <span className={`flex-shrink-0 ${active ? 'text-white' : 'text-emerald-600'}`}>
                       {item.icon}
                     </span>
 
                     {/* Label with smooth slide-in animation */}
-                    <span
-                      className={`font-medium text-sm whitespace-nowrap transition-all duration-500 ease-in-out ${
-                        isCollapsed
-                          ? '-translate-x-10 opacity-0'
-                          : 'translate-x-0 opacity-100'
-                      }`}
-                    >
-                      {item.label}
-                    </span>
+                    {!isCollapsed && (
+                      <span className="font-medium text-sm whitespace-nowrap">
+                        {item.label}
+                      </span>
+                    )}
                   </div>
 
                   {/* Chevron for submenu */}
@@ -199,10 +192,10 @@ const AdminSidebar = ({
                       <button
                         key={subItem.id}
                         onClick={() => handleSubMenuClick(subItem.path)}
-                        className={`block w-full text-left px-4 py-2.5 rounded-lg text-sm transition-colors ${
+                        className={`block w-full text-left px-4 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                           pathname.startsWith(subItem.path)
                             ? 'bg-emerald-100 text-emerald-800 font-medium'
-                            : 'text-gray-600 hover:bg-emerald-50'
+                            : 'text-gray-600 hover:bg-emerald-50 hover:shadow-sm active:scale-95'
                         }`}
                       >
                         {subItem.label}
