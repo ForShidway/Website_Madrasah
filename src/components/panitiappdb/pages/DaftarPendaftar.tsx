@@ -4,7 +4,7 @@
 
 import { useState, useEffect } from 'react';
 import { Users, Search, Eye, ChevronLeft, ChevronRight, Filter } from 'lucide-react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 
 interface Pendaftar {
   id: number;
@@ -27,10 +27,13 @@ interface PaginationData {
 
 const DaftarPendaftar = () => {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const [pendaftars, setPendaftars] = useState<Pendaftar[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
-  const [filterStatus, setFilterStatus] = useState<string>('SEMUA');
+  const [filterStatus, setFilterStatus] = useState<string>(() => {
+    return searchParams.get('status') || 'SEMUA';
+  });
   const [pagination, setPagination] = useState<PaginationData>({
     total: 0,
     page: 1,

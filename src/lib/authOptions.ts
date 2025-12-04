@@ -5,6 +5,7 @@ import GoogleProvider from "next-auth/providers/google";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
 import prisma from "@/src/lib/prisma";
 import bcrypt from "bcryptjs";
+import { getPpdbStatus } from "./ppdb-status";
 
 export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
@@ -32,6 +33,14 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Email atau password salah!");
         }
 
+        // Check if user is CALONSISWA and PPDB is closed
+        if (user.role === 'CALONSISWA') {
+          const ppdbStatus = await getPpdbStatus();
+          if (ppdbStatus === 'DITUTUP') {
+            throw new Error("Pendaftaran PPDB telah ditutup. Anda tidak dapat login saat ini.");
+          }
+        }
+        
         const isPasswordValid = await bcrypt.compare(
           credentials.password,
           user.password

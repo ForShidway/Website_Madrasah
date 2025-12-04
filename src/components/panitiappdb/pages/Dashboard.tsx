@@ -91,8 +91,8 @@ export default function DashboardPanitia() {
   const quickActions = [
     { label: 'Lihat Semua Pendaftar', path: '/panitiappdb/pendaftar', icon: Users, color: 'from-blue-500 to-cyan-600' },
     { label: 'Verifikasi Pendaftar', path: '/panitiappdb/pendaftar?status=PENDING', icon: Clock, color: 'from-amber-500 to-orange-600' },
-    { label: 'Pendaftar Diterima', path: '/panitiappdb/pendaftar/diterima', icon: UserCheck, color: 'from-emerald-500 to-green-600' },
-    { label: 'Pendaftar Ditolak', path: '/panitiappdb/pendaftar/ditolak', icon: UserX, color: 'from-red-500 to-rose-600' },
+    { label: 'Pendaftar Diterima', path: '/panitiappdb/pendaftar?status=DITERIMA', icon: UserCheck, color: 'from-emerald-500 to-green-600' },
+    { label: 'Pendaftar Ditolak', path: '/panitiappdb/pendaftar?status=DITOLAK', icon: UserX, color: 'from-red-500 to-rose-600' },
   ];
 
   return (
