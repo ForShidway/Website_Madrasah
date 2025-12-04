@@ -125,7 +125,7 @@ export async function PUT(
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'UPDATE',
+      action: 'UPDATE_GURU',
       targetId: guru.id.toString(),
       targetType: 'Guru',
       details: `Guru dengan ID ${resolvedParams.id} diupdate`,
@@ -188,7 +188,7 @@ export async function DELETE(
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'DELETE',
+      action: 'DELETE_GURU',
       targetId: resolvedParams.id,
       targetType: 'Guru',
       details: `Guru dengan ID ${resolvedParams.id} dihapus`,

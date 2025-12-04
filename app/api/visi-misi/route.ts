@@ -96,7 +96,7 @@ export async function PUT(request: NextRequest) {
 
     await logActivity({
       actorId: user.id,
-      action: 'UPDATE',
+      action: 'UPDATE_VISI_MISI',
       targetId: profilSekolah.id.toString(),
       targetType: 'Visi Misi Sekolah',
       details: 'Visi dan Misi sekolah diupdate',

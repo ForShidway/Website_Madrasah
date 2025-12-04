@@ -81,7 +81,7 @@ export default withAuth(
         return NextResponse.redirect(new URL('/panitiappdb/dashboard', req.url));
       }
       if (token?.role === 'CALONSISWA') {
-        return NextResponse.redirect(new URL('/calonsiswa/data-siswa', req.url));
+        return NextResponse.redirect(new URL('/calonsiswa/dashboard', req.url));
       }
     }
 
@@ -94,14 +94,14 @@ export default withAuth(
 
     if (path.startsWith('/admin')) {
       if (token?.role === 'CALONSISWA' || token?.role === 'PANITIAPPDB') {
-        const redirectUrl = token.role === 'CALONSISWA' ? '/calonsiswa/data-siswa' : '/panitiappdb/dashboard';
+        const redirectUrl = token.role === 'CALONSISWA' ? '/calonsiswa/dashboard' : '/panitiappdb/dashboard';
         return NextResponse.redirect(new URL(redirectUrl, req.url));
       }
     }
     
     if (path.startsWith('/panitiappdb')) {
       if (token?.role === 'CALONSISWA') {
-        return NextResponse.redirect(new URL('/calonsiswa/data-siswa', req.url));
+        return NextResponse.redirect(new URL('/calonsiswa/dashboard', req.url));
       }
     }
 

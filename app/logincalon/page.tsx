@@ -147,7 +147,6 @@ export default function LoginCalonSiswaPage() {
         router.push('/');
       }
 
-      router.refresh();
     } catch (err) {
       setError('Terjadi kesalahan jaringan. Silakan coba lagi.');
       setLoading(false);

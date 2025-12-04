@@ -13,6 +13,9 @@ import {
   Trash2,
   Clock,
   Loader,
+  Settings,
+  FileText,
+  Flag,
 } from 'lucide-react';
 
 // Helper function to format time since
@@ -35,10 +38,13 @@ function timeSince(date: Date): string {
 function getActivityStyle(action: string) {
   switch (action) {
     case 'CREATE_USER':
+    case 'CREATE_GURU':
       return { Icon: UserPlus, color: 'emerald' };
     case 'UPDATE_USER':
+    case 'UPDATE_GURU':
       return { Icon: UserCheck, color: 'blue' };
     case 'DELETE_USER':
+    case 'DELETE_GURU':
       return { Icon: UserX, color: 'red' };
     case 'CREATE_BERITA':
       return { Icon: Newspaper, color: 'purple' };
@@ -46,6 +52,12 @@ function getActivityStyle(action: string) {
       return { Icon: Edit3, color: 'yellow' };
     case 'DELETE_BERITA':
       return { Icon: Trash2, color: 'orange' };
+    case 'UPDATE_PPDB_SETTINGS':
+      return { Icon: Settings, color: 'cyan' };
+    case 'UPDATE_TENTANG_SEKOLAH':
+      return { Icon: FileText, color: 'indigo' };
+    case 'UPDATE_VISI_MISI':
+      return { Icon: Flag, color: 'pink' };
     default:
       return { Icon: Activity, color: 'gray' };
   }

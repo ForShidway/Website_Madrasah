@@ -24,8 +24,7 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
   }, [session]);
 
   const handleLogout = async () => {
-    await signOut({ redirect: false });
-    router.push('/login');
+    await signOut({ callbackUrl: '/' });
   };
 
   return (

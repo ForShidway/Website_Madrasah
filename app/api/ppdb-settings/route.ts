@@ -90,7 +90,7 @@ export async function PUT(request: Request) {
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'UPDATE',
+      action: 'UPDATE_PPDB_SETTINGS',
       targetId: updatedSetting.id.toString(),
       targetType: 'Pengaturan PPDB',
       details: `Status PPDB diubah menjadi ${status}`,
