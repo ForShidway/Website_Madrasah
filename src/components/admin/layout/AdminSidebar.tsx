@@ -115,14 +115,14 @@ const AdminSidebar = ({
 
   return (
     <aside
-      className={`bg-white border-r border-emerald-100 fixed left-0 top-16 bottom-0 overflow-y-auto overflow-x-hidden transition-all duration-300 z-40 ${
+      className={`bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto overflow-x-hidden transition-all duration-300 z-40 ${
         isCollapsed ? 'w-20' : 'w-56'
       } ${
         isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
       }`}
       style={{
-        background: 'linear-gradient(180deg, #f0fdf4 0%, #ecfdf5 100%)',
-        borderRight: '1px solid #86efac',
+        background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
+        borderRight: '1px solid #cbd5e1',
       }}
     >
       <div className="p-4">
@@ -130,9 +130,9 @@ const AdminSidebar = ({
         {isMobileOpen && (
           <button
             onClick={onClose}
-            className="lg:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-100"
+            className="lg:hidden absolute top-4 right-4 p-2 rounded-lg hover:bg-gray-200 text-gray-600"
           >
-            <X className="w-5 h-5 text-gray-600" />
+            <X className="w-5 h-5" />
           </button>
         )}
 
@@ -149,13 +149,13 @@ const AdminSidebar = ({
                     isCollapsed ? 'px-3 py-3.5 justify-center' : 'px-5 py-3.5'
                   } ${
                     active
-                      ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-lg shadow-emerald-500/20'
-                      : 'text-gray-700 hover:bg-emerald-50 hover:shadow-md active:scale-95'
+                      ? 'bg-gradient-to-r from-slate-700 to-slate-600 text-white shadow-lg shadow-slate-500/20'
+                      : 'text-gray-700 hover:bg-slate-100 hover:shadow-sm active:scale-95'
                   }`}
                 >
                   {/* Icon + Label Container */}
                   <div className={`flex items-center gap-4 ${isCollapsed ? 'justify-center' : 'flex-1'}`}>
-                    <span className={`flex-shrink-0 ${active ? 'text-white' : 'text-emerald-600'}`}>
+                    <span className={`flex-shrink-0 ${active ? 'text-white' : 'text-green-600'}`}>
                       {item.icon}
                     </span>
 
@@ -194,8 +194,8 @@ const AdminSidebar = ({
                         onClick={() => handleSubMenuClick(subItem.path)}
                         className={`block w-full text-left px-4 py-2.5 rounded-lg text-sm transition-all duration-200 ${
                           pathname.startsWith(subItem.path)
-                            ? 'bg-emerald-100 text-emerald-800 font-medium'
-                            : 'text-gray-600 hover:bg-emerald-50 hover:shadow-sm active:scale-95'
+                            ? 'bg-green-100 text-green-800 font-medium'
+                            : 'text-gray-600 hover:bg-gray-100 hover:shadow-sm active:scale-95'
                         }`}
                       >
                         {subItem.label}
