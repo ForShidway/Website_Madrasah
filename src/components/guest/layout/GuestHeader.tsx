@@ -10,7 +10,7 @@ const GuestHeader = () => {
   const [isProfilOpen, setIsProfilOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  // Cek apakah path aktif (termasuk sub-path seperti /profil/...)
+  // Cek apakah path aktif (termasuk sub-path seperti /guest/...)
   const isActive = (paths: string | string[]) => {
     if (typeof paths === 'string') {
       return pathname === paths || pathname.startsWith(paths + '/');
@@ -19,13 +19,14 @@ const GuestHeader = () => {
   };
 
   return (
-    <header className="bg-gradient-to-r from-green-700 to-green-600 text-white shadow-xl sticky top-0 z-50">
+    <header className="bg-white text-gray-900 shadow sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Nama Sekolah - Tanpa Logo */}
           <Link href="/" className="flex items-center space-x-3 group">
-            <span className="text-2xl font-bold tracking-tight group-hover:text-green-100 transition-colors">
-              MTsS Puncak Alai
+            <span className="text-2xl font-bold tracking-tight transition-colors">
+              <span className="text-green-600">MTsS</span>
+              <span className="ml-2 text-slate-800">Puncak Alai</span>
             </span>
           </Link>
 
@@ -35,8 +36,8 @@ const GuestHeader = () => {
               href="/"
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
                 pathname === '/' 
-                  ? 'bg-white text-green-700 shadow-md' 
-                  : 'hover:bg-green-500 hover:bg-opacity-30'
+                  ? 'text-green-600 shadow-sm bg-green-50' 
+                  : 'text-gray-800 hover:bg-gray-100'
               }`}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -50,10 +51,10 @@ const GuestHeader = () => {
               <button
                 onClick={() => setIsProfilOpen(!isProfilOpen)}
                 className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                  isActive(['/profil', '/profil/tentang-sekolah', '/profil/visi-misi'])
-                    ? 'bg-white text-green-700 shadow-md'
-                    : 'hover:bg-green-500 hover:bg-opacity-30'
-                }`}
+                    isActive(['/guest/tentang-sekolah', '/guest/visi-misi', '/guest/guru'])
+                      ? 'text-green-600 shadow-sm bg-green-50'
+                      : 'text-gray-800 hover:bg-gray-100'
+                  }`}
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                   <path fillRule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clipRule="evenodd" />
@@ -105,10 +106,10 @@ const GuestHeader = () => {
             <Link
               href="/berita"
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                isActive('/berita')
-                  ? 'bg-white text-green-700 shadow-md'
-                  : 'hover:bg-green-500 hover:bg-opacity-30'
-              }`}
+                  isActive('/berita')
+                    ? 'text-green-600 shadow-sm bg-green-50'
+                    : 'text-gray-800 hover:bg-gray-100'
+                }`}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3 1h10v2H5V6zm0 4h6v2H5v-2z" clipRule="evenodd" />
@@ -119,10 +120,10 @@ const GuestHeader = () => {
             <Link
               href="/guest/ppdb"
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                isActive('/guest/ppdb')
-                  ? 'bg-white text-green-700 shadow-md'
-                  : 'hover:bg-green-500 hover:bg-opacity-30'
-              }`}
+                  isActive('/guest/ppdb')
+                    ? 'text-green-600 shadow-sm bg-green-50'
+                    : 'text-gray-800 hover:bg-gray-100'
+                }`}
             >
               <GraduationCap className="w-5 h-5" />
               PPDB
@@ -133,7 +134,7 @@ const GuestHeader = () => {
           <div className="hidden lg:block">
             <Link
               href="/login"
-              className="flex items-center gap-2 bg-white text-green-700 font-semibold px-6 py-2.5 rounded-full hover:bg-green-50 hover:shadow-lg transition-all"
+              className="flex items-center gap-2 bg-green-600 text-white font-semibold px-6 py-2.5 rounded-full hover:bg-green-700 hover:shadow-lg transition-all"
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path fillRule="evenodd" d="M3 3a1 1 0 011 1v12a1 1 0 11-2 0V4a1 1 0 011-1zm7.707 3.293a1 1 0 010 1.414L9.414 9H17a1 1 0 110 2H9.414l1.293 1.293a1 1 0 01-1.414 1.414l-3-3a1 1 0 010-1.414l3-3a1 1 0 011.414 0z" clipRule="evenodd" />
@@ -145,7 +146,7 @@ const GuestHeader = () => {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="lg:hidden p-2 rounded-lg hover:bg-green-500 hover:bg-opacity-30 transition-colors"
+            className="lg:hidden p-2 rounded-lg hover:bg-gray-100 transition-colors"
           >
             {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
@@ -153,7 +154,7 @@ const GuestHeader = () => {
 
         {/* Mobile Menu */}
         {isMobileMenuOpen && (
-          <div className="lg:hidden pb-4 border-t border-green-500 border-opacity-30 mt-3 pt-4">
+          <div className="lg:hidden pb-4 border-t border-gray-200 mt-3 pt-4 bg-white">
             <nav className="flex flex-col space-y-2">
               <Link href="/" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
@@ -163,7 +164,7 @@ const GuestHeader = () => {
               <div className="space-y-1">
                 <button
                   onClick={() => setIsProfilOpen(!isProfilOpen)}
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30"
+                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-100"
                 >
                   <div className="flex items-center gap-3">
                     <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -175,9 +176,9 @@ const GuestHeader = () => {
                 </button>
                 {isProfilOpen && (
                   <div className="pl-12 space-y-1">
-                    <Link href="/guest/tentang-sekolah" className="block py-2 text-green-100" onClick={() => setIsMobileMenuOpen(false)}>Tentang Sekolah</Link>
-                    <Link href="/guest/visi-misi" className="block py-2 text-green-100" onClick={() => setIsMobileMenuOpen(false)}>Visi & Misi</Link>
-                    <Link href="/guest/guru" className="block py-2 text-green-100" onClick={() => setIsMobileMenuOpen(false)}>Guru</Link>
+                    <Link href="/guest/tentang-sekolah" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Tentang Sekolah</Link>
+                    <Link href="/guest/visi-misi" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Visi & Misi</Link>
+                    <Link href="/guest/guru" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Guru</Link>
                   </div>
                 )}
               </div>
@@ -194,7 +195,7 @@ const GuestHeader = () => {
 
               <Link
                 href="/login"
-                className="mt-4 mx-4 bg-white text-green-700 font-semibold px-6 py-3 rounded-full text-center hover:bg-green-50 transition-all"
+                className="mt-4 mx-4 bg-green-600 text-white font-semibold px-6 py-3 rounded-full text-center hover:bg-green-700 transition-all"
                 onClick={() => setIsMobileMenuOpen(false)}
               >
                 Login

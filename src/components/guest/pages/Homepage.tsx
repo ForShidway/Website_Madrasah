@@ -1,6 +1,8 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import type { Variants } from 'framer-motion';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Calendar, ArrowRight, User } from 'lucide-react';
 
@@ -35,7 +37,7 @@ const Homepage = () => {
   // Slider images - ganti dengan gambar sekolah Anda
   const slides = [
     {
-      image: 'https://images.unsplash.com/photo-1523050854058-8df90110c9f1?w=1200',
+      image: '#',
       title: 'Selamat Datang di MTs Puncak Alai',
       subtitle: 'Membangun Generasi Islami yang Cerdas dan Berakhlak Mulia'
     },
@@ -73,10 +75,10 @@ const Homepage = () => {
 
       // Fetch Guru
       const guruRes = await fetch('/api/guru');
-    const guruData = await guruRes.json();
-    if (guruData.success) {
-      setGurus(guruData.data.slice(0, 5)); // Ambil 5 guru pertama (ubah dari semua data)
-    }
+      const guruData = await guruRes.json();
+      if (guruData.success) {
+        setGurus(guruData.data.slice(0, 4)); // Ambil 5 guru pertama (ubah dari semua data)
+      }
 
       // Fetch Tentang Sekolah
       const tentangRes = await fetch('/api/tentang-sekolah');
@@ -117,41 +119,70 @@ const Homepage = () => {
     }
   };
 
+  // Variants for animations - made more subtle
+  const sectionVariants: Variants = {
+    hidden: { opacity: 0, y: 20 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.6, ease: 'easeInOut' } }
+  };
+
+  const cardVariants: Variants = {
+    hidden: { opacity: 0, y: 10 },
+    visible: { opacity: 1, y: 0, transition: { duration: 0.4, ease: 'easeInOut' } }
+  };
+
+  const staggerContainer: Variants = {
+    hidden: {},
+    visible: { transition: { staggerChildren: 0.15 } }
+  };
+
   return (
     <div className="w-full">
       {/* Slider Section */}
       <div className="relative h-[500px] md:h-[600px] overflow-hidden">
-        {slides.map((slide, index) => (
-          <div
-            key={index}
-            className={`absolute inset-0 transition-opacity duration-1000 ${
-              index === currentSlide ? 'opacity-100' : 'opacity-0'
-            }`}
-          >
-            <img
-              src={slide.image}
-              alt={slide.title}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-black bg-opacity-50"></div>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <div className="text-center text-white px-6 max-w-4xl">
-                <h1 className="text-4xl md:text-6xl font-bold mb-4 animate-fade-in">
-                  {slide.title}
-                </h1>
-                <p className="text-xl md:text-2xl mb-8 animate-fade-in-delay">
-                  {slide.subtitle}
-                </p>
-                <Link
-                  href="/guest/ppdb"
-                  className="inline-block bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg"
-                >
-                  Daftar Sekarang
-                </Link>
-              </div>
-            </div>
-          </div>
-        ))}
+        <AnimatePresence mode="wait">
+          {slides.map((slide, index) => (
+            index === currentSlide && (
+              <motion.div
+                key={index}
+                initial={{ opacity: 0, x: 30 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -30 }}
+                transition={{ duration: 0.8, ease: 'easeInOut' }}
+                className="absolute inset-0"
+              >
+                
+                <img
+                  src={slide.image}
+                  alt={slide.title}
+                  className="w-full h-full object-cover"
+                />
+
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-green-900/25"></div>
+                <div className="absolute inset-0 flex items-center justify-center">
+                  <motion.div
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.6, delay: 0.1 }}
+                    className="text-center text-white px-6 max-w-4xl"
+                  >
+                    <h1 className="text-4xl md:text-6xl font-bold mb-4">
+                      {slide.title}
+                    </h1>
+                    <p className="text-xl md:text-2xl mb-8">
+                      {slide.subtitle}
+                    </p>
+                    <Link
+                      href="/guest/ppdb"
+                      className="inline-block bg-green-600 hover:bg-green-700 text-white font-bold px-8 py-4 rounded-lg transition-all transform hover:scale-105 shadow-lg"
+                    >
+                      Daftar Sekarang
+                    </Link>
+                  </motion.div>
+                </div>
+              </motion.div>
+            )
+          ))}
+        </AnimatePresence>
 
         {/* Slider Controls */}
         <button
@@ -182,11 +213,23 @@ const Homepage = () => {
       </div>
 
       {/* Tentang Sekolah Section */}
-      <div className="bg-white py-16">
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="bg-white py-16"
+      >
         <div className="container mx-auto px-6">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <motion.div 
+            className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+          >
             {/* Gambar Sekolah */}
-            <div className="relative">
+            <motion.div variants={cardVariants} className="relative">
               <div className="relative h-[400px] rounded-2xl overflow-hidden shadow-2xl">
                 {tentang?.fotoSekolah ? (
                   <img
@@ -202,10 +245,10 @@ const Homepage = () => {
               </div>
               {/* Decorative Element */}
               <div className="absolute -bottom-6 -right-6 w-48 h-48 bg-green-200 rounded-2xl -z-10"></div>
-            </div>
+            </motion.div>
 
             {/* Narasi Sekolah */}
-            <div>
+            <motion.div variants={cardVariants}>
               <h2 className="text-4xl font-bold text-gray-800 mb-4">
                 Tentang <span className="text-green-600">MTs Puncak Alai</span>
               </h2>
@@ -229,69 +272,83 @@ const Homepage = () => {
               )}
 
               <Link
-                href="/profil"
+                href="/guest/tentang-sekolah"
                 className="inline-flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-lg transition-all transform hover:scale-105"
               >
                 <span>Selengkapnya</span>
                 <ArrowRight className="w-5 h-5" />
               </Link>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Berita Pilihan Section */}
-      <div className="bg-gray-50 py-16">
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="bg-green-50 py-16"
+      >
         <div className="container mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-gray-800 mb-4">Berita Pilihan</h2>
             <p className="text-gray-600 text-lg">Informasi Terkini Seputar MTs Puncak Alai</p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <motion.div 
+            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+          >
             {beritas.map((berita) => (
-              <Link
+              <motion.div
                 key={berita.id}
-                href={`/berita/${berita.id}`}
+                variants={cardVariants}
                 className="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
               >
-                <div className="relative h-56 bg-green-100">
-                  {berita.gambar ? (
-                    <img
-                      src={berita.gambar}
-                      alt={berita.judul}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      <span className="text-green-300 text-6xl">📰</span>
-                    </div>
-                  )}
-                </div>
-                <div className="p-6">
-                  <h3 className="text-xl font-bold text-gray-800 mb-3 line-clamp-2 hover:text-green-600 transition-colors">
-                    {berita.judul}
-                  </h3>
-                  <p className="text-gray-600 mb-4 line-clamp-3">
-                    {stripHtml(berita.isiBerita)}
-                  </p>
-                  <div className="flex items-center justify-between text-sm">
-                    <div className="flex items-center text-gray-500">
-                      <Calendar className="w-4 h-4 mr-2" />
-                      {new Date(berita.tanggal).toLocaleDateString('id-ID', {
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                      })}
-                    </div>
-                    <span className="text-green-600 font-semibold hover:underline">
-                      Baca →
-                    </span>
+                <Link href={`/berita/${berita.id}`}>
+                  <div className="relative h-56 bg-green-100">
+                    {berita.gambar ? (
+                      <img
+                        src={berita.gambar}
+                        alt={berita.judul}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <span className="text-green-300 text-6xl">📰</span>
+                      </div>
+                    )}
                   </div>
-                </div>
-              </Link>
+                  <div className="p-6">
+                    <h3 className="text-xl font-bold text-gray-800 mb-3 line-clamp-2 hover:text-green-600 transition-colors">
+                      {berita.judul}
+                    </h3>
+                    <p className="text-gray-600 mb-4 line-clamp-3">
+                      {stripHtml(berita.isiBerita)}
+                    </p>
+                    <div className="flex items-center justify-between text-sm">
+                      <div className="flex items-center text-gray-500">
+                        <Calendar className="w-4 h-4 mr-2" />
+                        {new Date(berita.tanggal).toLocaleDateString('id-ID', {
+                          day: 'numeric',
+                          month: 'long',
+                          year: 'numeric'
+                        })}
+                      </div>
+                      <span className="text-green-600 font-semibold hover:underline">
+                        Baca →
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </motion.div>
             ))}
-          </div>
+          </motion.div>
 
           <div className="text-center mt-12">
             <Link
@@ -303,10 +360,16 @@ const Homepage = () => {
             </Link>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Guru Section */}
-      <div className="bg-white py-16">
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="bg-white py-16"
+      >
         <div className="container mx-auto px-6">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold text-gray-800 mb-4">
@@ -315,41 +378,42 @@ const Homepage = () => {
             <p className="text-gray-600 text-lg">Guru Profesional dan Berpengalaman</p>
           </div>
 
-          
-            
-            {/* Guru Container */}
-            <div className="flex justify-center gap-6 py-4 flex-wrap">
-              {gurus.map((guru) => (
-                <div
-                  key={guru.id}
-                  className="flex-shrink-0 w-48 bg-white rounded-xl overflow-hidden shadow-lg hover:shadow-2xl transition-all duration-300 transform hover:-translate-y-2"
-                >
-                  <div className="relative h-48 bg-gradient-to-br from-blue-100 to-blue-50">
-                    {guru.foto ? (
-                      <img
-                        src={guru.foto}
-                        alt={guru.namaLengkap}
-                        className="w-full h-full object-cover"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <User className="w-16 h-16 text-blue-300" />
-                      </div>
-                    )}
-                  </div>
-                  <div className="p-3 text-center">
-                    <h3 className="text-base font-bold text-gray-800 mb-1">
-                      {guru.namaLengkap}
-                    </h3>
-                    <p className="text-xs text-green-600 font-medium">
-                      {guru.mataPelajaran}
-                    </p>
-                  </div>
+          {/* Guru Grid */}
+          <motion.div 
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={{ once: true }}
+          >
+            {gurus.map((guru) => (
+              <motion.div
+                key={guru.id}
+                variants={cardVariants}
+                className="bg-white rounded-xl overflow-hidden shadow hover:shadow-2xl transition-transform transform hover:-translate-y-2"
+              >
+                <div className="relative h-48 bg-gray-100 flex items-center justify-center">
+                  {guru.foto ? (
+                    <img
+                      src={guru.foto}
+                      alt={guru.namaLengkap}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center">
+                      <User className="w-16 h-16 text-gray-400" />
+                    </div>
+                  )}
                 </div>
-              ))}
-            
-
-          </div>
+                <div className="p-4 text-center">
+                  <h3 className="text-base font-semibold text-gray-800 mb-1">
+                    {guru.namaLengkap}
+                  </h3>
+                  <p className="text-sm text-gray-600">{guru.mataPelajaran}</p>
+                </div>
+              </motion.div>
+            ))}
+          </motion.div>
 
           <div className="text-center mt-12">
             <Link
@@ -361,23 +425,31 @@ const Homepage = () => {
             </Link>
           </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Informasi PPDB Section */}
-      <div className="bg-gradient-to-r from-green-600 to-blue-600 py-16">
-        <div className="container mx-auto px-6 text-center text-white">
-          <h2 className="text-4xl font-bold mb-4">Penerimaan Peserta Didik Baru</h2>
-          <p className="text-xl mb-8 max-w-2xl mx-auto">
-            Bergabunglah bersama kami untuk meraih masa depan yang gemilang dengan pendidikan islami berkualitas
-          </p>
-          <Link
-            href="/guest/ppdb"
-            className="inline-block bg-white text-green-600 hover:bg-gray-100 font-bold px-10 py-4 rounded-lg transition-all transform hover:scale-105 shadow-xl"
-          >
-            Daftar Sekarang
-          </Link>
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="bg-gray-50 py-16"
+      >
+        <div className="container mx-auto px-6 text-center">
+          <div className="max-w-4xl mx-auto bg-white rounded-2xl shadow-lg p-10">
+            <h2 className="text-3xl md:text-4xl font-bold mb-4 text-gray-800">Penerimaan Peserta Didik Baru</h2>
+            <p className="text-lg mb-6 text-gray-600">
+              Bergabunglah bersama kami untuk meraih masa depan yang gemilang dengan pendidikan islami berkualitas
+            </p>
+            <Link
+              href="/guest/ppdb"
+              className="inline-block bg-green-600 text-white font-bold px-8 py-3 rounded-lg transition-all hover:bg-green-700 shadow"
+            >
+              Daftar Sekarang
+            </Link>
+          </div>
         </div>
-      </div>
+      </motion.div>
 
       {/* Global Styles */}
       <style jsx global>{`

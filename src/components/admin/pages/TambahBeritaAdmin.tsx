@@ -180,8 +180,26 @@ const TambahBeritaAdmin = ({
   };
 
   const applyFormat = (command: string, value?: string) => {
-    document.execCommand(command, false, value);
-    editorRef.current?.focus();
+    // Focus editor terlebih dahulu
+    if (editorRef.current) {
+      editorRef.current.focus();
+      
+      // Pastikan ada selection atau buat selection baru
+      const selection = window.getSelection();
+      if (!selection || selection.rangeCount === 0) {
+        const range = document.createRange();
+        range.selectNodeContents(editorRef.current);
+        range.collapse(false); // Collapse ke akhir
+        selection?.removeAllRanges();
+        selection?.addRange(range);
+      }
+
+      // Execute command
+      document.execCommand(command, false, value);
+      
+      // Update state
+      handleEditorInput();
+    }
   };
 
   // PERBAIKAN: Gunakan onInput untuk menangkap perubahan
