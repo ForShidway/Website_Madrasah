@@ -19,20 +19,20 @@ export async function GET(request: NextRequest) {
     }
 
     // Total pendaftar
-    const totalPendaftar = await prisma.pendaftar.count();
+    const totalPendaftar = await prisma.dataSiswa.count();
 
     // Pending
-    const pending = await prisma.pendaftar.count({
+    const pending = await prisma.dataSiswa.count({
       where: { status: 'PENDING' }
     });
 
     // Diterima
-    const diterima = await prisma.pendaftar.count({
+    const diterima = await prisma.dataSiswa.count({
       where: { status: 'DITERIMA' }
     });
 
     // Ditolak
-    const ditolak = await prisma.pendaftar.count({
+    const ditolak = await prisma.dataSiswa.count({
       where: { status: 'DITOLAK' }
     });
 
@@ -40,7 +40,7 @@ export async function GET(request: NextRequest) {
     const sevenDaysAgo = new Date();
     sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
 
-    const pendaftarBaru = await prisma.pendaftar.count({
+    const pendaftarBaru = await prisma.dataSiswa.count({
       where: {
         createdAt: {
           gte: sevenDaysAgo

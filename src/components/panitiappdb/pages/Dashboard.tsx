@@ -7,6 +7,8 @@ import {
   BarChart3, FileText, Activity, Award, ArrowRight, RefreshCw, TrendingUp
 } from 'lucide-react';
 import { motion } from 'framer-motion';
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 interface StatistikData {
   totalPendaftar: number;
@@ -14,6 +16,13 @@ interface StatistikData {
   diterima: number;
   ditolak: number;
   pendaftarBaru: number;
+}
+
+interface LaporanPendaftar {
+  noPendaftaran: string;
+  namaLengkap: string;
+  nisn: string;
+  status: 'DITERIMA' | 'DITOLAK';
 }
 
 export default function DashboardPanitia() {
@@ -28,6 +37,7 @@ export default function DashboardPanitia() {
   const [loading, setLoading] = useState(true);
   const [ppdbStatus, setPpdbStatus] = useState<'DIBUKA' | 'DITUTUP'>('DITUTUP');
   const [refreshing, setRefreshing] = useState(false);
+  const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
     fetchDashboardData();
@@ -62,6 +72,71 @@ export default function DashboardPanitia() {
     setRefreshing(true);
     await fetchDashboardData();
     setTimeout(() => setRefreshing(false), 800);
+  };
+
+  const handleDownloadResults = async () => {
+    setDownloading(true);
+    try {
+      const response = await fetch('/api/panitiappdb/laporan-pendaftar');
+      if (!response.ok) {
+        throw new Error(`Gagal mengambil data laporan: ${response.status} ${response.statusText}`);
+      }
+      const data: LaporanPendaftar[] = await response.json();
+
+      const doc = new jsPDF('p', 'mm', 'a4');
+      
+      const title = "Laporan Pendaftaran Calon Siswa Baru";
+      const subtitle = "Status: Diterima dan Ditolak";
+      const generatedDate = `Dicetak pada: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`;
+
+      doc.setFontSize(16);
+      doc.text(title, doc.internal.pageSize.getWidth() / 2, 15, { align: 'center' });
+      doc.setFontSize(12);
+      doc.text(subtitle, doc.internal.pageSize.getWidth() / 2, 22, { align: 'center' });
+      doc.setFontSize(10);
+      doc.text(generatedDate, doc.internal.pageSize.getWidth() / 2, 29, { align: 'center' });
+
+      const tableColumn = ["No", "No. Pendaftaran", "Nama Lengkap", "NISN", "Keterangan"];
+      const tableRows: (string | number)[][] = [];
+
+      data.forEach((pendaftar, index) => {
+        const pendaftarData = [
+          index + 1,
+          pendaftar.noPendaftaran,
+          pendaftar.namaLengkap,
+          pendaftar.nisn || '-',
+          pendaftar.status === 'DITERIMA' ? 'Diterima' : 'Ditolak'
+        ];
+        tableRows.push(pendaftarData);
+      });
+
+      autoTable(doc, {
+        head: [tableColumn],
+        body: tableRows,
+        startY: 35,
+        theme: 'grid',
+        headStyles: {
+          fillColor: [255, 255, 255],
+          textColor: [0, 0, 0],
+          fontStyle: 'bold',
+          lineColor: [0, 0, 0],
+          lineWidth: 0.1
+        },
+        bodyStyles: {
+          textColor: [0, 0, 0],
+          lineColor: [0, 0, 0],
+          lineWidth: 0.1
+        }
+      });
+
+      doc.save("Laporan_Pendaftar_Diterima_Ditolak.pdf");
+
+    } catch (error: any) {
+      console.error('Error generating PDF:', error);
+      alert(error?.message || 'Terjadi kesalahan saat membuat laporan PDF.');
+    } finally {
+      setDownloading(false);
+    }
   };
 
   const today = new Date().toLocaleDateString('id-ID', {
@@ -139,7 +214,7 @@ export default function DashboardPanitia() {
               disabled={refreshing}
               className="flex items-center gap-2 px-5 py-3 bg-white/20 hover:bg-white/30 rounded-xl backdrop-blur transition-all font-medium"
             >
-              <RefreshCw className={`w-5 h-5 ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className="w-5 h-5" />
               Refresh Data
             </button>
           </div>
@@ -320,10 +395,12 @@ export default function DashboardPanitia() {
             transition={{ delay: 0.8 }}
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
-            className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold py-6 rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300 flex items-center justify-center gap-4 text-lg"
+            onClick={handleDownloadResults}
+            disabled={downloading}
+            className="w-full bg-gradient-to-r from-emerald-600 to-green-600 text-white font-bold py-6 rounded-3xl shadow-2xl hover:shadow-3xl transition-all duration-300 flex items-center justify-center gap-4 text-lg disabled:opacity-70 disabled:cursor-not-allowed h-24"
           >
             <Download className="w-7 h-7" />
-            Export Semua Data ke Excel
+            {downloading ? 'Mengunduh...' : 'Unduh Hasil PPDB'}
           </motion.button>
         </div>
       </div>
