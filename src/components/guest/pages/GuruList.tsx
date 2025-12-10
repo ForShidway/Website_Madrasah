@@ -23,11 +23,21 @@ const GuruList = () => {
 
   const fetchGurus = async () => {
     try {
-      const response = await fetch('/api/guru');
+      // Fetch featured gurus terlebih dahulu (4 guru yang ditampilkan)
+      const response = await fetch('/api/guru/featured');
       const data = await response.json();
       
-      if (data.success) {
+      if (data.success && Array.isArray(data.data) && data.data.length > 0) {
+        // Jika ada guru featured, tampilkan itu
         setGurus(data.data);
+      } else {
+        // Jika tidak ada, tampilkan semua guru
+        const allGurusResponse = await fetch('/api/guru');
+        const allGurusData = await allGurusResponse.json();
+        
+        if (allGurusData.success) {
+          setGurus(allGurusData.data);
+        }
       }
     } catch (error) {
       console.error('Error fetching gurus:', error);

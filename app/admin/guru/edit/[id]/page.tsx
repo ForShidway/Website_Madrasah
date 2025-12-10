@@ -8,8 +8,10 @@ import { Loader } from 'lucide-react';
 export default async function EditGuruPage({
   params
 }: {
-  params: { id: string }
+  params: Promise<{ id: string }>
 }) {
+  const { id } = await params;
+  
   return (
     <AdminLayout>
       <Suspense fallback={
@@ -20,7 +22,7 @@ export default async function EditGuruPage({
           </div>
         </div>
       }>
-        <EditGuru guruId={Number(params.id)} />
+        <EditGuru guruId={Number(id)} />
       </Suspense>
     </AdminLayout>
   );

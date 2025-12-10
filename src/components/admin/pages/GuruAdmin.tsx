@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { Plus, Edit, Trash2, User, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Plus, Edit, Trash2, User, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
 interface Guru {
@@ -14,14 +14,18 @@ interface Guru {
 
 const ITEMS_PER_PAGE = 10;
 
-const GuruAdmin = () => {
+const GuruAdmin = (props) => {
   const router = useRouter();
   const [gurus, setGurus] = useState<Guru[]>([]);
   const [loading, setLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedGurus, setSelectedGurus] = useState<number[]>([]);
+  const [showFeaturedModal, setShowFeaturedModal] = useState(false);
+  const [savingFeatured, setSavingFeatured] = useState(false);
 
   useEffect(() => {
     fetchGurus();
+    fetchFeaturedGurus();
   }, []);
 
   const fetchGurus = async () => {
@@ -47,6 +51,19 @@ const GuruAdmin = () => {
     }
   };
 
+  const fetchFeaturedGurus = async () => {
+    try {
+      const response = await fetch('/api/guru/featured');
+      const data = await response.json();
+      
+      if (data.success && Array.isArray(data.data)) {
+        setSelectedGurus(data.data.map((guru: Guru) => guru.id));
+      }
+    } catch (error) {
+      console.error('Error fetching featured gurus:', error);
+    }
+  };
+
   const handleTambahGuru = () => {
     router.push('/admin/guru/tambah');
   };
@@ -67,6 +84,8 @@ const GuruAdmin = () => {
         if (data.success) {
           alert('Guru berhasil dihapus!');
           fetchGurus();
+          // Hapus dari selected jika ada
+          setSelectedGurus(prev => prev.filter(id => id !== id));
         } else {
           alert('Gagal menghapus guru: ' + data.message);
         }
@@ -74,6 +93,42 @@ const GuruAdmin = () => {
         console.error('Error deleting guru:', error);
         alert('Terjadi kesalahan saat menghapus guru');
       }
+    }
+  };
+
+  const toggleGuruSelection = (id: number) => {
+    setSelectedGurus(prev => {
+      if (prev.includes(id)) {
+        return prev.filter(guruId => guruId !== id);
+      } else if (prev.length < 5) {
+        return [...prev, id];
+      }
+      return prev;
+    });
+  };
+
+  const saveFeaturedGurus = async () => {
+    setSavingFeatured(true);
+    try {
+      const response = await fetch('/api/guru/featured', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ guruIds: selectedGurus })
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        alert('Guru featured berhasil diupdate!');
+        setShowFeaturedModal(false);
+      } else {
+        alert('Gagal menyimpan guru featured: ' + data.message);
+      }
+    } catch (error) {
+      console.error('Error saving featured gurus:', error);
+      alert('Terjadi kesalahan saat menyimpan');
+    } finally {
+      setSavingFeatured(false);
     }
   };
 
@@ -99,13 +154,22 @@ const GuruAdmin = () => {
           <h1 className="text-3xl font-bold text-gray-800">Manajemen Guru</h1>
           <p className="text-gray-600 mt-1">Kelola data guru dan tenaga pengajar</p>
         </div>
-        <button
-          onClick={handleTambahGuru}
-          className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-lg shadow-md transition-all flex items-center space-x-2"
-        >
-          <Plus className="w-5 h-5" />
-          <span>Tambah Guru</span>
-        </button>
+        <div className="flex items-center gap-3">
+          <button
+            onClick={() => setShowFeaturedModal(true)}
+            className="bg-yellow-600 hover:bg-yellow-700 text-white font-semibold px-6 py-3 rounded-lg shadow-md transition-all flex items-center space-x-2"
+          >
+            <Star className="w-5 h-5" />
+            <span>Atur Guru Tampilan ({selectedGurus.length}/5)</span>
+          </button>
+          <button
+            onClick={handleTambahGuru}
+            className="bg-green-600 hover:bg-green-700 text-white font-semibold px-6 py-3 rounded-lg shadow-md transition-all flex items-center space-x-2"
+          >
+            <Plus className="w-5 h-5" />
+            <span>Tambah Guru</span>
+          </button>
+        </div>
       </div>
 
       {/* Tabel Guru */}
@@ -235,6 +299,75 @@ const GuruAdmin = () => {
           </div>
         )}
       </div>
+
+      {/* Modal Atur Guru Tampilan */}
+      {showFeaturedModal && (
+        <div className="fixed inset-0 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl shadow-2xl max-w-2xl w-full max-h-96 overflow-y-auto border-2 border-gray-300">
+            <div className="sticky top-0 bg-gradient-to-r from-green-50 to-blue-50 border-b-2 border-gray-300 p-6">
+              <h2 className="text-2xl font-bold text-gray-800">Atur Guru yang Ditampilkan</h2>
+              <p className="text-gray-600 mt-2">Pilih maksimal 5 guru untuk ditampilkan di halaman guest (Homepage)</p>
+            </div>
+
+            <div className="p-6 bg-gray-50">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                {gurus.map((guru) => (
+                  <label
+                    key={guru.id}
+                    className={`flex items-center p-4 rounded-lg border-2 cursor-pointer transition-all ${
+                      selectedGurus.includes(guru.id)
+                        ? 'border-green-600 bg-green-100'
+                        : 'border-gray-300 bg-white hover:border-green-400 hover:shadow-md'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedGurus.includes(guru.id)}
+                      onChange={() => toggleGuruSelection(guru.id)}
+                      disabled={!selectedGurus.includes(guru.id) && selectedGurus.length >= 5}
+                      className="w-5 h-5 text-green-600 rounded cursor-pointer"
+                    />
+                    <div className="ml-4 flex-1">
+                      <p className="font-semibold text-gray-800">{guru.namaLengkap}</p>
+                      <p className="text-sm text-gray-600">{guru.mataPelajaran}</p>
+                    </div>
+                    {selectedGurus.includes(guru.id) && (
+                      <Star className="w-5 h-5 text-green-600 fill-green-600" />
+                    )}
+                  </label>
+                ))}
+              </div>
+
+              {gurus.length === 0 && (
+                <p className="text-center text-gray-500">Tidak ada guru tersedia</p>
+              )}
+            </div>
+
+            <div className="sticky bottom-0 bg-gradient-to-r from-gray-50 to-gray-100 border-t-2 border-gray-300 p-6 flex justify-end gap-3">
+              <button
+                onClick={() => setShowFeaturedModal(false)}
+                className="px-6 py-2 border-2 border-gray-400 text-gray-700 font-semibold rounded-lg hover:bg-gray-200 transition-all"
+              >
+                Batal
+              </button>
+              <button
+                onClick={saveFeaturedGurus}
+                disabled={savingFeatured}
+                className="px-6 py-2 bg-green-600 text-white font-semibold rounded-lg hover:bg-green-700 transition-all disabled:opacity-50 flex items-center gap-2"
+              >
+                {savingFeatured ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                    <span>Menyimpan...</span>
+                  </>
+                ) : (
+                  <span>Simpan Perubahan</span>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

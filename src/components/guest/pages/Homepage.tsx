@@ -73,11 +73,27 @@ const Homepage = () => {
         setBeritas(beritaData.data.slice(0, 3)); // Ambil 3 berita terbaru
       }
 
-      // Fetch Guru
-      const guruRes = await fetch('/api/guru');
-      const guruData = await guruRes.json();
-      if (guruData.success) {
-        setGurus(guruData.data.slice(0, 4)); // Ambil 5 guru pertama (ubah dari semua data)
+      // Fetch Guru - coba ambil featured guru dulu
+      try {
+        const featuredGuruRes = await fetch('/api/guru/featured');
+        const featuredGuruData = await featuredGuruRes.json();
+        if (featuredGuruData.success && Array.isArray(featuredGuruData.data) && featuredGuruData.data.length > 0) {
+          setGurus(featuredGuruData.data);
+        } else {
+          // Jika tidak ada featured guru, ambil semua
+          const guruRes = await fetch('/api/guru');
+          const guruData = await guruRes.json();
+          if (guruData.success) {
+            setGurus(guruData.data.slice(0, 4));
+          }
+        }
+      } catch (error) {
+        // Jika API featured tidak ada, ambil semua guru
+        const guruRes = await fetch('/api/guru');
+        const guruData = await guruRes.json();
+        if (guruData.success) {
+          setGurus(guruData.data.slice(0, 4));
+        }
       }
 
       // Fetch Tentang Sekolah
@@ -380,7 +396,7 @@ const Homepage = () => {
 
           {/* Guru Grid */}
           <motion.div 
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-6"
+            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
