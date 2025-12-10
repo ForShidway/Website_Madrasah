@@ -14,7 +14,7 @@ interface Guru {
 
 const ITEMS_PER_PAGE = 10;
 
-const GuruAdmin = (props) => {
+const GuruAdmin = () => {
   const router = useRouter();
   const [gurus, setGurus] = useState<Guru[]>([]);
   const [loading, setLoading] = useState(true);
