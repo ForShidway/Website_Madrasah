@@ -3,11 +3,7 @@ import Dokumen from '@/src/components/calonsiswa/pages/Dokumen';
 
 export default function DokumenPage() {
   return (
-    <Layout 
-      activeMenu="dokumen"
-      userName="Fajar Shidiq"
-      status="pending"
-    >
+    <Layout>
       <Dokumen />
     </Layout>
   );

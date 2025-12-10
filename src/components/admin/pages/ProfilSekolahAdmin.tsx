@@ -30,12 +30,12 @@ const ProfileSekolahAdmin = () => {
     }));
   };
 
-  const applyFormat = (command: string, value?: string, editorRef?: React.RefObject<HTMLDivElement>) => {
+  const applyFormat = (command: string, value?: string, editorRef?: React.RefObject<HTMLDivElement | null>) => {
     document.execCommand(command, false, value);
     editorRef?.current?.focus();
   };
 
-  const handleEditorChange = (editorRef: React.RefObject<HTMLDivElement>, fieldName: keyof FormData) => {
+  const handleEditorChange = (editorRef: React.RefObject<HTMLDivElement | null>, fieldName: keyof FormData) => {
     if (editorRef.current) {
       setFormData(prev => ({
         ...prev,
@@ -53,7 +53,7 @@ const ProfileSekolahAdmin = () => {
     alert('Profile sekolah berhasil disimpan!');
   };
 
-  const EditorToolbar = ({ editorRef, fieldName }: { editorRef: React.RefObject<HTMLDivElement>, fieldName: keyof FormData }) => (
+  const EditorToolbar = ({ editorRef, fieldName }: { editorRef: React.RefObject<HTMLDivElement | null>, fieldName: keyof FormData }) => (
     <div className="border border-gray-300 rounded-t-lg p-2 bg-gray-100 flex flex-wrap gap-2">
       <button
         type="button"

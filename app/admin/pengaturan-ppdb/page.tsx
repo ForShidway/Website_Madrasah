@@ -3,11 +3,7 @@ import PengaturanPpdbAdmin from '@/src/components/admin/pages/PengaturanPpdbAdmi
 
 export default function PengaturanPpdbPage() {
   return (
-    <AdminLayout 
-      activeMenu="pengaturan-ppdb"
-      adminName="Admin Sekolah"
-      adminRole="Administrator"
-    >
+    <AdminLayout>
       <PengaturanPpdbAdmin />
     </AdminLayout>
   );

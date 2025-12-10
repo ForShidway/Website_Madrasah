@@ -13,16 +13,23 @@ export async function GET(request: NextRequest) {
     { success: false, message: 'Endpoint nonaktif sementara' },
     { status: 503 }
   );
+/*
   try {
     // 1. Ambil Bearer Token dari header Authorization
     const authHeader = request.headers.get('Authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (authHeader === null) {
       return NextResponse.json(
-        { success: false, message: 'Otentikasi Gagal: Token tidak ditemukan' }, 
+        { success: false, message: 'Otentikasi Gagal: Token tidak ditemukan' },
         { status: 401 }
       );
     }
-    const token = authHeader.split('Bearer ')[1];
+    if (!authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { success: false, message: 'Otentikasi Gagal: Format token salah' },
+        { status: 401 }
+      );
+    }
+    const token = authHeader.substring(7);
 
     // // 2. Verifikasi token tersebut menggunakan Firebase Admin
     // const decodedToken = await adminAuth.verifyIdToken(token);
@@ -75,4 +82,5 @@ export async function GET(request: NextRequest) {
       { status: 500 }
     );
   }
+  */
 }

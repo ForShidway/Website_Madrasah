@@ -270,8 +270,10 @@ enum StatusPpdb {
 }
 
 model PengaturanPpdb {
-  id     Int    @id @default(1)
-  status StatusPpdb @default(DITUTUP)
+  id            Int         @id @default(1)
+  status        StatusPpdb  @default(DITUTUP)
+  tanggalMulai  DateTime?
+  tanggalSelesai DateTime?
 
   @@map("pengaturan_ppdb")
 }

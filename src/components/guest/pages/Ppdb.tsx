@@ -80,16 +80,20 @@ const CtaSection = ({ status, loading }: { status: StatusPpdb, loading: boolean 
 
 function Ppdb() {
   const [ppdbStatus, setPpdbStatus] = useState<StatusPpdb>(null);
+  const [ppdbTanggalMulai, setPpdbTanggalMulai] = useState<Date | null>(null);
+  const [ppdbTanggalSelesai, setPpdbTanggalSelesai] = useState<Date | null>(null);
   const [loadingStatus, setLoadingStatus] = useState(true);
 
   useEffect(() => {
     const fetchStatus = async () => {
       try {
         setLoadingStatus(true);
-        const res = await fetch('/api/ppdb-settings');
+        const res = await fetch('/api/ppdb-public-status', { cache: 'no-store' });
         const data = await res.json();
-        if (data.success) {
+        if (data && data.status) {
           setPpdbStatus(data.status);
+          setPpdbTanggalMulai(data.tanggalMulai ? new Date(data.tanggalMulai) : null);
+          setPpdbTanggalSelesai(data.tanggalSelesai ? new Date(data.tanggalSelesai) : null);
         } else {
           setPpdbStatus('DITUTUP');
         }
@@ -101,6 +105,11 @@ function Ppdb() {
     };
     fetchStatus();
   }, []);
+
+  const formatDisplayDate = (date: Date | null) => {
+    if (!date) return '';
+    return date.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
 
   const alurPendaftaran = [
     { step: '01', title: 'Registrasi Akun', description: 'Buat akun dengan mengisi data diri dan email yang valid', icon: UserCheck, color: 'from-blue-400 to-cyan-400' },
@@ -172,6 +181,23 @@ function Ppdb() {
               <div className="mb-8">
                 <CtaSection status={ppdbStatus} loading={loadingStatus} />
               </div>
+
+              {ppdbStatus === 'DIBUKA' && ppdbTanggalMulai && ppdbTanggalSelesai && (
+                <motion.div
+                  initial={{ opacity: 0, y: 20 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.8, delay: 0.5 }}
+                  className="mt-4 p-4 bg-white/20 backdrop-blur-md rounded-lg text-white text-center lg:text-left shadow-lg"
+                >
+                  <p className="text-lg font-semibold flex items-center justify-center lg:justify-start gap-2">
+                    <Calendar className="w-5 h-5" />
+                    <span>Periode Pendaftaran:</span>
+                  </p>
+                  <p className="text-xl font-bold mt-1">
+                    {formatDisplayDate(ppdbTanggalMulai)} - {formatDisplayDate(ppdbTanggalSelesai)}
+                  </p>
+                </motion.div>
+              )}
         
             </motion.div>
 

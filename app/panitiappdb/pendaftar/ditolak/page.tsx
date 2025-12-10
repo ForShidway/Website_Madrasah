@@ -3,9 +3,9 @@
 import Layout from '@/src/components/panitiappdb/layout/Layout';
 import DaftarPendaftar from '@/src/components/panitiappdb/pages/DaftarPendaftar';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, Suspense } from 'react';
 
-export default function PendaftarDitolakPage() {
+function PendaftarDitolakClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
@@ -16,11 +16,18 @@ export default function PendaftarDitolakPage() {
       params.set('status', 'DITOLAK');
       router.push(`/panitiappdb/pendaftar?${params.toString()}`);
     }
-  }, []);
+  }, [searchParams, router]);
 
+  return <DaftarPendaftar />;
+}
+
+
+export default function PendaftarDitolakPage() {
   return (
     <Layout>
-      <DaftarPendaftar />
+      <Suspense fallback={<div>Loading...</div>}>
+        <PendaftarDitolakClient />
+      </Suspense>
     </Layout>
   );
 }

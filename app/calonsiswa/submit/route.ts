@@ -3,7 +3,8 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/app/api/auth/[...nextauth]/route';
 // Gunakan instance prisma singleton Anda
 
-import { prisma, DataSiswa, DataTambahan } from '@/src/lib/prisma';
+import prisma from '@/src/lib/prisma';
+import { DataSiswa, DataTambahan } from '@prisma/client';
 // Import 'put' dari Vercel Blob
 import { put } from '@vercel/blob';
 
@@ -149,6 +150,7 @@ export async function POST(req: NextRequest) {
       await tx.dataOrangTua.create({
         data: {
           dataSiswaId: dataSiswaRecord.id,
+          namaLengkapSiswa: dataSiswa.namaLengkap,
           // nisn & namaLengkap DIHAPUS
           namaAyah: dataOrangTua.ayah?.namaLengkap,
           pekerjaanAyah: dataOrangTua.ayah?.pekerjaan,
@@ -172,6 +174,7 @@ export async function POST(req: NextRequest) {
       await tx.dataTambahan.create({
         data: {
           dataSiswaId: dataSiswaRecord.id,
+          namaLengkapSiswa: dataSiswa.namaLengkap,
           // nisn & namaLengkap DIHAPUS
           tinggalBersama: dataTambahan.tinggalBersama,
           jarakRumahKeMadrasah: dataTambahan.jarakRumahKeMadrasah,
@@ -185,6 +188,7 @@ export async function POST(req: NextRequest) {
       await tx.dokumen.create({
         data: {
           dataSiswaId: dataSiswaRecord.id,
+          namaLengkapSiswa: dataSiswa.namaLengkap,
           // nisn & namaLengkap DIHAPUS
           fotoIjazah: uploadedDokumen.ijazahSD,
           fotoSKHU: uploadedDokumen.skhu,

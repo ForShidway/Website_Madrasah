@@ -5,14 +5,9 @@ import DataOrangTua from '@/src/components/calonsiswa/pages/DataOrangTua';
 
 export default function DataOrangTuaPage() {
   return (
-    <Layout 
-      activeMenu="data-orang-tua"
-      userName="Fajar Shidiq"
-      status="pending"
-    >
-      <DataOrangTua />
-    </Layout>
-  );
+        <Layout>
+          <DataOrangTua />
+        </Layout>  );
 }
 
 // ```

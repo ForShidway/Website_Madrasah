@@ -24,11 +24,18 @@ export async function GET() {
         data: {
           id: 1,
           status: 'DITUTUP',
+          tanggalMulai: null,
+          tanggalSelesai: null,
         },
       });
       
       return NextResponse.json(
-        { success: true, status: defaultSetting.status },
+        { 
+          success: true, 
+          status: defaultSetting.status,
+          tanggalMulai: defaultSetting.tanggalMulai,
+          tanggalSelesai: defaultSetting.tanggalSelesai,
+        },
         { 
           headers: {
             'Cache-Control': 'no-store, max-age=0', // ✅ Prevent caching
@@ -40,7 +47,12 @@ export async function GET() {
     console.log('[API PPDB Settings]: Current status:', setting.status);
     
     return NextResponse.json(
-      { success: true, status: setting.status },
+      { 
+        success: true, 
+        status: setting.status,
+        tanggalMulai: setting.tanggalMulai,
+        tanggalSelesai: setting.tanggalSelesai,
+      },
       { 
         headers: {
           'Cache-Control': 'public, max-age=30', // ✅ Cache 30 detik di client
@@ -69,40 +81,62 @@ export async function PUT(request: Request) {
     }
 
     const body = await request.json();
-    const { status } = body;
+    const { status, tanggalMulai, tanggalSelesai } = body;
 
-    if (status !== 'DIBUKA' && status !== 'DITUTUP') {
+    const dataToUpdate: any = {};
+
+    if (status) {
+      if (status !== 'DIBUKA' && status !== 'DITUTUP') {
+        return NextResponse.json(
+          { success: false, message: 'Invalid status value' },
+          { status: 400 }
+        );
+      }
+      dataToUpdate.status = status;
+    }
+
+    if (tanggalMulai !== undefined) {
+      dataToUpdate.tanggalMulai = tanggalMulai ? new Date(tanggalMulai) : null;
+    }
+
+    if (tanggalSelesai !== undefined) {
+      dataToUpdate.tanggalSelesai = tanggalSelesai ? new Date(tanggalSelesai) : null;
+    }
+
+    if (Object.keys(dataToUpdate).length === 0) {
       return NextResponse.json(
-        { success: false, message: 'Invalid status value' },
+        { success: false, message: 'No update data provided' },
         { status: 400 }
       );
     }
 
-    console.log('[API PPDB Settings]: Updating status to:', status);
+    console.log('[API PPDB Settings]: Updating settings to:', dataToUpdate);
 
     const updatedSetting = await prisma.pengaturanPpdb.upsert({
       where: { id: 1 },
-      update: { status: status as StatusPpdb },
-      create: { id: 1, status: status as StatusPpdb },
+      update: dataToUpdate,
+      create: { 
+        id: 1, 
+        status: status || 'DITUTUP',
+        tanggalMulai: tanggalMulai ? new Date(tanggalMulai) : null,
+        tanggalSelesai: tanggalSelesai ? new Date(tanggalSelesai) : null,
+      },
     });
 
-    console.log('[API PPDB Settings]: Status updated successfully');
+    console.log('[API PPDB Settings]: Settings updated successfully');
 
     await logActivity({
       actorId: parseInt(session.user.id),
       action: 'UPDATE_PPDB_SETTINGS',
       targetId: updatedSetting.id.toString(),
       targetType: 'Pengaturan PPDB',
-      details: `Status PPDB diubah menjadi ${status}`,
+      details: `Memperbarui pengaturan PPDB: ${JSON.stringify(dataToUpdate)}`,
     });
-
-    // ✅ IMPORTANT: Clear cache setelah update
-    // Jika pakai Redis, tambahkan: await redis.del('ppdb_status')
 
     return NextResponse.json({
       success: true,
-      message: `Status PPDB berhasil diubah menjadi ${status}`,
-      status: updatedSetting.status,
+      message: `Status PPDB berhasil diubah`,
+      setting: updatedSetting,
     });
   } catch (error) {
     console.error('[API PPDB Settings]: Error updating status:', error);

@@ -8,11 +8,7 @@ import { Loader } from 'lucide-react';
 export default function EditAkunPage({ params }: { params: { id: string } }) {
 
   return (
-    <AdminLayout
-      activeMenu="Kelola Akun"
-      adminName="Admin Sekolah"
-      adminRole="Administrator"
-    >
+    <AdminLayout>
       <Suspense fallback={
         <div className="flex items-center justify-center h-96">
           <div className="text-center">

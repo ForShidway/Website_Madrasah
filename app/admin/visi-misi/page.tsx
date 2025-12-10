@@ -4,7 +4,7 @@ import VisiMisiAdmin from '@/src/components/admin/pages/VisiMisiAdmin';
 
 export default function VisiMisiAdminPage() {
   return (
-    <AdminLayout activeMenu="visi-misi" adminName="Admin Sekolah" adminRole="Administrator">
+    <AdminLayout>
       <VisiMisiAdmin />
     </AdminLayout>
   );

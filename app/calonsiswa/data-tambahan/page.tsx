@@ -3,11 +3,7 @@ import DataTambahan from '@/src/components/calonsiswa/pages/DataTambahan';
 
 export default function DataTambahanPage() {
   return (
-    <Layout 
-      activeMenu="data-tambahan"
-      userName="Fajar Shidiq"
-      status="pending"
-    >
+    <Layout>
       <DataTambahan />
     </Layout>
   );

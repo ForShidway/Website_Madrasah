@@ -4,7 +4,7 @@ import TentangSekolahAdmin from '@/src/components/admin/pages/TentangSekolahAdmi
 
 export default function TentangSekolahAdminPage() {
   return (
-    <AdminLayout activeMenu="tentang-sekolah" adminName="Admin Sekolah" adminRole="Administrator">
+    <AdminLayout>
       <TentangSekolahAdmin />
     </AdminLayout>
   );

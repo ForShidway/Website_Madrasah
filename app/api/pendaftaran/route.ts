@@ -84,10 +84,8 @@ export async function POST(request: NextRequest) {
       // Create DataOrangTua
       await tx.dataOrangTua.create({
         data: {
-          userId: user.id,
           dataSiswaId: dataSiswa.id,
-          nisn: body.dataSiswa.nisn || null,
-          namaLengkap: body.dataSiswa.namaLengkap,
+          namaLengkapSiswa: body.dataSiswa.namaLengkap,
           
           // Data Ayah
           namaAyah: body.dataOrangTua.ayah.namaLengkap,
@@ -115,10 +113,8 @@ export async function POST(request: NextRequest) {
       // Create DataTambahan
       await tx.dataTambahan.create({
         data: {
-          userId: user.id,
           dataSiswaId: dataSiswa.id,
-          nisn: body.dataSiswa.nisn || null,
-          namaLengkap: body.dataSiswa.namaLengkap,
+          namaLengkapSiswa: body.dataSiswa.namaLengkap,
           
           // Data Tambahan
           tinggalBersama: body.dataTambahan.tinggalBersama,
@@ -133,10 +129,8 @@ export async function POST(request: NextRequest) {
       if (body.dokumen) {
         await tx.dokumen.create({
           data: {
-            userId: user.id,
             dataSiswaId: dataSiswa.id,
-            nisn: body.dataSiswa.nisn || null,
-            namaLengkap: body.dataSiswa.namaLengkap,
+            namaLengkapSiswa: body.dataSiswa.namaLengkap,
             
             // Dokumen URLs
             fotoIjazah: body.dokumen.ijazahSD || null,

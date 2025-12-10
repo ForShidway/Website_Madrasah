@@ -5,12 +5,7 @@ import DataSiswa from '@/src/components/calonsiswa/pages/DataSiswa';
 
 export default function DataSiswaPage() {
   return (
-    <Layout 
-      activeMenu="data-siswa"
-      userName="Fajar Shidiq"
-      status="pending"
-    >
-      <DataSiswa />
-    </Layout>
-  );
+        <Layout>
+          <DataSiswa />
+        </Layout>  );
 }

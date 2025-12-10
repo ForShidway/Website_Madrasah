@@ -3,11 +3,7 @@ import TambahGuruAdmin from '@/src/components/admin/pages/TambahGuruAdmin';
 
 export default function TambahGuruPage() {
   return (
-    <AdminLayout 
-      activeMenu="guru"
-      adminName="Admin Sekolah"
-      adminRole="Administrator"
-    >
+    <AdminLayout>
       <TambahGuruAdmin />
     </AdminLayout>
   );

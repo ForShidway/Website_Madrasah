@@ -3,13 +3,9 @@ import BeritaAdmin from '@/src/components/admin/pages/BeritaAdmin';
 
 export default function BeritaAdminPage() {
   return (
-    <AdminLayout 
-      activeMenu="berita"
-      adminName="Admin Sekolah"
-      adminRole="Administrator"
-    >
-      <BeritaAdmin />
-    </AdminLayout>
+    <AdminLayout>
+          <BeritaAdmin />
+        </AdminLayout>
   );
 }
 // ```

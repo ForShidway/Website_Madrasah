@@ -31,7 +31,7 @@ interface DocumentUploadFieldProps {
   field: keyof Omit<FormData, 'pernyataanSetuju'>;
   currentFile: FileUpload;
   onFileChange: (field: keyof Omit<FormData, 'pernyataanSetuju'>, file: File | null) => void;
-  inputRef: React.RefObject<HTMLInputElement>;
+  inputRef: React.RefObject<HTMLInputElement | null>;
   isReadOnly: boolean;
   uploadedFileName?: string;
 }
