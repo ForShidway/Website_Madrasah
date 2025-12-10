@@ -31,9 +31,8 @@ export async function PATCH(
     const body = await request.json();
     const { status } = body;
     
-    // HACK: The build system expects `params` to be a Promise, but at runtime it's likely a plain object.
-    // We access it through the `context` object and cast to `any` to get the `id`.
-    const id = (context.params as any).id;
+    // Properly await params for Next.js 14+
+    const { id } = await context.params;
     const pendaftarId = parseInt(id);
 
     if (isNaN(pendaftarId)) {
