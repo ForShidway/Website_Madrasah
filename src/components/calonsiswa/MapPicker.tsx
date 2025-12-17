@@ -93,69 +93,97 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
         shadowSize: [41, 41],
       });
 
+      const updateLocation = async (lat: number, lng: number) => {
+        // Update polyline
+        if (polyline.current) {
+          polyline.current.setLatLngs([[lat, lng], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]]);
+        } else {
+          polyline.current = L.polyline(
+            [[lat, lng], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
+            { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
+          ).addTo(map.current);
+        }
+
+        // Calculate distance
+        const distance = calculateDistance(lat, lng);
+
+        // Get address via reverse geocoding
+        const addr = await reverseGeocode(lat, lng);
+        setAddress(addr);
+
+        // Update popup
+        if (userMarker.current) {
+          userMarker.current.setPopupContent(`<strong>Lokasi Rumah</strong><br/>${addr}`);
+        }
+        
+        // Fit bounds
+        const group = L.featureGroup([userMarker.current, schoolMarker.current]);
+        map.current.fitBounds(group.getBounds().pad(0.1));
+
+        // Callback
+        onChange({
+          latitude: parseFloat(lat.toFixed(6)),
+          longitude: parseFloat(lng.toFixed(6)),
+          distance: distance,
+          address: addr,
+        });
+      };
+
+      const onMarkerDragEnd = async (e: any) => {
+        const { lat, lng } = e.target.getLatLng();
+        updateLocation(lat, lng);
+      };
+
+      const createOrUpdateUserMarker = (latlng: [number, number], initialAddress?: string) => {
+        if (userMarker.current) {
+          userMarker.current.setLatLng(latlng);
+          if(initialAddress) {
+            userMarker.current.bindPopup(`<strong>Lokasi Rumah</strong><br/>${initialAddress}`).openPopup();
+          }
+        } else {
+          userMarker.current = L.marker(latlng, { icon: userIcon, draggable: !disabled })
+            .addTo(map.current)
+            .bindPopup(`<strong>Lokasi Rumah</strong><br/>${initialAddress || 'Memuat alamat...'}`);
+          
+          if (!disabled) {
+            userMarker.current.on('dragend', onMarkerDragEnd);
+          }
+        }
+
+        if (initialAddress) {
+          setAddress(initialAddress);
+        }
+      };
+
       // Jika ada nilai sebelumnya, tampilkan marker
       if (value) {
-        userMarker.current = L.marker([value.latitude, value.longitude], { icon: userIcon })
-          .addTo(map.current)
-          .bindPopup(`<strong>Lokasi Rumah</strong><br/>${value.address}`);
+        const latlng: [number, number] = [value.latitude, value.longitude];
+        createOrUpdateUserMarker(latlng, value.address);
 
         // Draw polyline (garis penghubung)
         polyline.current = L.polyline(
-          [[value.latitude, value.longitude], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
+          [latlng, [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
           { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
         ).addTo(map.current);
 
         // Fit bounds
         const group = L.featureGroup([userMarker.current, schoolMarker.current]);
         map.current.fitBounds(group.getBounds().pad(0.1));
-
-        setAddress(value.address);
       }
 
       // Map click handler
       if (!disabled) {
-        const onMapClick = async (e: any) => {
+        const onMapClick = (e: any) => {
           const { lat, lng } = e.latlng;
+          const latlng: [number, number] = [lat, lng];
 
-          // Remove previous user marker
-          if (userMarker.current) {
-            map.current.removeLayer(userMarker.current);
+          if (!userMarker.current) {
+            createOrUpdateUserMarker(latlng);
+          } else {
+            userMarker.current.setLatLng(latlng);
           }
-
-          // Add new user marker
-          userMarker.current = L.marker([lat, lng], { icon: userIcon })
-            .addTo(map.current)
-            .bindPopup(`<strong>Lokasi Rumah</strong><br/>Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`);
-
-          // Remove previous polyline
-          if (polyline.current) {
-            map.current.removeLayer(polyline.current);
-          }
-
-          // Draw new polyline
-          polyline.current = L.polyline(
-            [[lat, lng], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
-            { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
-          ).addTo(map.current);
-
-          // Calculate distance
-          const distance = calculateDistance(lat, lng);
-
-          // Get address via reverse geocoding
-          const addr = await reverseGeocode(lat, lng);
-          setAddress(addr);
-
-          // Fit bounds
-          const group = L.featureGroup([userMarker.current, schoolMarker.current]);
-          map.current.fitBounds(group.getBounds().pad(0.1));
-
-          // Callback
-          onChange({
-            latitude: parseFloat(lat.toFixed(6)),
-            longitude: parseFloat(lng.toFixed(6)),
-            distance: distance,
-            address: addr,
-          });
+          
+          updateLocation(lat, lng);
         };
 
         map.current.on('click', onMapClick);
