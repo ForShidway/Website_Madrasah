@@ -47,7 +47,15 @@ export async function GET(req: NextRequest) {
       });
     }
 
-    // 4. Format data untuk response
+    // 4. Sanitize data before formatting
+    let sanitizedJarak = null;
+    if (dataSiswa.dataTambahan && typeof dataSiswa.dataTambahan.jarakRumahKeMadrasah === 'object' && dataSiswa.dataTambahan.jarakRumahKeMadrasah !== null) {
+      // @ts-ignore
+      sanitizedJarak = dataSiswa.dataTambahan.jarakRumahKeMadrasah;
+    }
+
+
+    // 5. Format data untuk response
     const responseData = {
       noPendaftaran: dataSiswa.noPendaftaran,
       status: dataSiswa.status,
@@ -55,7 +63,7 @@ export async function GET(req: NextRequest) {
         namaLengkap: dataSiswa.namaLengkap,
         jenisKelamin: dataSiswa.jenisKelamin,
         tempatLahir: dataSiswa.tempatLahir,
-        tanggalLahir: dataSiswa.tanggalLahir.toISOString().split('T')[0],
+        tanggalLahir: dataSiswa.tanggalLahir?.toISOString().split('T')[0] || '',
         nisn: dataSiswa.nisn || '',
         agama: dataSiswa.agama,
         alamatLengkap: dataSiswa.alamatLengkap,
@@ -93,7 +101,7 @@ export async function GET(req: NextRequest) {
       } : null,
       dataTambahan: dataSiswa.dataTambahan ? {
         tinggalBersama: dataSiswa.dataTambahan.tinggalBersama || '',
-        jarakRumahKeMadrasah: dataSiswa.dataTambahan.jarakRumahKeMadrasah || '',
+        jarakRumahKeMadrasah: sanitizedJarak,
         transportasiKeMadrasah: dataSiswa.dataTambahan.transportasiKeMadrasah || '',
         hafalanAlQuran: dataSiswa.dataTambahan.hafalanAlQuran || '',
         prestasiYangPernahDiraih: dataSiswa.dataTambahan.prestasiYangPernahDiraih || '',

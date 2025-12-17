@@ -219,7 +219,7 @@ model DataTambahan {
 
   // Data Tambahan
   tinggalBersama            String?  @db.VarChar(100)
-  jarakRumahKeMadrasah      String?  @db.VarChar(100)
+  jarakRumahKeMadrasah      Json?    // Struktur: { latitude, longitude, distance, address }
   transportasiKeMadrasah    String?  @db.VarChar(100)
   hafalanAlQuran            String?  @db.VarChar(255)
   prestasiYangPernahDiraih  String?  @db.Text

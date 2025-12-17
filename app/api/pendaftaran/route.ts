@@ -118,7 +118,7 @@ export async function POST(request: NextRequest) {
           
           // Data Tambahan
           tinggalBersama: body.dataTambahan.tinggalBersama,
-          jarakRumahKeMadrasah: body.dataTambahan.jarakRumahKeMadrasah,
+          jarakRumahKeMadrasah: body.dataTambahan.jarakRumahKeMadrasah, // JSON format: { latitude, longitude, distance, address }
           transportasiKeMadrasah: body.dataTambahan.transportasiKeMadrasah,
           hafalanAlQuran: body.dataTambahan.hafalanAlQuran,
           prestasiYangPernahDiraih: body.dataTambahan.prestasiYangPernahDiraih,

@@ -42,7 +42,8 @@ const isDataOrangTuaComplete = (data: any): boolean => {
 
 const isDataTambahanComplete = (data: any): boolean => {
   if (!data) return false;
-  return !!(data.tinggalBersama?.trim() && data.jarakRumahKeMadrasah?.trim() && data.transportasiKeMadrasah?.trim());
+  // Cek keberadaan objek jarak, bukan .trim()
+  return !!(data.tinggalBersama?.trim() && data.jarakRumahKeMadrasah && data.transportasiKeMadrasah?.trim());
 };
 
 const isDokumenComplete = (data: any): boolean => {
@@ -53,6 +54,13 @@ const isDokumenComplete = (data: any): boolean => {
 };
 
 // ===== INTERFACES =====
+interface MapLocation {
+  latitude: number;
+  longitude: number;
+  distance: number;
+  address: string;
+}
+
 interface FormData {
   namaLengkap: string;
   jenisKelamin: string;
@@ -79,7 +87,7 @@ interface DataOrangTua {
 
 interface DataTambahan {
   tinggalBersama: string;
-  jarakRumahKeMadrasah: string;
+  jarakRumahKeMadrasah: MapLocation | null; // <-- FIX: Tipe data yang benar
   transportasiKeMadrasah: string;
   hafalanAlQuran: string;
   prestasiYangPernahDiraih: string;

@@ -68,9 +68,9 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
       );
 
       // Add Esri World Imagery tiles (satellite view)
-      L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
-        maxZoom: 19,
+        maxZoom: 18, // Kurangi maxZoom untuk menghindari tile not found
       }).addTo(map.current);
 
       // School marker (statis)
@@ -80,8 +80,8 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
         .addTo(map.current)
         .bindPopup(`<strong>${SCHOOL_LOCATION.name}</strong><br/>${SCHOOL_LOCATION.address}`, {
           closeButton: false,
-        })
-        .openPopup();
+        });
+        // .openPopup(); // Dihapus untuk mencegah race condition
 
       // Jika ada nilai sebelumnya, tampilkan marker
       if (value) {
@@ -95,9 +95,13 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
           { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
         ).addTo(map.current);
 
-        // Fit bounds
-        const group = L.featureGroup([userMarker.current, schoolMarker.current]);
-        map.current.fitBounds(group.getBounds().pad(0.1));
+        // Fit bounds - use setTimeout to avoid race condition
+        setTimeout(() => {
+          if (userMarker.current && schoolMarker.current && map.current) {
+            const group = L.featureGroup([userMarker.current, schoolMarker.current]);
+            map.current.fitBounds(group.getBounds().pad(0.1), { maxZoom: 18 }); // Tambahkan maxZoom di fitBounds
+          }
+        }, 0);
 
         setAddress(value.address);
       }
@@ -135,9 +139,13 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
           const addr = await reverseGeocode(lat, lng);
           setAddress(addr);
 
-          // Fit bounds
-          const group = L.featureGroup([userMarker.current, schoolMarker.current]);
-          map.current.fitBounds(group.getBounds().pad(0.1));
+          // Fit bounds - use setTimeout to avoid race condition
+          setTimeout(() => {
+            if (userMarker.current && schoolMarker.current && map.current) {
+              const group = L.featureGroup([userMarker.current, schoolMarker.current]);
+              map.current.fitBounds(group.getBounds().pad(0.1), { maxZoom: 18 }); // Tambahkan maxZoom di fitBounds
+            }
+          }, 0);
 
           // Callback
           onChange({

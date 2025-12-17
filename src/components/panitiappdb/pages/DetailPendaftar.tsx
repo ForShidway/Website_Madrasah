@@ -5,6 +5,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, User, Users, FileText, Upload, Check, X, Download } from 'lucide-react';
 
+interface MapLocation {
+  latitude: number;
+  longitude: number;
+  distance: number;
+  address: string;
+}
+
 interface PendaftarDetail {
   id: number;
   noPendaftaran: string;
@@ -40,7 +47,7 @@ interface PendaftarDetail {
   noHpWali: string;
   alamatWali: string;
   tinggalBersama: string;
-  jarakRumahKeMadrasah: string;
+  jarakRumahKeMadrasah: MapLocation | null;
   transportasiKeMadrasah: string;
   hafalanAlQuran: string;
   prestasiYangPernahDiraih: string;
@@ -391,7 +398,14 @@ const DetailPendaftar = ({ id }: DetailPendaftarProps) => {
           </div>
           <div>
             <label className="text-sm font-medium text-gray-600">Jarak Rumah Ke Madrasah</label>
-            <p className="text-gray-800">{pendaftar.jarakRumahKeMadrasah || '-'}</p>
+            {pendaftar.jarakRumahKeMadrasah ? (
+              <div className='text-gray-800'>
+                <p><span className='font-semibold'>{pendaftar.jarakRumahKeMadrasah.distance} km</span> dari sekolah.</p>
+                <p className='text-xs text-gray-500'>Alamat: {pendaftar.jarakRumahKeMadrasah.address}</p>
+              </div>
+            ) : (
+              <p className="text-gray-800">-</p>
+            )}
           </div>
           <div>
             <label className="text-sm font-medium text-gray-600">Transportasi Ke Madrasah</label>

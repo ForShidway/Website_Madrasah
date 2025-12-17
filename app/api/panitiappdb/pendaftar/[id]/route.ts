@@ -43,6 +43,12 @@ export async function GET(
       );
     }
 
+    let sanitizedJarak = null;
+    if (dataSiswa.dataTambahan && typeof dataSiswa.dataTambahan.jarakRumahKeMadrasah === 'object' && dataSiswa.dataTambahan.jarakRumahKeMadrasah !== null) {
+      // @ts-ignore
+      sanitizedJarak = dataSiswa.dataTambahan.jarakRumahKeMadrasah;
+    }
+
     const formattedData = {
       id: dataSiswa.id,
       noPendaftaran: dataSiswa.noPendaftaran,
@@ -82,7 +88,7 @@ export async function GET(
       alamatWali: dataSiswa.dataOrangTua?.alamatWali,
       // Data Tambahan
       tinggalBersama: dataSiswa.dataTambahan?.tinggalBersama,
-      jarakRumahKeMadrasah: dataSiswa.dataTambahan?.jarakRumahKeMadrasah,
+      jarakRumahKeMadrasah: sanitizedJarak,
       transportasiKeMadrasah: dataSiswa.dataTambahan?.transportasiKeMadrasah,
       hafalanAlQuran: dataSiswa.dataTambahan?.hafalanAlQuran,
       prestasiYangPernahDiraih: dataSiswa.dataTambahan?.prestasiYangPernahDiraih,

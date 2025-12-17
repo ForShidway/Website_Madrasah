@@ -6,7 +6,7 @@ import * as path from 'path';
 const prisma = new PrismaClient();
 
 async function muatDataJson(namaFile: string) {
-  const filePath = path.join(__dirname, 'seed-data', namaFile);
+  const filePath = path.join(process.cwd(), 'prisma', 'seed-data', namaFile);
   const fileContents = fs.readFileSync(filePath, 'utf8');
   return JSON.parse(fileContents);
 }

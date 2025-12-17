@@ -2,12 +2,20 @@
 'use client';
 
 import { useState, ChangeEvent, useEffect } from 'react';
-import { FileText, Lock, CheckCircle } from 'lucide-react';
+import { FileText, Lock, CheckCircle, MapPin } from 'lucide-react';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage'; // ✅ Auto-detect user
+import MapPickerWrapper from '@/src/components/calonsiswa/MapPickerWrapper';
+
+interface MapLocation {
+  latitude: number;
+  longitude: number;
+  distance: number;
+  address: string;
+}
 
 interface FormData {
   tinggalBersama: string;
-  jarakRumahKeMadrasah: string;
+  jarakRumahKeMadrasah: MapLocation | null;
   transportasiKeMadrasah: string;
   hafalanAlQuran: string;
   prestasiYangPernahDiraih: string;
@@ -16,7 +24,7 @@ interface FormData {
 const DataTambahan = () => {
   const [storedData, setStoredData, isLoaded] = useLocalStorage<FormData>('dataTambahan', {
     tinggalBersama: '',
-    jarakRumahKeMadrasah: '',
+    jarakRumahKeMadrasah: null,
     transportasiKeMadrasah: '',
     hafalanAlQuran: '',
     prestasiYangPernahDiraih: ''
@@ -37,6 +45,25 @@ const DataTambahan = () => {
       setFormData(storedData);
     }
   }, [isLoaded, storedData, isReadOnly]);
+
+  // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
+  useEffect(() => {
+    if (isLoaded && storedData) {
+        let needsUpdate = false;
+        // @ts-ignore
+        const cleanData = { ...storedData };
+
+        if (typeof storedData.jarakRumahKeMadrasah === 'string' || storedData.jarakRumahKeMadrasah === '') {
+            cleanData.jarakRumahKeMadrasah = null;
+            needsUpdate = true;
+        }
+
+        if (needsUpdate) {
+            setStoredData(cleanData);
+            setFormData(cleanData);
+        }
+    }
+}, [isLoaded, storedData]);
 
   const checkPendaftaranStatus = async () => {
     try {
@@ -79,7 +106,7 @@ const DataTambahan = () => {
       newErrors['tinggalBersama'] = 'Tinggal bersama wajib dipilih';
     }
     if (!formData.jarakRumahKeMadrasah) {
-      newErrors['jarakRumahKeMadrasah'] = 'Jarak rumah ke madrasah wajib dipilih';
+      newErrors['jarakRumahKeMadrasah'] = 'Lokasi rumah wajib dipilih di peta';
     }
     if (!formData.transportasiKeMadrasah) {
       newErrors['transportasiKeMadrasah'] = 'Transportasi ke madrasah wajib dipilih';
@@ -196,31 +223,44 @@ const DataTambahan = () => {
             )}
           </div>
 
-          {/* 2. Jarak Rumah Ke Madrasah */}
-          <div>
-            <label className="block text-gray-800 font-medium mb-2">
-              2. Jarak Rumah Ke Madrasah {!isReadOnly && <span className="text-red-500">*</span>}
+          {/* 2. Jarak Rumah Ke Madrasah - Map Picker */}
+          <div className="md:col-span-2">
+            <label className="block text-gray-800 font-medium mb-2 flex items-center">
+              <MapPin className="w-5 h-5 mr-2 text-green-600" />
+              2. Lokasi Rumah (Peta) {!isReadOnly && <span className="text-red-500">*</span>}
             </label>
-            <select
-              name="jarakRumahKeMadrasah"
-              value={formData.jarakRumahKeMadrasah}
-              onChange={handleInputChange}
-              disabled={isReadOnly}
-              className={selectClass('jarakRumahKeMadrasah')}
-              style={{
-                backgroundImage: isReadOnly ? 'none' : `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b7280'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'%3E%3C/path%3E%3C/svg%3E")`,
-                backgroundRepeat: 'no-repeat',
-                backgroundPosition: 'right 1rem center',
-                backgroundSize: '1.5rem'
-              }}
-            >
-              <option value="">Pilih jarak</option>
-              <option value="Kurang dari 1 km">Kurang dari 1 km</option>
-              <option value="1-5 km">1-5 km</option>
-              <option value="5-10 km">5-10 km</option>
-              <option value="10-20 km">10-20 km</option>
-              <option value="Lebih dari 20 km">Lebih dari 20 km</option>
-            </select>
+            <div className="bg-gray-50 p-4 rounded-lg border-2 border-gray-300">
+              {isReadOnly ? (
+                <div className="space-y-3">
+                  <div className="p-4 bg-white rounded-lg border border-gray-300">
+                    <p className="text-sm text-gray-600">
+                      <span className="font-semibold">📍 Lokasi:</span> {formData.jarakRumahKeMadrasah?.address}
+                    </p>
+                    <p className="text-sm text-gray-600 mt-2">
+                      <span className="font-semibold">📏 Jarak ke Sekolah:</span> <span className="font-bold text-green-600">{formData.jarakRumahKeMadrasah?.distance} km</span>
+                    </p>
+                  </div>
+                  <p className="text-xs text-gray-500 italic">Peta tidak dapat ditampilkan dalam mode read-only</p>
+                </div>
+              ) : (
+                <MapPickerWrapper
+                  value={formData.jarakRumahKeMadrasah}
+                  onChange={(location) => {
+                    const updated = { ...formData, jarakRumahKeMadrasah: location };
+                    setFormData(updated);
+                    setStoredData(updated);
+                    if (errors['jarakRumahKeMadrasah']) {
+                      setErrors(prev => {
+                        const newErrors = { ...prev };
+                        delete newErrors['jarakRumahKeMadrasah'];
+                        return newErrors;
+                      });
+                    }
+                  }}
+                  disabled={isReadOnly}
+                />
+              )}
+            </div>
             {!isReadOnly && errors['jarakRumahKeMadrasah'] && (
               <p className="text-red-500 text-sm mt-1">{errors['jarakRumahKeMadrasah']}</p>
             )}

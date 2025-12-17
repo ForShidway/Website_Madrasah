@@ -48,7 +48,12 @@ interface DataOrangTua {
 
 interface DataTambahan {
   tinggalBersama: string;
-  jarakRumahKeMadrasah: string;
+  jarakRumahKeMadrasah: {
+    latitude: number;
+    longitude: number;
+    distance: number;
+    address: string;
+  } | null;
   transportasiKeMadrasah: string;
   hafalanAlQuran: string;
   prestasiYangPernahDiraih: string;
@@ -126,7 +131,7 @@ const initialData: PendaftaranData = {
   },
   dataTambahan: {
     tinggalBersama: '',
-    jarakRumahKeMadrasah: '',
+    jarakRumahKeMadrasah: null,
     transportasiKeMadrasah: '',
     hafalanAlQuran: '',
     prestasiYangPernahDiraih: ''
