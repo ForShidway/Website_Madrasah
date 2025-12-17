@@ -32,10 +32,20 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
     
     const loadLeaflet = async () => {
       try {
-        const leaflet = (await import('leaflet')) as any;
+        const L = (await import('leaflet')) as any;
+        
         // @ts-expect-error - CSS import at runtime
         await import('leaflet/dist/leaflet.css');
-        leafletRef.current = leaflet.default;
+
+        // Fix for default icon paths in Next.js
+        delete (L.Icon.Default.prototype as any)._getIconUrl;
+        L.Icon.Default.mergeOptions({
+          iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
+          iconUrl: require('leaflet/dist/images/marker-icon.png'),
+          shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
+        });
+
+        leafletRef.current = L;
         setLoading(false);
       } catch (error) {
         console.error('Error loading Leaflet:', error);
@@ -63,19 +73,9 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
         maxZoom: 19,
       }).addTo(map.current);
 
-      // School marker (statis - warna biru)
-      const schoolIcon = L.icon({
-        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-blue.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41],
-      });
-
+      // School marker (statis)
       schoolMarker.current = L.marker(
-        [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude],
-        { icon: schoolIcon }
+        [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]
       )
         .addTo(map.current)
         .bindPopup(`<strong>${SCHOOL_LOCATION.name}</strong><br/>${SCHOOL_LOCATION.address}`, {
@@ -83,19 +83,9 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
         })
         .openPopup();
 
-      // User marker (dinamis - warna merah)
-      const userIcon = L.icon({
-        iconUrl: 'https://raw.githubusercontent.com/pointhi/leaflet-color-markers/master/img/marker-icon-2x-red.png',
-        shadowUrl: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/0.7.7/images/marker-shadow.png',
-        iconSize: [25, 41],
-        iconAnchor: [12, 41],
-        popupAnchor: [1, -34],
-        shadowSize: [41, 41],
-      });
-
       // Jika ada nilai sebelumnya, tampilkan marker
       if (value) {
-        userMarker.current = L.marker([value.latitude, value.longitude], { icon: userIcon })
+        userMarker.current = L.marker([value.latitude, value.longitude])
           .addTo(map.current)
           .bindPopup(`<strong>Lokasi Rumah</strong><br/>${value.address}`);
 
@@ -123,7 +113,7 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
           }
 
           // Add new user marker
-          userMarker.current = L.marker([lat, lng], { icon: userIcon })
+          userMarker.current = L.marker([lat, lng])
             .addTo(map.current)
             .bindPopup(`<strong>Lokasi Rumah</strong><br/>Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`);
 
