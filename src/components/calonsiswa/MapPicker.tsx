@@ -32,20 +32,10 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
     
     const loadLeaflet = async () => {
       try {
-        const L = (await import('leaflet')) as any;
-        
+        const leaflet = (await import('leaflet')) as any;
         // @ts-expect-error - CSS import at runtime
         await import('leaflet/dist/leaflet.css');
-
-        // Fix for default icon paths in Next.js
-        delete (L.Icon.Default.prototype as any)._getIconUrl;
-        L.Icon.Default.mergeOptions({
-          iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
-          iconUrl: require('leaflet/dist/images/marker-icon.png'),
-          shadowUrl: require('leaflet/dist/images/marker-shadow.png'),
-        });
-
-        leafletRef.current = L;
+        leafletRef.current = leaflet.default;
         setLoading(false);
       } catch (error) {
         console.error('Error loading Leaflet:', error);
