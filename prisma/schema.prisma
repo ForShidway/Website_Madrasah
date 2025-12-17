@@ -67,6 +67,7 @@ model User {
   
   // Relasi existing
   berita    Berita[] @relation("BeritaAuthor")
+  galeri    Galeri[] @relation("GaleriAuthor")
   
   // Relasi PPDB (Updated)
   dataSiswa     DataSiswa?
@@ -130,6 +131,21 @@ model Guru {
   updatedAt       DateTime @updatedAt
 
   @@map("gurus")
+}
+
+// Model Galeri Kegiatan
+model Galeri {
+  id        Int      @id @default(autoincrement())
+  judul     String   @db.VarChar(255)
+  imageUrl  String   @db.VarChar(500)
+  authorId  Int
+  
+  author    User     @relation("GaleriAuthor", fields: [authorId], references: [id])
+  
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("galeri")
 }
 
 // ===== TABEL PPDB (NORMALIZED & DIPERBAIKI) =====

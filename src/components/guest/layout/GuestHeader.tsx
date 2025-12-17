@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import { Menu, X, ChevronDown, GraduationCap, UserRound, School, UserPlus, } from 'lucide-react';
+import { Menu, X, ChevronDown, GraduationCap, UserRound, School, UserPlus, Images, } from 'lucide-react';
 
 const GuestHeader = () => {
   const pathname = usePathname();
@@ -118,6 +118,18 @@ const GuestHeader = () => {
             </Link>
 
             <Link
+              href="/guest/galeri"
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
+                  isActive('/guest/galeri')
+                    ? 'text-green-600 shadow-sm bg-green-50'
+                    : 'text-gray-800 hover:bg-gray-100'
+                }`}
+            >
+              <Images className="w-5 h-5" />
+              Galeri
+            </Link>
+
+            <Link
               href="/guest/ppdb"
               className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
                   isActive('/guest/ppdb')
@@ -186,6 +198,11 @@ const GuestHeader = () => {
               <Link href="/berita" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3 1h10v2H5V6zm0 4h6v2H5v-2z" clipRule="evenodd" /></svg>
                 Berita
+              </Link>
+              
+              <Link href="/guest/galeri" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>
+                <Images className="w-5 h-5" />
+                Galeri
               </Link>
 
               <Link href="/guest/ppdb" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>

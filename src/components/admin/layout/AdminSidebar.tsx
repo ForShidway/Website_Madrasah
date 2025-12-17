@@ -9,7 +9,8 @@ import {
   UserPlus, 
   UserCircle,
   ChevronDown,
-  X
+  X,
+  Images
 } from 'lucide-react';
 import { useRouter, usePathname } from 'next/navigation';
 
@@ -64,6 +65,12 @@ const AdminSidebar = ({
       label: 'Berita',
       icon: <Newspaper className="w-5 h-5" />,
       path: '/admin/berita'
+    },
+    {
+      id: 'galeri', 
+      label: 'Galeri Kegiatan', 
+      icon: <Images className="w-5 h-5" />, 
+      path: '/admin/galeri' 
     },
     {
       id: 'guru',

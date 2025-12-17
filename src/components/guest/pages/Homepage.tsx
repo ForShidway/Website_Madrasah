@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import type { Variants } from 'framer-motion';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, Calendar, ArrowRight, User } from 'lucide-react';
+import GaleriKonten from '@/src/components/guest/pages/GaleriKonten';
 
 interface Berita {
   id: number;
@@ -377,6 +378,35 @@ const Homepage = () => {
           </div>
         </div>
       </motion.div>
+
+      {/* Galeri Kegiatan Section */}
+      <motion.div
+        variants={sectionVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true }}
+        className="bg-gray-50 py-16"
+      >
+        <div className="container mx-auto px-6">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">Galeri Kegiatan</h2>
+            <p className="text-gray-600 text-lg">Dokumentasi Kegiatan dan Prestasi Siswa</p>
+          </div>
+
+          <GaleriKonten limit={6} isHomepage={true} />
+
+          <div className="text-center mt-12">
+            <Link
+              href="/guest/galeri"
+              className="inline-flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3 rounded-lg transition-all transform hover:scale-105"
+            >
+              <span>Lihat Semua Galeri</span>
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+          </div>
+        </div>
+      </motion.div>
+
 
       {/* Guru Section */}
       <motion.div
