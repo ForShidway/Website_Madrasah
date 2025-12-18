@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { User, Lock, CheckCircle } from 'lucide-react';
+import { User, Lock, CheckCircle, Clock, XCircle } from 'lucide-react';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage';
 
 interface FormData {
@@ -142,6 +142,44 @@ const DataSiswa: React.FC = () => {
     );
   }
 
+  const getStatusProps = (status: string) => {
+    switch (status) {
+      case 'DITERIMA':
+        return {
+          bgColor: 'bg-green-50',
+          borderColor: 'border-green-600',
+          Icon: CheckCircle,
+          iconColor: 'text-green-600',
+          title: 'Data Pendaftaran Telah Diterima',
+          titleColor: 'text-green-800',
+          textColor: 'text-green-700',
+          statusTextColor: 'text-green-600 font-bold',
+        };
+      case 'DITOLAK':
+        return {
+          bgColor: 'bg-red-50',
+          borderColor: 'border-red-600',
+          Icon: XCircle,
+          iconColor: 'text-red-600',
+          title: 'Pendaftaran Anda Ditolak',
+          titleColor: 'text-red-800',
+          textColor: 'text-red-700',
+          statusTextColor: 'text-red-600 font-bold',
+        };
+      default: // PENDING
+        return {
+          bgColor: 'bg-yellow-50',
+          borderColor: 'border-yellow-600',
+          Icon: Clock,
+          iconColor: 'text-yellow-600',
+          title: 'Data Pendaftaran Sedang Diproses',
+          titleColor: 'text-yellow-800',
+          textColor: 'text-yellow-700',
+          statusTextColor: 'text-yellow-600 font-bold',
+        };
+    }
+  };
+
   const inputClass = (fieldName: string) => 
     `w-full px-4 py-3 border-2 ${
       isReadOnly 
@@ -168,22 +206,22 @@ const DataSiswa: React.FC = () => {
       </div>
 
       {/* Status Info */}
-      {isReadOnly && statusInfo && (
-        <div className="bg-green-50 border-l-4 border-green-600 p-4 mb-6">
-          <div className="flex items-start space-x-3">
-            <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
-            <div>
-              <p className="font-semibold text-green-800 mb-1">✅ Data Pendaftaran Telah Dikirim</p>
-              <p className="text-green-700 text-sm">No. Pendaftaran: <strong>{statusInfo.noPendaftaran}</strong></p>
-              <p className="text-green-700 text-sm">Status: <strong className={`${
-                statusInfo.status === 'DITERIMA' ? 'text-green-600' :
-                statusInfo.status === 'DITOLAK' ? 'text-red-600' : 'text-yellow-600'
-              }`}>{statusInfo.status}</strong></p>
-              <p className="text-green-600 text-xs mt-2 italic">Data di bawah ini bersifat read-only dan tidak dapat diubah.</p>
+      {isReadOnly && statusInfo && (() => {
+        const statusProps = getStatusProps(statusInfo.status);
+        return (
+          <div className={`${statusProps.bgColor} border-l-4 ${statusProps.borderColor} p-4 mb-6 rounded-md`}>
+            <div className="flex items-start space-x-3">
+              <statusProps.Icon className={`w-6 h-6 ${statusProps.iconColor} flex-shrink-0 mt-0.5`} />
+              <div>
+                <p className={`font-semibold ${statusProps.titleColor} mb-1`}>{statusProps.title}</p>
+                <p className={`text-sm ${statusProps.textColor}`}>No. Pendaftaran: <strong>{statusInfo.noPendaftaran}</strong></p>
+                <p className={`text-sm ${statusProps.textColor}`}>Status: <strong className={statusProps.statusTextColor}>{statusInfo.status}</strong></p>
+                <p className={`text-xs mt-2 italic ${statusProps.textColor}`}>Data di bawah ini bersifat read-only dan tidak dapat diubah.</p>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {!isReadOnly && (
         <div className="bg-blue-50 border-l-4 border-blue-400 p-4 mb-6">

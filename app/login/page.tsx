@@ -151,7 +151,7 @@ export default function LoginPage() {
 
             {/* Footer */}
             <div className="mt-10 text-center text-xs text-gray-500">
-              <p>© 2025 MTsS Puncak Alai - Tanah Datar</p>
+              <p>© {new Date().getFullYear()} MTsS Puncak Alai - Tanah Datar</p>
               <p className="text-green-700 font-semibold mt-1">
                 PPDB Online • Sistem Akademik • Generasi Qur'ani
               </p>

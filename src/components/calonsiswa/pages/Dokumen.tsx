@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect, useRef, memo, forwardRef, ChangeEvent } from 'react';
-import { Upload, FileText, Send, Download, CheckCircle, Lock, Eye } from 'lucide-react';
+import { Upload, FileText, Send, Download, CheckCircle, Lock, Eye, Clock, XCircle } from 'lucide-react';
 import { useLocalStorage } from '@/src/hooks/useLocalStorage'; // ✅ Auto-detect user
 import { useSession } from 'next-auth/react';
 import { generateFormulirPDF } from '@/src/lib/pdfGenerator';
@@ -259,7 +259,7 @@ const Dokumen = () => {
           dataSiswa: data.data.dataSiswa,
           dataOrangTua: data.data.dataOrangTua,
           dataTambahan: data.data.dataTambahan,
-          tanggalDaftar: data.data.createdAt,
+          tanggalDaftar: data.data.tanggalDaftar,
         });
       }
     } catch (error) {
@@ -496,6 +496,44 @@ const Dokumen = () => {
     }
   };
 
+  const getStatusProps = (status: string) => {
+    switch (status) {
+      case 'DITERIMA':
+        return {
+          bgColor: 'bg-green-50',
+          borderColor: 'border-green-600',
+          Icon: CheckCircle,
+          iconColor: 'text-green-600',
+          title: 'Data Pendaftaran Telah Diterima',
+          titleColor: 'text-green-800',
+          textColor: 'text-green-700',
+          statusTextColor: 'text-green-600 font-bold',
+        };
+      case 'DITOLAK':
+        return {
+          bgColor: 'bg-red-50',
+          borderColor: 'border-red-600',
+          Icon: XCircle,
+          iconColor: 'text-red-600',
+          title: 'Pendaftaran Anda Ditolak',
+          titleColor: 'text-red-800',
+          textColor: 'text-red-700',
+          statusTextColor: 'text-red-600 font-bold',
+        };
+      default: // PENDING
+        return {
+          bgColor: 'bg-yellow-50',
+          borderColor: 'border-yellow-600',
+          Icon: Clock,
+          iconColor: 'text-yellow-600',
+          title: 'Data Pendaftaran Sedang Diproses',
+          titleColor: 'text-yellow-800',
+          textColor: 'text-yellow-700',
+          statusTextColor: 'text-yellow-600 font-bold',
+        };
+    }
+  };
+
   // ==============================
   // HANDLE DOWNLOAD FORMULIR
   // ==============================
@@ -551,33 +589,35 @@ const Dokumen = () => {
       )}
 
       {/* STATUS INFO + TOMBOL DOWNLOAD */}
-      {isReadOnly && statusInfo && (
-        <div className="bg-green-50 border-l-4 border-green-600 p-4 mb-6">
-          <div className="flex items-start space-x-3">
-            <CheckCircle className="w-6 h-6 text-green-600 flex-shrink-0 mt-0.5" />
-            <div className="flex-1">
-              <p className="font-semibold text-green-800 mb-1">✅ Data Pendaftaran Telah Dikirim</p>
-              <p className="text-green-700 text-sm mb-3">
-                No. Pendaftaran: <strong>{statusInfo.noPendaftaran}</strong>
-              </p>
-              <p className="text-green-600 text-xs mb-4 italic">
-                Dokumen di bawah ini sudah diupload dan tidak dapat diubah.
-              </p>
-              
-              {/* TOMBOL DOWNLOAD */}
-              {pendaftaranBerhasil && (
-                <button
-                  onClick={handleDownloadFormulir}
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 transition-all transform hover:scale-105"
-                >
-                  <Download className="w-5 h-5" />
-                  <span>Download Formulir Pendaftaran (PDF)</span>
-                </button>
-              )}
+      {isReadOnly && statusInfo && (() => {
+        const statusProps = getStatusProps(statusInfo.status);
+        return (
+          <div className={`${statusProps.bgColor} border-l-4 ${statusProps.borderColor} p-4 mb-6 rounded-md`}>
+            <div className="flex items-start space-x-3">
+              <statusProps.Icon className={`w-6 h-6 ${statusProps.iconColor} flex-shrink-0 mt-0.5`} />
+              <div className="flex-1">
+                <p className={`font-semibold ${statusProps.titleColor} mb-1`}>{statusProps.title}</p>
+                <p className={`text-sm ${statusProps.textColor}`}>No. Pendaftaran: <strong>{statusInfo.noPendaftaran}</strong></p>
+                <p className={`text-sm ${statusProps.textColor} mb-3`}>Status: <strong className={statusProps.statusTextColor}>{statusInfo.status}</strong></p>
+                <p className={`text-xs italic ${statusProps.textColor} mb-4`}>
+                  Dokumen di bawah ini sudah diupload dan tidak dapat diubah.
+                </p>
+                
+                {/* TOMBOL DOWNLOAD */}
+                {pendaftaranBerhasil && (
+                  <button
+                    onClick={handleDownloadFormulir}
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-bold px-6 py-3 rounded-lg shadow-lg flex items-center space-x-2 transition-all transform hover:scale-105"
+                  >
+                    <Download className="w-5 h-5" />
+                    <span>Download Formulir Pendaftaran (PDF)</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* WARNING - FILE TIDAK PERMANEN */}
       {!isReadOnly && (

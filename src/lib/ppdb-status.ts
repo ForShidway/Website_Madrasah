@@ -1,12 +1,18 @@
 // src/lib/ppdb-status.ts
 
-let cachedPpdbStatus: { status: 'DIBUKA' | 'DITUTUP', timestamp: number } | null = null;
+interface PpdbStatus {
+  status: 'DIBUKA' | 'DITUTUP';
+  tanggalMulai: string | null;
+  tanggalSelesai: string | null;
+}
+
+let cachedPpdbStatus: { data: PpdbStatus, timestamp: number } | null = null;
 const CACHE_TTL = 30000; // 30 detik cache
 
-export async function getPpdbStatus(): Promise<'DIBUKA' | 'DITUTUP'> {
+export async function getPpdbStatus(): Promise<PpdbStatus> {
   // Cek cache dulu
   if (cachedPpdbStatus && Date.now() - cachedPpdbStatus.timestamp < CACHE_TTL) {
-    return cachedPpdbStatus.status;
+    return cachedPpdbStatus.data;
   }
 
   // Jika cache expired, fetch dari API
@@ -16,7 +22,7 @@ export async function getPpdbStatus(): Promise<'DIBUKA' | 'DITUTUP'> {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 5000); // 5 detik timeout
 
-    const response = await fetch(`${baseUrl}/api/ppdb-settings`, {
+    const response = await fetch(`${baseUrl}/api/ppdb-public-status`, {
       method: 'GET',
       signal: controller.signal,
       headers: { 'Content-Type': 'application/json' },
@@ -26,15 +32,15 @@ export async function getPpdbStatus(): Promise<'DIBUKA' | 'DITUTUP'> {
     clearTimeout(timeoutId);
 
     if (response.ok) {
-      const data = await response.json();
+      const data: PpdbStatus = await response.json();
       
       // Update cache
       cachedPpdbStatus = {
-        status: data.status,
+        data: data,
         timestamp: Date.now()
       };
       
-      return data.status;
+      return data;
     }
   } catch (error) {
     console.error('[getPpdbStatus]: Error fetching status:', error);
@@ -42,8 +48,13 @@ export async function getPpdbStatus(): Promise<'DIBUKA' | 'DITUTUP'> {
 
   // Fallback: jika error, gunakan cache lama atau default
   if (cachedPpdbStatus) {
-    return cachedPpdbStatus.status;
+    return cachedPpdbStatus.data;
   }
 
-  return 'DITUTUP'; // Default safe: anggap ditutup
+  // Default safe: anggap ditutup
+  return { 
+    status: 'DITUTUP',
+    tanggalMulai: null,
+    tanggalSelesai: null,
+  };
 }

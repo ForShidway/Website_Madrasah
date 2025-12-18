@@ -47,7 +47,12 @@ interface DataOrangTua {
 
 interface DataTambahan {
   tinggalBersama: string;
-  jarakRumahKeMadrasah: string;
+  jarakRumahKeMadrasah: {
+    latitude: number;
+    longitude: number;
+    distance: number;
+    address: string;
+  } | null;
   transportasiKeMadrasah: string;
   hafalanAlQuran?: string;
   prestasiYangPernahDiraih?: string;
@@ -114,12 +119,17 @@ export const generateFormulirPDF = (data: FormulirData) => {
   doc.setFont('helvetica', 'bold');
   doc.text(`No. Pendaftaran: ${data.noPendaftaran}`, 15, yPos);
   
-  const tanggalDaftar = new Date(data.tanggalDaftar).toLocaleDateString('id-ID', { 
-    day: '2-digit', 
-    month: 'long', 
-    year: 'numeric' 
-  });
-  doc.text(`Tanggal: ${tanggalDaftar}`, pageWidth - 15, yPos, { align: 'right' });
+  const tanggalDaftar = new Date(data.tanggalDaftar);
+  let tanggalDaftarText = 'Tanggal tidak tersedia';
+
+  if (!isNaN(tanggalDaftar.getTime())) { // Check if dateObj is a valid date
+    tanggalDaftarText = tanggalDaftar.toLocaleDateString('id-ID', {
+      day: '2-digit',
+      month: 'long',
+      year: 'numeric'
+    });
+  }
+  doc.text(`Tanggal: ${tanggalDaftarText}`, pageWidth - 15, yPos, { align: 'right' });
   
   yPos += 8;
 
@@ -135,7 +145,7 @@ export const generateFormulirPDF = (data: FormulirData) => {
   const dataSiswaContent: any[] = [
     ['1. Nama Lengkap', `: ${data.dataSiswa.namaLengkap}`],
     ['2. Jenis Kelamin', `: ${data.dataSiswa.jenisKelamin}`],
-    ['3. Tempat / Tanggal Lahir', `: ${data.dataSiswa.tempatLahir}, ${new Date(data.dataSiswa.tanggalLahir).toLocaleDateString('id-ID')}`],
+    ['3. Tempat / Tanggal Lahir', `: ${data.dataSiswa.tempatLahir}, ${new Date(data.dataSiswa.tanggalLahir).toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`],
     ['4. NISN', `: ${data.dataSiswa.nisn || '-'}`],
     ['5. Agama', `: ${data.dataSiswa.agama}`],
     ['6. Alamat Lengkap', `: ${data.dataSiswa.alamatLengkap}`],
@@ -264,10 +274,15 @@ export const generateFormulirPDF = (data: FormulirData) => {
   
   yPos += 6;
 
+  const jarak = data.dataTambahan.jarakRumahKeMadrasah;
+  const jarakText = jarak && typeof jarak === 'object' 
+    ? `${jarak.distance} km` 
+    : 'Data tidak tersedia';
+
   const dataTambahanContent: any[] = [
-    ['1. Tinggal Bersama', `: ${data.dataTambahan.tinggalBersama}`],
-    ['2. Jarak Rumah ke Madrasah', `: ${data.dataTambahan.jarakRumahKeMadrasah}`],
-    ['3. Transportasi ke Madrasah', `: ${data.dataTambahan.transportasiKeMadrasah}`],
+    ['1. Tinggal Bersama', `: ${data.dataTambahan.tinggalBersama || '-'}`],
+    ['2. Jarak Rumah ke Madrasah', `: ${jarakText}`],
+    ['3. Transportasi ke Madrasah', `: ${data.dataTambahan.transportasiKeMadrasah || '-'}`],
     ['4. Hafalan Al-Qur\'an (jika ada)', `: ${data.dataTambahan.hafalanAlQuran || '-'}`],
     ['5. Prestasi yang Pernah Diraih', `: ${data.dataTambahan.prestasiYangPernahDiraih || '-'}`],
   ];
@@ -318,14 +333,16 @@ export const generateFormulirPDF = (data: FormulirData) => {
     year: 'numeric' 
   });
 
-  doc.text(`${kota}, ${tanggalSekarang}`, pageWidth - 15, yPos, { align: 'right' });
+  // Define signature columns X positions
+  const col1X = 40;
+  const col2X = pageWidth - 60;
+
+  // Position the date aligned with the parent's signature column
+  doc.text(`${kota}, ${tanggalSekarang}`, col2X, yPos, { align: 'center' });
   
   yPos += 8;
 
   // Kolom Tanda Tangan
-  const col1X = 40;
-  const col2X = pageWidth - 60;
-
   doc.text('Calon Peserta Didik,', col1X, yPos, { align: 'center' });
   doc.text('Orang Tua/Wali,', col2X, yPos, { align: 'center' });
   
@@ -378,9 +395,7 @@ export const generateFormulirPDF = (data: FormulirData) => {
   
   yPos += 5;
 
-  doc.setFontSize(8);
-  doc.setFont('helvetica', 'bold');
-  doc.text('🕌 Alamat Madrasah:', pageWidth / 2, yPos, { align: 'center' });
+  
   
   yPos += 4;
 

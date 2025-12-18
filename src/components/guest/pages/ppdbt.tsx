@@ -363,7 +363,7 @@ export default function Homepage() {
       {/* Footer */}
       <footer className="bg-gray-900 text-gray-300 py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <p className="text-sm">© 2024 MTsS Puncak Alai. Hak Cipta Dilindungi.</p>
+          <p className="text-sm">© {new Date().getFullYear()} MTSS PUNCAK ALAI. Hak Cipta Dilindungi.</p>
         </div>
       </footer>
     </div>

@@ -355,9 +355,7 @@ export default function Ppdb() {
 
       {/* FOOTER */}
       <footer className="bg-gray-900 text-gray-400 py-10 text-center">
-        <p className="text-sm">
-          © 2025 MTsS Puncak Alai - Penerimaan Peserta Didik Baru. Hak Cipta Dilindungi.
-        </p>
+<p className="text-sm">© {new Date().getFullYear()} MTsS Puncak Alai. Hak Cipta Dilindungi.</p>
       </footer>
     </div>
   );
