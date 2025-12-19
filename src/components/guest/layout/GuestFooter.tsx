@@ -69,7 +69,6 @@ const GuestFooter = () => {
         {/* Copyright */}
         <div className="border-t border-slate-800 mt-8 pt-6 text-center text-slate-400 text-sm">
           <p>© {new Date().getFullYear()} MTsS Puncak Alai. Hak Cipta Dilindungi.</p>
-          <p className="mt-1">Developed with ❤️ by IT Team</p>
         </div>
       </div>
     </footer>

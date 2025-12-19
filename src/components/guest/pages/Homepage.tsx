@@ -315,7 +315,13 @@ const Homepage = () => {
           </div>
 
           <motion.div 
-            className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
+            className={`grid gap-8 ${
+              beritas.length === 1 
+                ? 'grid-cols-1 max-w-md mx-auto' 
+                : beritas.length === 2 
+                ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto' 
+                : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
+            }`}
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
@@ -407,7 +413,6 @@ const Homepage = () => {
         </div>
       </motion.div>
 
-
       {/* Guru Section */}
       <motion.div
         variants={sectionVariants}
@@ -426,7 +431,17 @@ const Homepage = () => {
 
           {/* Guru Grid */}
           <motion.div 
-            className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-6"
+            className={`grid gap-6 ${
+              gurus.length === 1 
+                ? 'grid-cols-1 max-w-xs mx-auto' 
+                : gurus.length === 2 
+                ? 'grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto' 
+                : gurus.length === 3
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-4xl mx-auto'
+                : gurus.length === 4
+                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4 max-w-5xl mx-auto'
+                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
+            }`}
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"

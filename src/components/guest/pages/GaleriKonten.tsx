@@ -37,13 +37,17 @@ const GaleriKonten = ({ limit, isHomepage = false }: GaleriKontenProps) => {
           throw new Error('Gagal memuat galeri');
         }
         
-        let data = await res.json();
+        const data = await res.json();
         console.log('Galeri data:', data);
         
         setGalleryItems(data);
-      } catch (err: any) {
+      } catch (err) {
         console.error('Error fetching galeri:', err);
-        setError(err.message);
+        if (err instanceof Error) {
+          setError(err.message);
+        } else {
+          setError('An unknown error occurred');
+        }
       } finally {
         setLoading(false);
       }
@@ -100,21 +104,14 @@ const GaleriKonten = ({ limit, isHomepage = false }: GaleriKontenProps) => {
   return (
     <section className={containerClass}>
       <div className={`${isHomepage ? 'container mx-auto px-4' : ''}`}>
-        <div className={isHomepage ? "flex justify-between items-center mb-8" : "text-center mb-12"}>
-          <h1 className={isHomepage ? "text-3xl font-bold text-gray-800" : "text-4xl font-bold text-gray-800"}>
-            Galeri Kegiatan
-          </h1>
-          {isHomepage ? (
-            <Link 
-              href="/guest/galeri" 
-              className="text-blue-600 hover:text-blue-800 font-semibold transition-colors duration-300"
-            >
-              Lihat Semua &rarr;
-            </Link>
-          ) : (
+        {!isHomepage && (
+          <div className="text-center mb-12">
+            <h1 className="text-4xl font-bold text-gray-800">
+              Galeri Kegiatan
+            </h1>
             <p className="text-lg text-gray-600 mt-2">Momen dan kenangan dalam gambar.</p>
-          )}
-        </div>
+          </div>
+        )}
 
         {galleryItems.length === 0 ? (
           <div className="text-center py-12">
@@ -134,12 +131,13 @@ const GaleriKonten = ({ limit, isHomepage = false }: GaleriKontenProps) => {
               }}
               initial="hidden"
               animate="visible"
-              key={currentPage} // Re-animate when page changes
+              key={currentPage}
             >
               {currentItems.map((item) => (
                 <Link key={item.id} href={`/guest/galeri/${item.id}`}>
                   <motion.div
-                    className="group relative block w-full h-64 bg-gray-100 rounded-lg overflow-hidden shadow-md cursor-pointer"
+                    className="group relative block w-full rounded-lg overflow-hidden shadow-md cursor-pointer"
+                    style={{ aspectRatio: '4/3' }}
                     variants={{
                       hidden: { opacity: 0, y: 20 },
                       visible: { opacity: 1, y: 0 }
@@ -147,23 +145,27 @@ const GaleriKonten = ({ limit, isHomepage = false }: GaleriKontenProps) => {
                     whileHover={{ y: -5 }}
                     transition={{ duration: 0.3, ease: 'easeInOut' }}
                   >
-                    {/* Image */}
-                    <Image
-                      src={item.imageUrl}
-                      alt={item.judul}
-                      fill
-                      sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
-                      style={{ objectFit: "cover" }}
-                      className="transition-all duration-500 ease-in-out group-hover:scale-105 group-hover:brightness-95"
-                    />
+                    {/* Image - full tanpa crop */}
+                    <div className="relative w-full h-full bg-gray-100">
+                      <Image
+                        src={item.imageUrl}
+                        alt={item.judul}
+                        fill
+                        sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 25vw"
+                        style={{ objectFit: "cover" }}
+                        className="transition-transform duration-500 ease-in-out group-hover:scale-105"
+                      />
+                    </div>
                     
-                    {/* Overlay - muncul saat hover dengan gradient yang lebih lembut untuk efek natural */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400 ease-in-out" />
+                    {/* Overlay - background hitam 20% muncul saat hover */}
+                    <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-400 ease-in-out" />
                     
-                    {/* Text - muncul saat hover dengan animasi slide up kecil untuk natural feel */}
-                    <div className="absolute bottom-0 left-0 right-0 transform translate-y-4 group-hover:translate-y-0 flex items-end p-4 opacity-0 group-hover:opacity-100 transition-all duration-400 ease-in-out">
-                      <div className="w-full bg-gradient-to-r from-gray-900/50 to-gray-800/50 px-4 py-3 backdrop-blur-md">
-                        <h3 className="text-white font-semibold text-lg">{item.judul}</h3>
+                    {/* Text - muncul saat hover dengan animasi smooth */}
+                    <div className="absolute inset-0 flex items-end p-0 opacity-0 group-hover:opacity-100 transition-all duration-400 ease-in-out">
+                      <div className="w-full bg-gradient-to-t from-black/70 via-black/40 to-transparent px-5 py-4 pt-8">
+                        <h3 className="text-white font-semibold text-lg leading-tight drop-shadow-lg">
+                          {item.judul}
+                        </h3>
                       </div>
                     </div>
                   </motion.div>
