@@ -1,4 +1,3 @@
-// src/components/panitiappdb/layout/Layout.tsx
 'use client';
 
 import { useState, ReactNode } from 'react';
@@ -29,7 +28,7 @@ const Layout = ({ children }: LayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-green-50">
       {/* Header */}
       <Header onToggleSidebar={toggleSidebar} />
 
@@ -56,14 +55,14 @@ const Layout = ({ children }: LayoutProps) => {
             isSidebarCollapsed ? 'lg:ml-20' : 'lg:ml-56'
           }`}
         >
-          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
-            {/* Content Container */}
-            <div className="max-w-7xl mx-auto overflow-x-hidden">
+          {/* Content Area - Takes up remaining space */}
+          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8 bg-white">
+            <div className="max-w-7xl mx-auto">
               {children}
             </div>
           </div>
 
-          {/* Footer */}
+          {/* Footer - Always at bottom of main content */}
           <Footer />
         </main>
       </div>

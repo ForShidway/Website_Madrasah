@@ -73,10 +73,10 @@ export async function POST(req: NextRequest) {
     // Log activity
     await logActivity({
       actorId: actorId,
-      action: 'CREATE_USER',
+      action: 'CREATE',
       targetId: newUser.id.toString(),
       targetType: 'USER',
-      details: `Akun baru dibuat untuk: ${newUser.name} (${newUser.email})`,
+      details: newUser.name,
     });
 
     return NextResponse.json({

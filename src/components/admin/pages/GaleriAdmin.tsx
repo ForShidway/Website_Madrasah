@@ -104,6 +104,9 @@ const GaleriAdmin = () => {
           <thead className="bg-gray-50">
             <tr>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                No.
+              </th>
+              <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
                 Gambar
               </th>
               <th scope="col" className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
@@ -122,8 +125,11 @@ const GaleriAdmin = () => {
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
             {galleryItems.length > 0 ? (
-              galleryItems.map((item) => (
+              galleryItems.map((item, index) => (
                 <tr key={item.id} className="hover:bg-gray-50 transition-colors">
+                  <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
+                    {index + 1}
+                  </td>
                   <td className="px-6 py-4 whitespace-nowrap">
                     <div className="relative w-24 h-16 rounded-md overflow-hidden">
                       <Image 
@@ -170,7 +176,7 @@ const GaleriAdmin = () => {
               ))
             ) : (
               <tr>
-                <td colSpan={5} className="text-center py-10 text-gray-500">
+                <td colSpan={6} className="text-center py-10 text-gray-500">
                   Belum ada data galeri.
                 </td>
               </tr>

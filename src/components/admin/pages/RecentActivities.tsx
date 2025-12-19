@@ -35,8 +35,9 @@ function timeSince(date: Date): string {
 }
 
 // Helper to get icon and color based on action
-function getActivityStyle(action: string) {
-  switch (action) {
+function getActivityStyle(action: string, targetType: string) {
+  const key = `${action}_${targetType}`;
+  switch (key) {
     case 'CREATE_USER':
     case 'CREATE_GURU':
       return { Icon: UserPlus, color: 'emerald' };
@@ -66,12 +67,44 @@ function getActivityStyle(action: string) {
 interface ActivityLog {
   id: number;
   action: string;
+  targetType: string;
+  targetId: string;
   details: string | null;
   createdAt: string;
   actor: {
     name: string;
     image: string | null;
   };
+}
+
+// Helper to generate human-readable details
+function formatActivityDetails(activity: ActivityLog): string {
+  const verbs: { [key: string]: string } = {
+    CREATE: 'menambahkan',
+    UPDATE: 'merubah',
+    DELETE: 'menghapus',
+    TOGGLE_STATUS: 'mengubah status',
+    SET_FEATURED: 'menjadikan featured',
+    UNSET_FEATURED: 'membatalkan featured',
+  };
+
+  const verb = verbs[activity.action] || 'melakukan aksi pada';
+  const target = activity.targetType.replace(/_/g, ' ').toLowerCase();
+  
+  // These types will have a simple log message
+  const settingTypes = ['ppdb settings', 'visi misi', 'tentang sekolah'];
+
+  if (settingTypes.includes(target)) {
+    return `${verb} ${target}`;
+  }
+
+  // For other types, use the details (which should contain the title/name)
+  if (activity.details) {
+    return `${verb} ${target}: "${activity.details}"`;
+  }
+
+  // Fallback in case details are missing
+  return `${verb} ${target} dengan ID ${activity.targetId}`;
 }
 
 export default function RecentActivities() {
@@ -136,7 +169,7 @@ export default function RecentActivities() {
       ) : (
         <div className="space-y-4">
           {activities.map((act) => {
-            const { Icon, color } = getActivityStyle(act.action);
+            const { Icon, color } = getActivityStyle(act.action, act.targetType);
             const bgColor = `bg-${color}-100`;
             const textColor = `text-${color}-600`;
 
@@ -147,7 +180,7 @@ export default function RecentActivities() {
                 </div>
                 <div>
                   <p className="text-sm font-medium text-gray-800">
-                    <span className="font-bold">{act.actor.name}</span> {act.details}
+                    <span className="font-bold">{act.actor.name}</span> {formatActivityDetails(act)}
                   </p>
                   <p className="text-xs text-gray-500">{timeSince(new Date(act.createdAt))}</p>
                 </div>

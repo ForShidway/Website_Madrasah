@@ -94,6 +94,13 @@ export default function DashboardPanitia() {
   const pendingPercent = Math.round((statistik.pending / total) * 100);
   const rejectedPercent = Math.round((statistik.ditolak / total) * 100);
 
+  const hariIni = new Date();
+  const bulanSekarang = hariIni.getMonth() + 1;
+  const tahunSekarang = hariIni.getFullYear();
+  let tahunAjaranMulai = bulanSekarang >= 7 ? tahunSekarang : tahunSekarang - 1;
+  let tahunAjaranSelesai = tahunAjaranMulai + 1;
+  const tahunAjaran = `${tahunAjaranMulai}/${tahunAjaranSelesai}`;
+
   const quickActions = [
     { label: 'Lihat Semua Pendaftar', path: '/panitiappdb/pendaftar', icon: Users, color: 'from-blue-500 to-cyan-600' },
     { label: 'Verifikasi Pendaftar', path: '/panitiappdb/pendaftar?status=PENDING', icon: Clock, color: 'from-amber-500 to-orange-600' },
@@ -125,7 +132,7 @@ export default function DashboardPanitia() {
             <div>
               <h1 className="text-3xl font-bold">Selamat Datang, Panitia!</h1>
               <p className="text-green-100 text-lg mt-1">
-                MTsS Puncak Alai • PPDB 2025/2026
+                MTsS Puncak Alai • PPDB {tahunAjaran}
               </p>
             </div>
           </div>
@@ -160,33 +167,33 @@ export default function DashboardPanitia() {
       {/* 4 Kartu Statistik Utama */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
         {[
-          { title: 'Total Pendaftar', value: statistik.totalPendaftar, icon: Users, color: 'from-blue-500 to-cyan-600', path: '/panitiappdb/pendaftar' },
-          { title: 'Menunggu Verifikasi', value: statistik.pending, icon: Clock, color: 'from-amber-500 to-orange-600', path: '/panitiappdb/pendaftar?status=PENDING' },
-          { title: 'Diterima', value: statistik.diterima, icon: UserCheck, color: 'from-emerald-500 to-green-600', path: '/panitiappdb/pendaftar/diterima' },
-          { title: 'Ditolak', value: statistik.ditolak, icon: UserX, color: 'from-red-500 to-rose-600', path: '/panitiappdb/pendaftar/ditolak' },
-        ].map((item, i) => {
-          const Icon = item.icon;
-          return (
-            <motion.div
-              key={i}
-              initial={{ opacity: 0, y: 30 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ delay: i * 0.1 }}
-              whileHover={{ y: -8, scale: 1.03 }}
-              onClick={() => router.push(item.path)}
-              className="bg-white rounded-2xl shadow-lg border border-gray-100 p-7 cursor-pointer group transition-all duration-300"
-            >
-              <div className={`w-14 h-14 bg-gradient-to-br ${item.color} rounded-xl flex items-center justify-center mb-5 shadow-md`}>
-                <Icon className="w-8 h-8 text-white" />
+          { label: 'Total Pendaftar', value: statistik.totalPendaftar, icon: Users, color: 'from-blue-500 to-cyan-600', path: '/panitiappdb/pendaftar' },
+          { label: 'Menunggu Verifikasi', value: statistik.pending, icon: Clock, color: 'from-amber-500 to-orange-600', path: '/panitiappdb/pendaftar?status=PENDING' },
+          { label: 'Diterima', value: statistik.diterima, icon: UserCheck, color: 'from-emerald-500 to-green-600', path: '/panitiappdb/pendaftar?status=DITERIMA' },
+          { label: 'Ditolak', value: statistik.ditolak, icon: UserX, color: 'from-red-500 to-rose-600', path: '/panitiappdb/pendaftar?status=DITOLAK' },
+        ].map((item, i) => (
+          <motion.div
+            key={i}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3, delay: i * 0.1 }}
+            onClick={() => router.push(item.path)}
+            className="group relative bg-white rounded-2xl shadow-lg border border-emerald-100 overflow-hidden hover:shadow-xl hover:border-emerald-200 transition-all duration-300 cursor-pointer"
+          >
+            <div className="p-6">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm text-gray-600 font-medium">{item.label}</p>
+                  <p className="text-4xl font-bold text-gray-900 mt-3">{item.value?.toLocaleString('id-ID')}</p>
+                </div>
+                <div className={`p-4 rounded-xl bg-gradient-to-br ${item.color} text-white shadow-lg`}>
+                  <item.icon className="w-10 h-10" />
+                </div>
               </div>
-              <h3 className="text-4xl font-bold text-gray-800">{item.value.toLocaleString('id-ID')}</h3>
-              <p className="text-gray-600 font-medium mt-2">{item.title}</p>
-              <p className="text-sm text-gray-500 mt-4 flex items-center gap-1">
-                Lihat detail <ArrowRight className="w-4 h-4 group-hover:translate-x-2 transition-transform" />
-              </p>
-            </motion.div>
-          );
-        })}
+            </div>
+            <div className="absolute inset-x-0 bottom-0 h-1 bg-gradient-to-r from-emerald-500 to-teal-600 transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500" />
+          </motion.div>
+        ))}
       </div>
 
       {/* Main Content: Aksi Cepat + Progress + Sidebar */}

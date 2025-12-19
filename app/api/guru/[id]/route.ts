@@ -125,10 +125,10 @@ export async function PUT(
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'UPDATE_GURU',
+      action: 'UPDATE',
       targetId: guru.id.toString(),
-      targetType: 'Guru',
-      details: `Guru dengan ID ${resolvedParams.id} diupdate`,
+      targetType: 'GURU',
+      details: guru.namaLengkap,
     });
 
     return NextResponse.json({
@@ -168,10 +168,19 @@ export async function DELETE(
     // Optional: Hapus foto dari folder jika ada
     const guru = await prisma.guru.findUnique({
       where: { id: parseInt(resolvedParams.id) },
-      select: { foto: true },
+      select: { foto: true, namaLengkap: true },
     });
 
-    if (guru?.foto) {
+    if (!guru) {
+      // If guru not found, no need to proceed
+      return NextResponse.json(
+        { success: false, message: 'Guru tidak ditemukan' },
+        { status: 404 }
+      );
+    }
+
+    // Hapus foto jika ada
+    if (guru.foto) {
       const filepath = path.join(process.cwd(), 'public', guru.foto);
       try {
         await import('fs').then(fs => fs.promises.unlink(filepath));
@@ -188,10 +197,10 @@ export async function DELETE(
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'DELETE_GURU',
+      action: 'DELETE',
       targetId: resolvedParams.id,
-      targetType: 'Guru',
-      details: `Guru dengan ID ${resolvedParams.id} dihapus`,
+      targetType: 'GURU',
+      details: guru.namaLengkap,
     });
 
     return NextResponse.json({

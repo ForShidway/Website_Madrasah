@@ -127,10 +127,10 @@ export async function PUT(request: Request) {
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'UPDATE_PPDB_SETTINGS',
+      action: 'UPDATE',
       targetId: updatedSetting.id.toString(),
-      targetType: 'Pengaturan PPDB',
-      details: `Memperbarui pengaturan PPDB: ${JSON.stringify(dataToUpdate)}`,
+      targetType: 'PPDB_SETTINGS',
+      details: null,
     });
 
     return NextResponse.json({

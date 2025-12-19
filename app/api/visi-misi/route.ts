@@ -96,10 +96,10 @@ export async function PUT(request: NextRequest) {
 
     await logActivity({
       actorId: user.id,
-      action: 'UPDATE_VISI_MISI',
+      action: 'UPDATE',
       targetId: profilSekolah.id.toString(),
-      targetType: 'Visi Misi Sekolah',
-      details: 'Visi dan Misi sekolah diupdate',
+      targetType: 'VISI_MISI',
+      details: null,
     });
     return NextResponse.json({
       success: true,

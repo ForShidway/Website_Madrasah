@@ -191,19 +191,19 @@ export async function PUT(
 
     // Log activity
 
-    await logActivity({
+                await logActivity({
 
-      actorId: actorId,
+                  actorId: actorId,
 
-      action: 'UPDATE_BERITA',
+                  action: 'UPDATE',
 
-      targetId: updatedBerita.id.toString(),
+                  targetId: updatedBerita.id.toString(),
 
-      targetType: 'BERITA',
+                  targetType: 'BERITA',
 
-      details: `Berita diperbarui: "${updatedBerita.judul}"`,
+                  details: updatedBerita.judul,
 
-    });
+                });
 
 
 

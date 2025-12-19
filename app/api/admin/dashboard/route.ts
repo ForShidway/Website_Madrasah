@@ -20,14 +20,14 @@ export async function GET() {
 
     const [
       totalAkun,
-      akunTerverifikasi,    // ← Ganti jadi yang sudah verifikasi email
+      akunTerverifikasi,
       totalBerita,
       beritaHariIni,
       totalGuru,
+      newActivitiesCount,
     ] = await Promise.all([
       prisma.user.count(),
 
-      // Akun yang sudah verifikasi email (atau login Google → langsung verified)
       prisma.user.count({
         where: {
           emailVerified: { not: null }
@@ -45,16 +45,25 @@ export async function GET() {
       }),
 
       prisma.guru.count(),
+
+      prisma.activityLog.count({
+        where: {
+          createdAt: {
+            gte: new Date(new Date().setHours(0, 0, 0, 0)),
+          },
+        },
+      }),
     ]);
 
     return NextResponse.json({
       success: true,
       data: {
         totalAkun,
-        akunTerverifikasi,     // ← Ini yang ditampilkan di dashboard
+        akunTerverifikasi,
         totalBerita,
         beritaBaru: beritaHariIni,
         totalGuru,
+        newActivitiesCount,
         lastUpdated: new Date().toISOString(),
       },
     });

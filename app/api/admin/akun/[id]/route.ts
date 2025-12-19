@@ -113,10 +113,10 @@ export async function PUT(
     // Log activity
     await logActivity({
       actorId: actorId,
-      action: 'UPDATE_USER',
+      action: 'UPDATE',
       targetId: updatedUser.id.toString(),
       targetType: 'USER',
-      details: `Memperbarui akun ${updatedUser.name} (${updatedUser.email})`,
+      details: updatedUser.name,
     });
 
     return NextResponse.json({
@@ -165,10 +165,10 @@ export async function DELETE(
     // Log activity
     await logActivity({
       actorId: actorId,
-      action: 'DELETE_USER',
+      action: 'DELETE',
       targetId: userToDelete.id.toString(),
       targetType: 'USER',
-      details: `Menghapus akun ${userToDelete.name} (${userToDelete.email})`,
+      details: userToDelete.name,
     });
 
     return NextResponse.json({

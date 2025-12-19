@@ -66,10 +66,10 @@ export async function POST(request: NextRequest) {
         // Log activity
         await logActivity({
             actorId: actorId,
-            action: 'CREATE_BERITA',
+            action: 'CREATE',
             targetId: newBerita.id.toString(),
             targetType: 'BERITA',
-            details: `Berita baru dibuat: "${newBerita.judul}"`,
+            details: newBerita.judul,
         });
 
         return NextResponse.json({
@@ -120,10 +120,10 @@ export async function DELETE(request: NextRequest) {
         // Log activity
         await logActivity({
             actorId: actorId,
-            action: 'DELETE_BERITA',
+            action: 'DELETE',
             targetId: beritaToDelete.id.toString(),
             targetType: 'BERITA',
-            details: `Berita dihapus: "${beritaToDelete.judul}"`,
+            details: beritaToDelete.judul,
         });
 
         return NextResponse.json({

@@ -105,10 +105,10 @@ export async function POST(request: NextRequest) {
 
     await logActivity({
       actorId: parseInt(session.user.id),
-      action: 'CREATE_GURU',
+      action: 'CREATE',
       targetId: guru.id.toString(),
-      targetType: 'Guru',
-      details: `Nama guru: ${namaLengkap}`,
+      targetType: 'GURU',
+      details: guru.namaLengkap,
     });
 
     return NextResponse.json(

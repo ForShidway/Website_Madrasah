@@ -45,11 +45,6 @@ const AdminHeader = ({ onToggleSidebar }: AdminHeaderProps) => {
 
         {/* Right */}
         <div className="flex items-center gap-4">
-          <button className="p-2.5 rounded-xl hover:bg-slate-600 transition-all hidden md:block">
-            <Bell className="w-5 h-5" />
-            <span className="absolute mt-1 ml-4 w-2 h-2 bg-yellow-400 rounded-full animate-pulse"></span>
-          </button>
-
           {/* User Dropdown */}
           <div className="relative">
             <button
@@ -75,13 +70,6 @@ const AdminHeader = ({ onToggleSidebar }: AdminHeaderProps) => {
                     <p className="text-xs opacity-90 truncate">{session?.user?.email}</p>
                   </div>
                   <div className="p-3 space-y-1">
-                    <button
-                      onClick={() => { router.push('/admin/profil'); setIsDropdownOpen(false); }}
-                      className="w-full text-left px-4 py-3 rounded-lg hover:bg-slate-50 flex items-center gap-3 text-gray-700 transition-colors"
-                    >
-                      <UserIcon className="w-4 h-4 text-slate-700" />
-                      <span className="font-medium">Profil Saya</span>
-                    </button>
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-3 rounded-lg hover:bg-red-50 flex items-center gap-3 text-red-600 font-medium transition-colors"

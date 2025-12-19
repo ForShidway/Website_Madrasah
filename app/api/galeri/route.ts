@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/src/lib/authOptions';
 import { prisma } from '@/src/lib/prisma';
 import { Role } from '@prisma/client';
+import { logActivity } from '@/src/lib/activityLogger';
 
 // GET all gallery items (Public)
 export async function GET() {
@@ -49,6 +50,14 @@ export async function POST(req: Request) {
         imageUrl,
         authorId: parseInt(session.user.id, 10),
       },
+    });
+
+    await logActivity({
+      actorId: parseInt(session.user.id, 10),
+      action: 'CREATE',
+      targetId: newGalleryItem.id.toString(),
+      targetType: 'GALERI',
+      details: newGalleryItem.judul,
     });
 
     return NextResponse.json(newGalleryItem, { status: 201 });

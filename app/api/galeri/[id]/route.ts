@@ -4,6 +4,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/src/lib/authOptions';
 import { prisma } from '@/src/lib/prisma';
 import { Role } from '@prisma/client';
+import { logActivity } from '@/src/lib/activityLogger';
 import fs from 'fs/promises';
 import path from 'path';
 
@@ -78,6 +79,14 @@ export async function PUT(req: Request, { params }: Params) {
       data: { judul },
     });
 
+    await logActivity({
+      actorId: parseInt(session.user.id),
+      action: 'UPDATE',
+      targetId: updatedItem.id.toString(),
+      targetType: 'GALERI',
+      details: updatedItem.judul,
+    });
+
     return NextResponse.json(updatedItem);
   } catch (error) {
     console.error('Error updating gallery item:', error);
@@ -116,6 +125,14 @@ export async function DELETE(req: Request, { params }: Params) {
     // Delete from database
     await prisma.galeri.delete({
       where: { id },
+    });
+
+    await logActivity({
+      actorId: parseInt(session.user.id),
+      action: 'DELETE',
+      targetId: itemToDelete.id.toString(),
+      targetType: 'GALERI',
+      details: itemToDelete.judul,
     });
 
     // Delete the associated image file from the server

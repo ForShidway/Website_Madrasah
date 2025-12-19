@@ -1,4 +1,3 @@
-// src/components/calonsiswa/layout/Layout.tsx
 'use client';
 
 import { useState, ReactNode } from 'react';
@@ -29,12 +28,12 @@ const Layout = ({ children }: LayoutProps) => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="min-h-screen flex flex-col bg-green-50">
       {/* Header */}
       <Header onToggleSidebar={toggleSidebar} />
 
       {/* Main Container */}
-      <div className="flex flex-1 pt-16">
+      <div className="flex flex-1 pt-14">
         {/* Sidebar */}
         <Sidebar 
           isCollapsed={isSidebarCollapsed}
@@ -57,7 +56,7 @@ const Layout = ({ children }: LayoutProps) => {
           }`}
         >
           {/* Content Area - Takes up remaining space */}
-          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8">
+          <div className="flex-1 w-full p-4 sm:p-6 lg:p-8 bg-white">
             <div className="max-w-7xl mx-auto">
               {children}
             </div>
