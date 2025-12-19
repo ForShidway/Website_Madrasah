@@ -5,8 +5,6 @@
 import { useState, useEffect } from 'react';
 import { Users, Search, Eye, ChevronLeft, ChevronRight, Filter, FileDown } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { jsPDF } from 'jspdf';
-import autoTable from 'jspdf-autotable';
 
 interface Pendaftar {
   id: number;
@@ -18,13 +16,6 @@ interface Pendaftar {
   nomorHpAktif: string;
   status: 'PENDING' | 'DITERIMA' | 'DITOLAK';
   createdAt: string;
-}
-
-interface LaporanPendaftar {
-  noPendaftaran: string;
-  namaLengkap: string;
-  nisn: string;
-  status: 'DITERIMA' | 'DITOLAK';
 }
 
 interface PaginationData {
@@ -79,70 +70,9 @@ const DaftarPendaftar = () => {
     }
   };
 
-  const handleDownloadPdf = async () => {
-    setIsDownloading(true);
-    try {
-      const response = await fetch('/api/panitiappdb/laporan-pendaftar');
-      if (!response.ok) {
-        throw new Error(`Gagal mengambil data laporan: ${response.status} ${response.statusText}`);
-      }
-      const data: LaporanPendaftar[] = await response.json();
-
-      const doc = new jsPDF('p', 'mm', 'a4');
-      
-      const title = "Laporan Pendaftaran Calon Siswa Baru";
-      const subtitle = "Status: Diterima dan Ditolak";
-      const generatedDate = `Dicetak pada: ${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' })}`;
-
-      doc.setFontSize(16);
-      doc.text(title, doc.internal.pageSize.getWidth() / 2, 15, { align: 'center' });
-      doc.setFontSize(12);
-      doc.text(subtitle, doc.internal.pageSize.getWidth() / 2, 22, { align: 'center' });
-      doc.setFontSize(10);
-      doc.text(generatedDate, doc.internal.pageSize.getWidth() / 2, 29, { align: 'center' });
-
-
-      const tableColumn = ["No", "No. Pendaftaran", "Nama Lengkap", "NISN", "Keterangan"];
-      const tableRows: (string | number)[][] = [];
-
-      data.forEach((pendaftar, index) => {
-        const pendaftarData = [
-          index + 1,
-          pendaftar.noPendaftaran,
-          pendaftar.namaLengkap,
-          pendaftar.nisn || '-',
-          pendaftar.status === 'DITERIMA' ? 'Diterima' : 'Ditolak'
-        ];
-        tableRows.push(pendaftarData);
-      });
-
-      autoTable(doc, {
-        head: [tableColumn],
-        body: tableRows,
-        startY: 35,
-        theme: 'grid',
-        headStyles: {
-          fillColor: [255, 255, 255], // White background
-          textColor: [0, 0, 0],       // Black text
-          fontStyle: 'bold',          // Bold text
-          lineColor: [0, 0, 0],         // Black border
-          lineWidth: 0.1              // Border width
-        },
-        bodyStyles: {
-          textColor: [0, 0, 0],        // Black text for body
-          lineColor: [0, 0, 0],         // Black border
-          lineWidth: 0.1              // Border width
-        }
-      });
-
-      doc.save("Laporan_Pendaftar_Diterima_Ditolak.pdf");
-
-    } catch (error: any) {
-      console.error('Error generating PDF:', error);
-      alert(error?.message || 'Terjadi kesalahan saat membuat laporan PDF.');
-    } finally {
-      setIsDownloading(false);
-    }
+  const handleDownloadPdf = () => {
+    // Arahkan ke endpoint backend yang menghasilkan PDF
+    window.open('/api/panitiappdb/export-results', '_blank');
   };
 
   const handleSearch = (e: React.ChangeEvent<HTMLInputElement>) => {
