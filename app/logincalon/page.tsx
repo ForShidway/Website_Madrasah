@@ -10,20 +10,8 @@ import Link from 'next/link';
 
 // Komponen PageWrapper dipindahkan ke luar
 const PageWrapper = ({ children }: { children: React.ReactNode }) => (
-   <div className="fixed inset-0 flex overflow-hidden bg-gray-50">
-    <div className="hidden lg:flex lg:w-[60%] relative">
-      <Image src="/backgroudlogin.jpg" alt="Background Login" fill className="object-cover" priority />
-      <div className="absolute inset-0 bg-emerald-700/50 backdrop-blur-[1px]" />
-      <div className="absolute w-72 h-72 bg-white/20 rounded-full blur-3xl top-10 -left-10" />
-      <div className="absolute w-96 h-96 bg-white/10 rounded-full blur-3xl bottom-20 right-10" />
-      <div className="absolute bottom-16 left-14 text-white drop-shadow-lg">
-        <h1 className="text-6xl font-bold">MTsS Puncak Alai</h1>
-        <p className="text-2xl opacity-95 mt-2">Generasi Qur’ani Berprestasi</p>
-      </div>
-    </div>
-    <div className="w-full lg:w-[40%] flex items-center justify-center p-6">
-      {children}
-    </div>
+   <div className="fixed inset-0 flex items-center justify-center p-6 bg-gradient-to-b from-white to-green-100">
+    {children}
   </div>
 );
 
@@ -59,7 +47,7 @@ const FormContent = ({
         initial={{ opacity: 0, y: 25 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="w-full max-w-md"
+        className="w-full max-w-sm"
     >
         <div className="bg-white/95 backdrop-blur-xl rounded-3xl shadow-2xl border border-gray-100 p-10">
             <div className="text-center mb-8">
