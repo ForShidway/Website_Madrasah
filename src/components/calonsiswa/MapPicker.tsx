@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { SCHOOL_LOCATION, calculateDistance, reverseGeocode } from '@/src/constants/schoolLocation';
 
 interface MapLocation {
@@ -17,16 +17,18 @@ interface MapPickerProps {
 }
 
 const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
-  const mapContainer = useRef<HTMLDivElement>(null);
-  const map = useRef<any>(null);
-  const userMarker = useRef<any>(null);
-  const schoolMarker = useRef<any>(null);
-  const polyline = useRef<any>(null);
-  const [loading, setLoading] = useState(true);
-  const [address, setAddress] = useState(value?.address || 'Pilih lokasi rumah di peta');
+  const mapContainerRef = useRef<HTMLDivElement>(null);
+  const mapRef = useRef<any>(null);
+  const userMarkerRef = useRef<any>(null);
+  const schoolMarkerRef = useRef<any>(null);
+  const polylineRef = useRef<any>(null);
   const leafletRef = useRef<any>(null);
 
-  // Load Leaflet library
+  const [isLeafletLoaded, setIsLeafletLoaded] = useState(false);
+  const [isMapInitialized, setIsMapInitialized] = useState(false);
+  const [address, setAddress] = useState(value?.address || 'Pilih lokasi rumah di peta');
+
+  // --- 1. Effect: Load Leaflet library ---
   useEffect(() => {
     if (typeof window === 'undefined') return;
     
@@ -34,10 +36,8 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
       try {
         const L = (await import('leaflet')) as any;
         
-        // @ts-expect-error - CSS import at runtime
-        await import('leaflet/dist/leaflet.css');
+        // await import('leaflet/dist/leaflet.css');
 
-        // Fix for default icon paths in Next.js
         delete (L.Icon.Default.prototype as any)._getIconUrl;
         L.Icon.Default.mergeOptions({
           iconRetinaUrl: require('leaflet/dist/images/marker-icon-2x.png'),
@@ -46,147 +46,130 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
         });
 
         leafletRef.current = L;
-        setLoading(false);
+        setIsLeafletLoaded(true);
       } catch (error) {
         console.error('Error loading Leaflet:', error);
-        setLoading(false);
       }
     };
-
     loadLeaflet();
   }, []);
 
+  // --- 2. Effect: Initialize Map ---
   useEffect(() => {
-    if (!leafletRef.current || !mapContainer.current || map.current) return;
+    if (!isLeafletLoaded || !mapContainerRef.current || mapRef.current) return;
 
     const L = leafletRef.current;
-    const initMap = () => {
-      // Initialize map centered on school
-      map.current = L.map(mapContainer.current).setView(
-        [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude],
-        SCHOOL_LOCATION.zoom
-      );
+    mapRef.current = L.map(mapContainerRef.current).setView(
+      [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude],
+      SCHOOL_LOCATION.zoom
+    );
 
-      // Add Esri World Imagery tiles (satellite view)
-      L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community',
-        maxZoom: 18, // Kurangi maxZoom untuk menghindari tile not found
-      }).addTo(map.current);
+    L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
+      attribution: '',
+      maxZoom: 18,
+    }).addTo(mapRef.current);
 
-      // School marker (statis)
-      schoolMarker.current = L.marker(
-        [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]
-      )
-        .addTo(map.current)
-        .bindPopup(`<strong>${SCHOOL_LOCATION.name}</strong><br/>${SCHOOL_LOCATION.address}`, {
-          closeButton: false,
-        });
-        // .openPopup(); // Dihapus untuk mencegah race condition
+    schoolMarkerRef.current = L.marker([SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude])
+      .addTo(mapRef.current)
+      .bindPopup(`<strong>${SCHOOL_LOCATION.name}</strong>`);
+    
+    setIsMapInitialized(true);
 
-      // Jika ada nilai sebelumnya, tampilkan marker
-      if (value) {
-        userMarker.current = L.marker([value.latitude, value.longitude])
-          .addTo(map.current)
-          .bindPopup(`<strong>Lokasi Rumah</strong><br/>${value.address}`);
-
-        // Draw polyline (garis penghubung)
-        polyline.current = L.polyline(
-          [[value.latitude, value.longitude], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
-          { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
-        ).addTo(map.current);
-
-        // Fit bounds - use setTimeout to avoid race condition
-        setTimeout(() => {
-          if (userMarker.current && schoolMarker.current && map.current) {
-            const group = L.featureGroup([userMarker.current, schoolMarker.current]);
-            map.current.fitBounds(group.getBounds().pad(0.1), { maxZoom: 18 }); // Tambahkan maxZoom di fitBounds
-          }
-        }, 0);
-
-        setAddress(value.address);
-      }
-
-      // Map click handler
-      if (!disabled) {
-        const onMapClick = async (e: any) => {
-          const { lat, lng } = e.latlng;
-
-          // Remove previous user marker
-          if (userMarker.current) {
-            map.current.removeLayer(userMarker.current);
-          }
-
-          // Add new user marker
-          userMarker.current = L.marker([lat, lng])
-            .addTo(map.current)
-            .bindPopup(`<strong>Lokasi Rumah</strong><br/>Lat: ${lat.toFixed(6)}, Lng: ${lng.toFixed(6)}`);
-
-          // Remove previous polyline
-          if (polyline.current) {
-            map.current.removeLayer(polyline.current);
-          }
-
-          // Draw new polyline
-          polyline.current = L.polyline(
-            [[lat, lng], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
-            { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
-          ).addTo(map.current);
-
-          // Calculate distance
-          const distance = calculateDistance(lat, lng);
-
-          // Get address via reverse geocoding
-          const addr = await reverseGeocode(lat, lng);
-          setAddress(addr);
-
-          // Fit bounds - use setTimeout to avoid race condition
-          setTimeout(() => {
-            if (userMarker.current && schoolMarker.current && map.current) {
-              const group = L.featureGroup([userMarker.current, schoolMarker.current]);
-              map.current.fitBounds(group.getBounds().pad(0.1), { maxZoom: 18 }); // Tambahkan maxZoom di fitBounds
-            }
-          }, 0);
-
-          // Callback
-          onChange({
-            latitude: parseFloat(lat.toFixed(6)),
-            longitude: parseFloat(lng.toFixed(6)),
-            distance: distance,
-            address: addr,
-          });
-        };
-
-        map.current.on('click', onMapClick);
-      }
-
-      setLoading(false);
-    };
-
-    initMap();
-
-    // Cleanup
     return () => {
-      if (map.current) {
-        map.current.remove();
-        map.current = null;
+      if (mapRef.current) {
+        mapRef.current.remove();
+        mapRef.current = null;
+        setIsMapInitialized(false);
       }
     };
-  }, [value, disabled, onChange]);
+  }, [isLeafletLoaded]);
+
+  // --- 3. Effect: Update marker and line based on `value` prop ---
+  useEffect(() => {
+    if (!isMapInitialized) return;
+    
+    const L = leafletRef.current;
+
+    if (userMarkerRef.current) mapRef.current.removeLayer(userMarkerRef.current);
+    if (polylineRef.current) mapRef.current.removeLayer(polylineRef.current);
+
+    if (value) {
+      const { latitude, longitude, address: valueAddress } = value;
+      
+      userMarkerRef.current = L.marker([latitude, longitude])
+        .addTo(mapRef.current)
+        .bindPopup(`<strong>Lokasi Rumah</strong><br/>${valueAddress}`);
+
+      polylineRef.current = L.polyline(
+        [[latitude, longitude], [SCHOOL_LOCATION.latitude, SCHOOL_LOCATION.longitude]],
+        { color: 'red', weight: 2, opacity: 0.7, dashArray: '5, 5' }
+      ).addTo(mapRef.current);
+        
+      const group = L.featureGroup([userMarkerRef.current, schoolMarkerRef.current]);
+      mapRef.current.fitBounds(group.getBounds().pad(0.1), { maxZoom: 18, animate: true });
+      
+      setAddress(valueAddress);
+    } else {
+        setAddress('Pilih lokasi rumah di peta');
+    }
+  }, [value, isMapInitialized]);
+
+  // --- 4. Effect: Handle map click events ---
+  const onMapClick = useCallback((e: any) => {
+    const { lat, lng } = e.latlng;
+    const distance = calculateDistance(lat, lng);
+    const latFixed = parseFloat(lat.toFixed(6));
+    const lngFixed = parseFloat(lng.toFixed(6));
+
+    // --- IMMEDIATE UPDATE ---
+    // Update the state immediately with a temporary address.
+    // This will cause the marker to appear instantly.
+    onChange({
+        latitude: latFixed,
+        longitude: lngFixed,
+        distance: distance,
+        address: 'Mencari alamat...', // Placeholder
+    });
+
+    // --- BACKGROUND UPDATE ---
+    // Now, get the real address and update the state again.
+    reverseGeocode(lat, lng).then(finalAddress => {
+        onChange({
+            latitude: latFixed,
+            longitude: lngFixed,
+            distance: distance,
+            address: finalAddress,
+        });
+    });
+  }, [onChange]);
+
+  useEffect(() => {
+    if (!isMapInitialized || disabled) return;
+
+    mapRef.current.on('click', onMapClick);
+
+    return () => {
+      if (mapRef.current) {
+        mapRef.current.off('click', onMapClick);
+      }
+    };
+  }, [isMapInitialized, disabled, onMapClick]);
+
 
   return (
     <div className="w-full">
-      {loading && (
+      {!isLeafletLoaded && (
         <div className="flex items-center justify-center h-96 bg-gray-100 rounded-lg">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600"></div>
         </div>
       )}
       <div
-        ref={mapContainer}
+        ref={mapContainerRef}
         style={{
           height: '400px',
           width: '100%',
           borderRadius: '0.5rem',
-          opacity: loading ? 0 : 1,
+          opacity: isLeafletLoaded ? 1 : 0,
           transition: 'opacity 0.3s',
         }}
         className="border-2 border-gray-300"
@@ -201,10 +184,8 @@ const MapPicker = ({ value, onChange, disabled = false }: MapPickerProps) => {
           </p>
         )}
       </div>
-      {disabled && (
-        <div className="mt-2 text-xs text-gray-500 italic">
-          Data terkunci - tidak dapat diubah
-        </div>
+      {!value && !disabled && (
+          <p className="text-xs text-gray-500 mt-2">Klik pada peta untuk memilih lokasi rumah Anda.</p>
       )}
     </div>
   );

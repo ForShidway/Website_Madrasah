@@ -32,8 +32,8 @@ export const generatePanitiaReportPDF = (pendaftar: Pendaftar[]): Buffer => {
     tahunAjaranSelesai = tahunSekarang;
   }
 
-  const title1 = "Pengumuman Hasil Seleksi Akhir Penerimaan Peserta Didik Baru (PPDB)";
-  const title2 = "MTsS Puncak Alai";
+  const title1 = "Pengumuman Hasil Seleksi Akhir ";
+  const title2 = "Penerimaan Peserta Didik Baru (PPDB) MTsS Puncak Alai";
   const title3 = `Tahun Ajaran ${tahunAjaranMulai}/${tahunAjaranSelesai}`;
   let yPos = 18;
 

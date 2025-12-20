@@ -149,24 +149,21 @@ const AdminSidebar = ({
 
             return (
               <div key={item.id}>
-                {/* Main Menu Button */}
                 <button
                   onClick={() => handleMenuClick(item.id, item.path, !!item.subMenu)}
                   className={`w-full flex items-center justify-between rounded-xl transition-all duration-300 group relative ${
-                    isCollapsed ? 'px-3 py-3.5 justify-center' : 'px-5 py-3.5'
+                    isCollapsed ? 'px-3 py-3 justify-center' : 'px-4 py-3'
                   } ${
                     active
-                      ? 'bg-gradient-to-r from-slate-700 to-slate-600 text-white shadow-lg shadow-slate-500/20'
-                      : 'text-gray-700 hover:bg-slate-100 hover:shadow-sm active:scale-95'
+                      ? 'bg-green-700 text-white font-semibold'
+                      : 'text-gray-700 hover:bg-gray-400 hover:text-gray-900 active:scale-95'
                   }`}
                 >
-                  {/* Icon + Label Container */}
                   <div className={`flex items-center gap-4 ${isCollapsed ? 'justify-center' : 'flex-1'}`}>
-                    <span className={`flex-shrink-0 ${active ? 'text-white' : 'text-green-600'}`}>
+                    <span className={`flex-shrink-0 ${active ? 'text-white' : 'text-gray-500 group-hover:text-green-700'}`}>
                       {item.icon}
                     </span>
 
-                    {/* Label with smooth slide-in animation */}
                     {!isCollapsed && (
                       <span className="font-medium text-sm whitespace-nowrap">
                         {item.label}
@@ -174,7 +171,6 @@ const AdminSidebar = ({
                     )}
                   </div>
 
-                  {/* Chevron for submenu */}
                   {item.subMenu && !isCollapsed && (
                     <ChevronDown
                       className={`w-4 h-4 transition-transform duration-300 flex-shrink-0 ${
@@ -183,26 +179,24 @@ const AdminSidebar = ({
                     />
                   )}
 
-                  {/* Tooltip when collapsed */}
                   {isCollapsed && (
-                    <div className="absolute left-full ml-3 px-4 py-2 bg-gray-900 text-white text-sm rounded-lg whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-xl z-50 pointer-events-none">
+                    <div className="absolute left-full ml-3 px-3 py-1.5 bg-gray-900 text-white text-sm rounded-md whitespace-nowrap opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-300 shadow-xl z-50 pointer-events-none">
                       {item.label}
-                      <div className="absolute top-1/2 -left-1 -translate-y-1/2 w-0 h-0 border-8 border-transparent border-r-gray-900"></div>
+                      <div className="absolute top-1/2 -left-1 -translate-y-1/2 w-0 h-0 border-4 border-transparent border-r-gray-900"></div>
                     </div>
                   )}
                 </button>
 
-                {/* Submenu */}
                 {item.subMenu && openMenus[item.id] && !isCollapsed && (
-                  <div className="ml-12 mt-2 space-y-1">
+                  <div className="pl-8 mt-2 space-y-1">
                     {item.subMenu.map((subItem) => (
                       <button
                         key={subItem.id}
                         onClick={() => handleSubMenuClick(subItem.path)}
-                        className={`block w-full text-left px-4 py-2.5 rounded-lg text-sm transition-all duration-200 ${
+                        className={`block w-full text-left px-4 py-2 rounded-lg text-sm transition-all duration-200 ${
                           pathname.startsWith(subItem.path)
-                            ? 'bg-green-100 text-green-800 font-medium'
-                            : 'text-gray-600 hover:bg-gray-100 hover:shadow-sm active:scale-95'
+                            ? 'bg-green-700 text-white font-semibold'
+                            : 'text-gray-600 hover:bg-gray-300 hover:text-gray-800 active:scale-95'
                         }`}
                       >
                         {subItem.label}

@@ -20,7 +20,7 @@ const GuestHeader = () => {
   };
 
   return (
-    <header className="bg-white text-gray-900 shadow sticky top-0 z-50">
+    <header className="bg-white text-gray-900 shadow sticky top-0 z-[1001]">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
           {/* Nama Sekolah + Logo */}
