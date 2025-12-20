@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import Link from 'next/link';
 import Image from 'next/image';
 import { Menu, Bell, ChevronDown, LogOut, User as UserIcon } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
@@ -23,7 +24,7 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
   };
 
   return (
-    <header className="bg-white text-gray-800 shadow-md fixed top-0 left-0 right-0 z-50 h-16 border-b border-gray-200">
+    <header className="bg-blue-50 text-gray-800 shadow-md fixed top-0 left-0 right-0 z-50 h-16 border-b border-blue-100">
       <div className="h-full px-5 flex items-center justify-between">
         {/* Left */}
         <div className="flex items-center gap-4">
@@ -33,7 +34,7 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
           >
             <Menu className="w-6 h-6" />
           </button>
-          <div className="flex items-center gap-3">
+          <Link href="/calonsiswa/dashboard" className="flex items-center gap-3 cursor-pointer">
             <Image 
               src="/LogoMts.jpeg"
               alt="Logo MTsS Puncak Alai"
@@ -48,7 +49,7 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
               </h1>
               <p className="text-xs text-gray-500 hidden sm:block">Dashboard Calon Siswa</p>
             </div>
-          </div>
+          </Link>
         </div>
 
         {/* Right */}

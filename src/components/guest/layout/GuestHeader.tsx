@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import { Menu, X, ChevronDown, GraduationCap, UserRound, School, UserPlus, Images, } from 'lucide-react';
@@ -22,8 +23,15 @@ const GuestHeader = () => {
     <header className="bg-white text-gray-900 shadow sticky top-0 z-50">
       <div className="container mx-auto px-4 sm:px-6">
         <div className="flex items-center justify-between h-16">
-          {/* Nama Sekolah - Tanpa Logo */}
+          {/* Nama Sekolah + Logo */}
           <Link href="/" className="flex items-center space-x-3 group">
+            <Image
+              src="/LogoMts.jpeg"
+              alt="Logo MTsS Puncak Alai"
+              width={40}
+              height={40}
+              className="rounded-full"
+            />
             <span className="text-2xl font-bold tracking-tight transition-colors">
               <span className="text-green-600">MTsS</span>
               <span className="ml-2 text-slate-800">Puncak Alai</span>
