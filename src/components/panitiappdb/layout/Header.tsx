@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import { Menu, Bell, ChevronDown, LogOut, User as UserIcon } from 'lucide-react';
 import { useSession, signOut } from 'next-auth/react';
@@ -24,23 +26,32 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
   };
 
   return (
-    <header className="bg-green-700 text-white shadow-lg fixed top-0 left-0 right-0 z-50 h-16 border-b border-green-800">
+    <header className="bg-slate-100 text-gray-800 shadow-md fixed top-0 left-0 right-0 z-50 h-16 border-b border-slate-200">
       <div className="h-full px-5 flex items-center justify-between">
         {/* Left */}
-        <div className="flex items-center gap-5">
+        <div className="flex items-center gap-4">
           <button
             onClick={onToggleSidebar}
-            className="p-2.5 rounded-xl hover:bg-green-600 transition-all duration-200"
+            className="p-2.5 rounded-xl hover:bg-gray-200 transition-all duration-200"
           >
             <Menu className="w-6 h-6" />
           </button>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">
-              <span className="text-gray-100">MTsS</span>
-              <span className="ml-2">Puncak Alai</span>
-            </h1>
-            <p className="text-xs text-gray-200 hidden sm:block">Panitia PPDB Dashboard</p>
-          </div>
+          <Link href="/panitiappdb/dashboard" className="flex items-center gap-3 cursor-pointer">
+            <Image
+              src="/LogoMts.jpeg"
+              alt="Logo MTsS Puncak Alai"
+              width={40}
+              height={40}
+              className="rounded-full"
+            />
+            <div>
+              <h1 className="text-xl font-bold tracking-tight">
+                <span className="text-green-600">MTsS</span>
+                <span className="ml-2 text-slate-800">Puncak Alai</span>
+              </h1>
+              <p className="text-xs text-gray-500 hidden sm:block">Panitia PPDB Dashboard</p>
+            </div>
+          </Link>
         </div>
 
         {/* Right */}
@@ -49,14 +60,14 @@ const Header = ({ onToggleSidebar }: HeaderProps) => {
           <div className="relative">
             <button
               onClick={() => setIsDropdownOpen(!isDropdownOpen)}
-              className="flex items-center gap-3 px-4 py-2 rounded-xl hover:bg-green-600 transition-all duration-200"
+              className="flex items-center gap-3 px-4 py-2 rounded-xl hover:bg-gray-200 transition-all duration-200"
             >
-              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gray-100 to-gray-300 flex items-center justify-center text-gray-900 font-bold text-sm ring-2 ring-gray-300">
+              <div className="w-9 h-9 rounded-full bg-gradient-to-br from-gray-200 to-gray-400 flex items-center justify-center text-gray-900 font-bold text-sm ring-2 ring-gray-300">
                 {displayName.charAt(0).toUpperCase()}
               </div>
               <div className="hidden md:block text-left">
-                <p className="text-sm font-semibold">{displayName}</p>
-                <p className="text-xs text-gray-200">Panitia PPDB</p>
+                <p className="text-sm font-semibold text-gray-800">{displayName}</p>
+                <p className="text-xs text-gray-500">Panitia PPDB</p>
               </div>
               <ChevronDown className={`w-4 h-4 transition-transform duration-300 ${isDropdownOpen ? 'rotate-180' : ''}`} />
             </button>

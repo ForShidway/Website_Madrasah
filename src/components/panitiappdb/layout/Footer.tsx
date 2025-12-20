@@ -4,16 +4,16 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-green-700 text-white py-5 border-t border-green-800 shadow-lg">
+    <footer className="bg-slate-100 text-gray-800 py-5 border-t border-slate-200 shadow-lg">
       <div className="max-w-7xl mx-auto px-6">
         <div className="flex flex-col md:flex-row items-center justify-between text-sm">
           <div className="text-center md:text-left">
             <p className="font-semibold">
-              © {year} <span className="font-bold text-gray-100">MTsS Puncak Alai</span>. Hak Cipta Dilindungi.
+              © {year} <span className="font-bold text-slate-800">MTsS Puncak Alai</span>. Hak Cipta Dilindungi.
             </p>
           </div>
           <div className="mt-3 md:mt-0 text-center md:text-right">
-            <p className="text-gray-200 text-xs opacity-90">
+            <p className="text-gray-500 text-xs opacity-90">
               Panitia PPDB Dashboard • Sistem Informasi Sekolah Terpadu
             </p>
           </div>
