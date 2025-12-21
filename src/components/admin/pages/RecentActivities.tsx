@@ -144,9 +144,7 @@ export default function RecentActivities() {
           <Activity className="w-6 h-6 text-emerald-600" />
           Aktivitas Terbaru
         </h3>
-        <button className="text-emerald-600 hover:text-emerald-700 text-sm font-medium underline">
-          Lihat semua
-        </button>
+        
       </div>
       
       {loading ? (

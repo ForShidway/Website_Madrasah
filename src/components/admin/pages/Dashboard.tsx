@@ -175,13 +175,7 @@ const DashboardAdmin = () => {
 
         <div className="flex items-center gap-3">
 
-          <button className="relative p-3 rounded-xl bg-white border border-emerald-100 hover:bg-emerald-50 transition-all">
-
-            <Bell className="w-5 h-5 text-emerald-600" />
-
-            <span className="absolute -top-1 -right-1 w-3 h-3 bg-red-500 rounded-full animate-pulse"></span>
-
-          </button>
+          
 
           <button
 
