@@ -38,20 +38,20 @@ const Homepage = () => {
   // Slider images - ganti dengan gambar sekolah Anda
   const slides = [
     {
-      image: '#',
+      image: '/pramuka.png',
       title: 'Selamat Datang di MTs Puncak Alai',
       subtitle: 'Membangun Generasi Islami yang Cerdas dan Berakhlak Mulia'
     },
-    {
-      image: 'https://images.unsplash.com/photo-1503676260728-1c00da094a0b?w=1200',
-      title: 'Pendidikan Berkualitas',
-      subtitle: 'Dengan Tenaga Pengajar Profesional dan Berpengalaman'
-    },
-    {
-      image: 'https://images.unsplash.com/photo-1509062522246-3755977927d7?w=1200',
-      title: 'Prestasi Membanggakan',
-      subtitle: 'Raih Prestasi Bersama Kami'
-    }
+    // {
+    //   image: '#',
+    //   title: 'Pendidikan Berkualitas',
+    //   subtitle: 'Dengan Tenaga Pengajar Profesional dan Berpengalaman'
+    // },
+    // {
+    //   image: '#',
+    //   title: 'Prestasi Membanggakan',
+    //   subtitle: 'Raih Prestasi Bersama Kami'
+    // }
   ];
 
   useEffect(() => {
@@ -174,7 +174,7 @@ const Homepage = () => {
                   className="w-full h-full object-cover"
                 />
 
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent to-green-900/25"></div>
+                <div className="absolute inset-0 bg-black/40"></div>
                 <div className="absolute inset-0 flex items-center justify-center">
                   <motion.div
                     initial={{ opacity: 0, y: 10 }}
@@ -310,7 +310,7 @@ const Homepage = () => {
       >
         <div className="container mx-auto px-6">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold text-gray-800 mb-4">Berita Pilihan</h2>
+            <h2 className="text-4xl font-bold text-gray-800 mb-4">Berita Terbaru</h2>
             <p className="text-gray-600 text-lg">Informasi Terkini Seputar MTs Puncak Alai</p>
           </div>
 
@@ -394,14 +394,14 @@ const Homepage = () => {
         className="bg-gray-50 py-16"
       >
         <div className="container mx-auto px-6">
-          <div className="text-center mb-12">
+          <div className="text-center ">
             <h2 className="text-4xl font-bold text-gray-800 mb-4">Galeri Kegiatan</h2>
             <p className="text-gray-600 text-lg">Dokumentasi Kegiatan dan Prestasi Siswa</p>
           </div>
 
           <GaleriKonten limit={6} isHomepage={true} />
 
-          <div className="text-center mt-12">
+          <div className="text-center mt-6">
             <Link
               href="/guest/galeri"
               className="inline-flex items-center space-x-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-8 py-3 rounded-lg transition-all transform hover:scale-105"

@@ -49,21 +49,18 @@ const DataTambahan = () => {
   // biome-ignore lint/correctness/useExhaustiveDependencies: <explanation>
   useEffect(() => {
     if (isLoaded && storedData) {
-        let needsUpdate = false;
-        // @ts-ignore
-        const cleanData = { ...storedData };
+      // This effect cleans up old data where jarakRumahKeMadrasah might have been a string.
+      // We cast to 'any' to safely inspect the property without TypeScript errors.
+      const value = (storedData as any).jarakRumahKeMadrasah;
 
-        if (typeof storedData.jarakRumahKeMadrasah === 'string' || storedData.jarakRumahKeMadrasah === '') {
-            cleanData.jarakRumahKeMadrasah = null;
-            needsUpdate = true;
-        }
-
-        if (needsUpdate) {
-            setStoredData(cleanData);
-            setFormData(cleanData);
-        }
+      if (typeof value === 'string') {
+        console.warn("Cleaning up deprecated string value for jarakRumahKeMadrasah.");
+        const cleanedData = { ...storedData, jarakRumahKeMadrasah: null };
+        setStoredData(cleanedData);
+        setFormData(cleanedData);
+      }
     }
-}, [isLoaded, storedData]);
+  }, [isLoaded, storedData, setStoredData]);
 
   const checkPendaftaranStatus = async () => {
     try {
