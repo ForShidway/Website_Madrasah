@@ -56,7 +56,7 @@ const Homepage = () => {
 
   useEffect(() => {
     fetchData();
-    
+
     // Auto slide
     const interval = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
@@ -125,10 +125,10 @@ const Homepage = () => {
   const scrollGuru = (direction: 'left' | 'right') => {
     if (guruContainerRef.current) {
       const scrollAmount = 300;
-      const newScroll = direction === 'left' 
+      const newScroll = direction === 'left'
         ? guruContainerRef.current.scrollLeft - scrollAmount
         : guruContainerRef.current.scrollLeft + scrollAmount;
-      
+
       guruContainerRef.current.scrollTo({
         left: newScroll,
         behavior: 'smooth'
@@ -155,7 +155,7 @@ const Homepage = () => {
   return (
     <div className="w-full">
       {/* Slider Section */}
-      <div className="relative h-[500px] md:h-[600px] overflow-hidden">
+      <div className="relative h-[400px] md:h-[500px] overflow-hidden group">
         <AnimatePresence mode="wait">
           {slides.map((slide, index) => (
             index === currentSlide && (
@@ -167,7 +167,7 @@ const Homepage = () => {
                 transition={{ duration: 0.8, ease: 'easeInOut' }}
                 className="absolute inset-0"
               >
-                
+
                 <img
                   src={slide.image}
                   alt={slide.title}
@@ -201,16 +201,18 @@ const Homepage = () => {
           ))}
         </AnimatePresence>
 
-        {/* Slider Controls */}
+        {/* Slider Controls - Panah Kiri */}
         <button
           onClick={prevSlide}
-          className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-30 hover:bg-opacity-50 text-white p-3 rounded-full transition-all"
+          className="absolute left-4 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-3 rounded-full transition-all opacity-0 group-hover:opacity-100"
         >
           <ChevronLeft className="w-6 h-6" />
         </button>
+
+        {/* Slider Controls - Panah Kanan */}
         <button
           onClick={nextSlide}
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-white bg-opacity-30 hover:bg-opacity-50 text-white p-3 rounded-full transition-all"
+          className="absolute right-4 top-1/2 transform -translate-y-1/2 bg-black/40 hover:bg-black/60 text-white p-3 rounded-full transition-all opacity-0 group-hover:opacity-100"
         >
           <ChevronRight className="w-6 h-6" />
         </button>
@@ -221,9 +223,8 @@ const Homepage = () => {
             <button
               key={index}
               onClick={() => setCurrentSlide(index)}
-              className={`w-3 h-3 rounded-full transition-all ${
-                index === currentSlide ? 'bg-white w-8' : 'bg-white bg-opacity-50'
-              }`}
+              className={`w-3 h-3 rounded-full transition-all ${index === currentSlide ? 'bg-white w-8' : 'bg-white bg-opacity-50'
+                }`}
             />
           ))}
         </div>
@@ -238,7 +239,7 @@ const Homepage = () => {
         className="bg-white py-16"
       >
         <div className="container mx-auto px-6">
-          <motion.div 
+          <motion.div
             className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center"
             variants={staggerContainer}
             initial="hidden"
@@ -270,20 +271,20 @@ const Homepage = () => {
                 Tentang <span className="text-green-600">MTs Puncak Alai</span>
               </h2>
               <div className="h-1 w-20 bg-green-600 mb-6"></div>
-              
+
               {tentang?.sejarah ? (
-                <div 
+                <div
                   className="text-gray-700 text-lg leading-relaxed mb-6 prose max-w-none"
-                  dangerouslySetInnerHTML={{ 
-                    __html: tentang.sejarah.length > 500 
-                      ? tentang.sejarah.substring(0, 500) + '...' 
-                      : tentang.sejarah 
+                  dangerouslySetInnerHTML={{
+                    __html: tentang.sejarah.length > 500
+                      ? tentang.sejarah.substring(0, 500) + '...'
+                      : tentang.sejarah
                   }}
                 />
               ) : (
                 <p className="text-gray-700 text-lg leading-relaxed mb-6">
-                  MTs Puncak Alai adalah lembaga pendidikan Islam yang berkomitmen untuk membentuk 
-                  generasi muda yang cerdas, berakhlak mulia, dan berprestasi. Dengan tenaga pengajar 
+                  MTs Puncak Alai adalah lembaga pendidikan Islam yang berkomitmen untuk membentuk
+                  generasi muda yang cerdas, berakhlak mulia, dan berprestasi. Dengan tenaga pengajar
                   profesional dan fasilitas memadai, kami siap mencetak siswa-siswi yang unggul.
                 </p>
               )}
@@ -314,14 +315,13 @@ const Homepage = () => {
             <p className="text-gray-600 text-lg">Informasi Terkini Seputar MTs Puncak Alai</p>
           </div>
 
-          <motion.div 
-            className={`grid gap-8 ${
-              beritas.length === 1 
-                ? 'grid-cols-1 max-w-md mx-auto' 
-                : beritas.length === 2 
-                ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto' 
+          <motion.div
+            className={`grid gap-8 ${beritas.length === 1
+              ? 'grid-cols-1 max-w-md mx-auto'
+              : beritas.length === 2
+                ? 'grid-cols-1 md:grid-cols-2 max-w-4xl mx-auto'
                 : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3'
-            }`}
+              }`}
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
@@ -430,18 +430,17 @@ const Homepage = () => {
           </div>
 
           {/* Guru Grid */}
-          <motion.div 
-            className={`grid gap-6 ${
-              gurus.length === 1 
-                ? 'grid-cols-1 max-w-xs mx-auto' 
-                : gurus.length === 2 
-                ? 'grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto' 
+          <motion.div
+            className={`grid gap-6 ${gurus.length === 1
+              ? 'grid-cols-1 max-w-xs mx-auto'
+              : gurus.length === 2
+                ? 'grid-cols-1 sm:grid-cols-2 max-w-2xl mx-auto'
                 : gurus.length === 3
-                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-4xl mx-auto'
-                : gurus.length === 4
-                ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4 max-w-5xl mx-auto'
-                : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
-            }`}
+                  ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 max-w-4xl mx-auto'
+                  : gurus.length === 4
+                    ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4 max-w-5xl mx-auto'
+                    : 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5'
+              }`}
             variants={staggerContainer}
             initial="hidden"
             whileInView="visible"
