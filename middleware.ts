@@ -7,7 +7,7 @@ export default withAuth(
   async function middleware(req) {
     const _headers = new Headers(req.headers);
     const ppdbStatus = await getPpdbStatus();
-    const isPpdbClosed = ppdbStatus === 'DITUTUP';
+    const isPpdbClosed = ppdbStatus.status === 'DITUTUP';
 
     const path = req.nextUrl.pathname;
     const protectedPpdbPaths = ['/calonsiswa', '/logincalon', '/register'];

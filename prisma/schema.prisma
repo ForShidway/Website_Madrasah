@@ -68,6 +68,9 @@ model User {
   // Relasi existing
   berita    Berita[] @relation("BeritaAuthor")
   galeri    Galeri[] @relation("GaleriAuthor")
+  albumKenangan AlbumKenangan[] @relation("AlbumKenangan Author")
+  dokumen      Dokumen[]    // Relasi ke Dokumen PPDB - JANGAN DIHAPUS!
+  dokumenMts   DokumenMts[] @relation("DokumenMtsAuthor")  // Relasi ke DokumenMts sekolah
   
   // Relasi PPDB (Updated)
   dataSiswa     DataSiswa?
@@ -147,6 +150,45 @@ model Galeri {
 
   @@map("galeri")
 }
+
+// Model Album Kenangan
+model AlbumKenangan {
+  id             Int      @id @default(autoincrement())
+  judul          String   @db.VarChar(255)
+  deskripsi      String?  @db.Text
+  imageUrl       String   @db.VarChar(500)
+  tahunAngkatan  String   @db.VarChar(10)
+  authorId       Int
+  
+  author         User     @relation("AlbumKenangan Author", fields: [authorId], references: [id])
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("album_kenangan")
+}
+
+
+// Model DokumenMts (untuk dokumen sekolah)
+model DokumenMts {
+  id             Int      @id @default(autoincrement())
+  judul          String   @db.VarChar(255)
+  fileUrl        String   @db.VarChar(500)
+  fileName       String   @db.VarChar(255)
+  fileType       String   @db.VarChar(50)
+  fileSize       Int
+  downloadCount  Int      @default(0)
+  authorId       Int
+  
+  author         User     @relation("DokumenMtsAuthor", fields: [authorId], references: [id])
+  
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@map("dokumenmts")
+}
+
+
 
 // ===== TABEL PPDB (NORMALIZED & DIPERBAIKI) =====
 

@@ -1,12 +1,12 @@
 'use client';
 
 import { useState, useEffect, ReactNode } from 'react';
-import { 
-  LayoutDashboard, 
-  School, 
-  Newspaper, 
-  Users, 
-  UserPlus, 
+import {
+  LayoutDashboard,
+  School,
+  Newspaper,
+  Users,
+  UserPlus,
   UserCircle,
   ChevronDown,
   X,
@@ -34,7 +34,7 @@ interface AdminSidebarProps {
   onClose?: () => void;
 }
 
-const AdminSidebar = ({ 
+const AdminSidebar = ({
   isCollapsed = false,
   isMobileOpen = false,
   onClose
@@ -67,10 +67,15 @@ const AdminSidebar = ({
       path: '/admin/berita'
     },
     {
-      id: 'galeri', 
-      label: 'Galeri Kegiatan', 
-      icon: <Images className="w-5 h-5" />, 
-      path: '/admin/galeri' 
+      id: 'dokumentasi',
+      label: 'Dokumentasi',
+      icon: <Images className="w-5 h-5" />,
+      path: '/admin/galeri',
+      subMenu: [
+        { id: 'galeri-kegiatan', label: 'Galeri Kegiatan', path: '/admin/galeri' },
+        { id: 'album-kenangan', label: 'Album Kenangan', path: '/admin/album-kenangan' },
+        { id: 'dokumen', label: 'Dokumen', path: '/admin/dokumen' },
+      ]
     },
     {
       id: 'guru',
@@ -103,7 +108,7 @@ const AdminSidebar = ({
   }, [pathname]);
 
   const isActive = (path: string) => pathname === path || pathname.startsWith(path + '/');
-  const hasActiveSubMenu = (subMenu?: SubMenuItem[]) => 
+  const hasActiveSubMenu = (subMenu?: SubMenuItem[]) =>
     subMenu?.some(subItem => pathname.startsWith(subItem.path)) || false;
 
   const handleMenuClick = (menuId: string, path: string, hasSubMenu = false) => {
@@ -122,11 +127,9 @@ const AdminSidebar = ({
 
   return (
     <aside
-      className={`bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto overflow-x-hidden transition-all duration-300 z-40 ${
-        isCollapsed ? 'w-20' : 'w-56'
-      } ${
-        isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
-      }`}
+      className={`bg-white border-r border-gray-200 fixed left-0 top-16 bottom-0 overflow-y-auto overflow-x-hidden transition-all duration-300 z-40 ${isCollapsed ? 'w-20' : 'w-56'
+        } ${isMobileOpen ? 'translate-x-0' : '-translate-x-full lg:translate-x-0'
+        }`}
       style={{
         background: 'linear-gradient(180deg, #f8fafc 0%, #f1f5f9 100%)',
         borderRight: '1px solid #cbd5e1',
@@ -151,13 +154,11 @@ const AdminSidebar = ({
               <div key={item.id}>
                 <button
                   onClick={() => handleMenuClick(item.id, item.path, !!item.subMenu)}
-                  className={`w-full flex items-center justify-between rounded-xl transition-all duration-300 group relative ${
-                    isCollapsed ? 'px-3 py-3 justify-center' : 'px-4 py-3'
-                  } ${
-                    active
+                  className={`w-full flex items-center justify-between rounded-xl transition-all duration-300 group relative ${isCollapsed ? 'px-3 py-3 justify-center' : 'px-4 py-3'
+                    } ${active
                       ? 'bg-green-700 text-white font-semibold'
                       : 'text-gray-700 hover:bg-gray-400 hover:text-gray-900 active:scale-95'
-                  }`}
+                    }`}
                 >
                   <div className={`flex items-center gap-4 ${isCollapsed ? 'justify-center' : 'flex-1'}`}>
                     <span className={`flex-shrink-0 ${active ? 'text-white' : 'text-gray-500 group-hover:text-green-700'}`}>
@@ -173,9 +174,8 @@ const AdminSidebar = ({
 
                   {item.subMenu && !isCollapsed && (
                     <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-300 flex-shrink-0 ${
-                        openMenus[item.id] ? 'rotate-180' : ''
-                      }`}
+                      className={`w-4 h-4 transition-transform duration-300 flex-shrink-0 ${openMenus[item.id] ? 'rotate-180' : ''
+                        }`}
                     />
                   )}
 
@@ -193,11 +193,10 @@ const AdminSidebar = ({
                       <button
                         key={subItem.id}
                         onClick={() => handleSubMenuClick(subItem.path)}
-                        className={`block w-full text-left px-4 py-2 rounded-lg text-sm transition-all duration-200 ${
-                          pathname.startsWith(subItem.path)
-                            ? 'bg-green-700 text-white font-semibold'
-                            : 'text-gray-600 hover:bg-gray-300 hover:text-gray-800 active:scale-95'
-                        }`}
+                        className={`block w-full text-left px-4 py-2 rounded-lg text-sm transition-all duration-200 ${pathname.startsWith(subItem.path)
+                          ? 'bg-green-700 text-white font-semibold'
+                          : 'text-gray-600 hover:bg-gray-300 hover:text-gray-800 active:scale-95'
+                          }`}
                       >
                         {subItem.label}
                       </button>

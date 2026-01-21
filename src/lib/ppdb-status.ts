@@ -46,10 +46,9 @@ export async function getPpdbStatus(): Promise<PpdbStatus> {
     console.error('[getPpdbStatus]: Error fetching status:', error);
   }
 
-  // Fallback: jika error, gunakan cache lama atau default
-  if (cachedPpdbStatus) {
-    return cachedPpdbStatus.data;
-  }
+  // Fallback: jika error, defaultnya adalah ditutup demi keamanan.
+  // Cache lama (jika ada) tidak boleh digunakan jika fetch gagal.
+
 
   // Default safe: anggap ditutup
   return { 

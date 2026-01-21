@@ -9,6 +9,7 @@ import { Menu, X, ChevronDown, GraduationCap, UserRound, School, UserPlus, Image
 const GuestHeader = () => {
   const pathname = usePathname();
   const [isProfilOpen, setIsProfilOpen] = useState(false);
+  const [isDokumentasiOpen, setIsDokumentasiOpen] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   // Cek apakah path aktif (termasuk sub-path seperti /guest/...)
@@ -42,11 +43,10 @@ const GuestHeader = () => {
           <nav className="hidden lg:flex items-center space-x-1">
             <Link
               href="/"
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                pathname === '/' 
-                  ? 'text-green-600 shadow-sm bg-green-50' 
-                  : 'text-gray-800 hover:bg-gray-100'
-              }`}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${pathname === '/'
+                ? 'text-green-600 shadow-sm bg-green-50'
+                : 'text-gray-800 hover:bg-gray-100'
+                }`}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                 <path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" />
@@ -58,10 +58,9 @@ const GuestHeader = () => {
             <div className="relative">
               <button
                 onClick={() => setIsProfilOpen(!isProfilOpen)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                    isActive(['/guest/tentang-sekolah', '/guest/visi-misi', '/guest/guru'])
-                      ? 'text-green-600 shadow-sm bg-green-50'
-                      : 'text-gray-800 hover:bg-gray-100'
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${isActive(['/guest/tentang-sekolah', '/guest/visi-misi', '/guest/guru'])
+                  ? 'text-green-600 shadow-sm bg-green-50'
+                  : 'text-gray-800 hover:bg-gray-100'
                   }`}
               >
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -113,10 +112,9 @@ const GuestHeader = () => {
 
             <Link
               href="/berita"
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                  isActive('/berita')
-                    ? 'text-green-600 shadow-sm bg-green-50'
-                    : 'text-gray-800 hover:bg-gray-100'
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${isActive('/berita')
+                ? 'text-green-600 shadow-sm bg-green-50'
+                : 'text-gray-800 hover:bg-gray-100'
                 }`}
             >
               <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
@@ -125,24 +123,66 @@ const GuestHeader = () => {
               Berita
             </Link>
 
-            <Link
-              href="/guest/galeri"
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                  isActive('/guest/galeri')
-                    ? 'text-green-600 shadow-sm bg-green-50'
-                    : 'text-gray-800 hover:bg-gray-100'
-                }`}
-            >
-              <Images className="w-5 h-5" />
-              Galeri
-            </Link>
+            {/* Dropdown Dokumentasi */}
+            <div className="relative">
+              <button
+                onClick={() => setIsDokumentasiOpen(!isDokumentasiOpen)}
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${isActive(['/guest/galeri', '/guest/album-kenangan'])
+                  ? 'text-green-600 shadow-sm bg-green-50'
+                  : 'text-gray-800 hover:bg-gray-100'
+                  }`}
+              >
+                <Images className="w-5 h-5" />
+                Dokumentasi
+                <ChevronDown className={`w-4 h-4 transition-transform ${isDokumentasiOpen ? 'rotate-180' : ''}`} />
+              </button>
+
+              {isDokumentasiOpen && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 mt-2 w-56 bg-white rounded-2xl shadow-2xl overflow-hidden border border-green-100">
+                  <Link
+                    href="/guest/galeri"
+                    onClick={() => setIsDokumentasiOpen(false)}
+                    className="flex items-center gap-3 px-5 py-3.5 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-all"
+                  >
+                    <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center">
+                      <Images className="w-5 h-5 text-green-700" />
+                    </div>
+                    <span className="font-medium">Galeri Kegiatan</span>
+                  </Link>
+                  <Link
+                    href="/guest/album-kenangan"
+                    onClick={() => setIsDokumentasiOpen(false)}
+                    className="flex items-center gap-3 px-5 py-3.5 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-all border-t border-gray-100"
+                  >
+                    <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-green-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M4 3a2 2 0 100 4h12a2 2 0 100-4H4z" />
+                        <path fillRule="evenodd" d="M3 8h14v7a2 2 0 01-2 2H5a2 2 0 01-2-2V8zm5 3a1 1 0 011-1h2a1 1 0 110 2H9a1 1 0 01-1-1z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <span className="font-medium">Album Kenangan</span>
+                  </Link>
+                  <Link
+                    href="/guest/dokumen"
+                    onClick={() => setIsDokumentasiOpen(false)}
+                    className="flex items-center gap-3 px-5 py-3.5 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-all border-t border-gray-100"
+                  >
+                    <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-green-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <span className="font-medium">Dokumen</span>
+                  </Link>
+                </div>
+              )}
+            </div>
 
             <Link
               href="/guest/ppdb"
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${
-                  isActive('/guest/ppdb')
-                    ? 'text-green-600 shadow-sm bg-green-50'
-                    : 'text-gray-800 hover:bg-gray-100'
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${isActive('/guest/ppdb')
+                ? 'text-green-600 shadow-sm bg-green-50'
+                : 'text-gray-800 hover:bg-gray-100'
                 }`}
             >
               <GraduationCap className="w-5 h-5" />
@@ -207,11 +247,26 @@ const GuestHeader = () => {
                 <svg className="w-5 h-5" fill="currentColor" viewBox="0 0 20 20"><path fillRule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm3 1h10v2H5V6zm0 4h6v2H5v-2z" clipRule="evenodd" /></svg>
                 Berita
               </Link>
-              
-              <Link href="/guest/galeri" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>
-                <Images className="w-5 h-5" />
-                Galeri
-              </Link>
+
+              <div className="space-y-1">
+                <button
+                  onClick={() => setIsDokumentasiOpen(!isDokumentasiOpen)}
+                  className="w-full flex items-center justify-between px-4 py-3 rounded-xl hover:bg-gray-100"
+                >
+                  <div className="flex items-center gap-3">
+                    <Images className="w-5 h-5" />
+                    Dokumentasi
+                  </div>
+                  <ChevronDown className={`w-4 h-4 transition-transform ${isDokumentasiOpen ? 'rotate-180' : ''}`} />
+                </button>
+                {isDokumentasiOpen && (
+                  <div className="pl-12 space-y-1">
+                    <Link href="/guest/galeri" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Galeri Kegiatan</Link>
+                    <Link href="/guest/album-kenangan" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Album Kenangan</Link>
+                    <Link href="/guest/dokumen" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Dokumen</Link>
+                  </div>
+                )}
+              </div>
 
               <Link href="/guest/ppdb" className="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-green-500 hover:bg-opacity-30" onClick={() => setIsMobileMenuOpen(false)}>
                 <GraduationCap className="w-5 h-5" />
