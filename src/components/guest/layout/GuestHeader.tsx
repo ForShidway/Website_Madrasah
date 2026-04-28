@@ -58,7 +58,7 @@ const GuestHeader = () => {
             <div className="relative">
               <button
                 onClick={() => setIsProfilOpen(!isProfilOpen)}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${isActive(['/guest/tentang-sekolah', '/guest/visi-misi', '/guest/guru'])
+                className={`flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all ${isActive(['/guest/tentang-sekolah', '/guest/visi-misi', '/guest/guru', '/ekstrakurikuler'])
                   ? 'text-green-600 shadow-sm bg-green-50'
                   : 'text-gray-800 hover:bg-gray-100'
                   }`}
@@ -105,6 +105,19 @@ const GuestHeader = () => {
                       <UserRound className="w-5 h-5 text-green-700" strokeWidth={2.2} />
                     </div>
                     <span className="font-medium">Guru & Tenaga Pendidik</span>
+                  </Link>
+                  <Link
+                    href="/ekstrakurikuler"
+                    onClick={() => setIsProfilOpen(false)}
+                    className="flex items-center gap-3 px-5 py-3.5 text-gray-700 hover:bg-green-50 hover:text-green-700 transition-all border-t border-gray-100"
+                  >
+                    <div className="w-9 h-9 bg-green-100 rounded-lg flex items-center justify-center">
+                      <svg className="w-5 h-5 text-green-700" fill="currentColor" viewBox="0 0 20 20">
+                        <path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" />
+                        <path fillRule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm9.707 5.707a1 1 0 00-1.414-1.414L9 12.586l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </div>
+                    <span className="font-medium">Ekstrakurikuler</span>
                   </Link>
                 </div>
               )}
@@ -239,6 +252,7 @@ const GuestHeader = () => {
                     <Link href="/guest/tentang-sekolah" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Tentang Sekolah</Link>
                     <Link href="/guest/visi-misi" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Visi & Misi</Link>
                     <Link href="/guest/guru" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Guru</Link>
+                    <Link href="/ekstrakurikuler" className="block py-2 text-gray-700" onClick={() => setIsMobileMenuOpen(false)}>Ekstrakurikuler</Link>
                   </div>
                 )}
               </div>

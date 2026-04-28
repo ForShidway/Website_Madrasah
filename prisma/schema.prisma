@@ -355,3 +355,14 @@ model ProfilSekolah {
 
   @@map("profil_sekolah")
 }
+
+// Model Ekstrakurikuler
+model Ekstrakurikuler {
+  id        Int      @id @default(autoincrement())
+  nama      String   @db.VarChar(255)
+  logo      String   @db.VarChar(500)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("ekstrakurikuler")
+}

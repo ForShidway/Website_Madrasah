@@ -58,6 +58,7 @@ const AdminSidebar = ({
       subMenu: [
         { id: 'tentang-sekolah', label: 'Sekolah', path: '/admin/tentang-sekolah' },
         { id: 'visi-misi', label: 'Visi Misi', path: '/admin/visi-misi' },
+        { id: 'ekstrakurikuler', label: 'Ekstrakurikuler', path: '/admin/ekstrakurikuler' },
       ]
     },
     {
